@@ -41,13 +41,11 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
         ApplicationList applications = tenant.getApplications();
         
         for (Application application : applications) {
-            application.getName();
-            println "Application $application"
+            System.out.println("Application " + application.getName());
         }
         
         DirectoryList directories = tenant.getDirectories();
         
         for (Directory directory : directories) {
-            directory.getName();
-            println "Directory $directory";
+            System.out.println("Directory " + directory.getName());
         }
