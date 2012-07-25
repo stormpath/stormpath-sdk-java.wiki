@@ -2,7 +2,7 @@
 
 The Stormpath Java SDK allows any JVM-based application to easily use the [Stormpath](http://www.stormpath.com) cloud Identity Management service for all authentication and access control needs.
 
-When you make SDK method calls, the calls are translated into HTTPS request to the Stormpath REST+JSON API.  The Stormpath Java SDK therefore provides a clean object-oriented paradigm natural to JVM developers and alleviates the need to know how to make REST+JSON requests.  Any JVM-based programming language can use the Stormpath Java SDK (e.g. Java, Groovy, Scala, Clojure, Jython, JRuby, etc.)
+When you make SDK method calls, the calls are translated into HTTPS requests to the Stormpath REST+JSON API.  The Stormpath Java SDK therefore provides a clean object-oriented paradigm natural to JVM developers and alleviates the need to know how to make REST+JSON requests.  Any JVM-based programming language can use the Stormpath Java SDK (e.g. Java, Groovy, Scala, Clojure, Jython, JRuby, etc.)
 
 ## Usage ##
 
