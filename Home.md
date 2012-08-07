@@ -26,7 +26,7 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
 
         /home/myhomedir/.stormpath/apiKey.properties
    
-   This file's contents should look similar to the following (with your relevant values replaced of course):
+   This file's contents should contain the following name/value pairs (using your own values of course):
    
         apiKey.id = YOURAPIKEYIDHEREREPLACEME
         apiKey.secret = YoUrReAlLyLongSecretIdValueHereReplaceMeWithYourValue
