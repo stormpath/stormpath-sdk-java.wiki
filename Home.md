@@ -25,6 +25,11 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
    with Stormpath.  Store your API Key file somewhere secure (readable only by you), for example:
 
         /home/myhomedir/.stormpath/apiKey.properties
+   
+   This file's contents should look similar to the following (with your relevant values replaced of course):
+   
+        apiKey.id = YOURAPIKEYIDHEREREPLACEME
+        apiKey.secret = YoUrReAlLyLongSecretIdValueHereReplaceMeWithYourValue
 
 3. Configure your application to create a Stormpath SDK Client instance based on your API Key.  The Client instance is your starting point for all operations with the Stormpath service.  For example:
 
