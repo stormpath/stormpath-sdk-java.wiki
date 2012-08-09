@@ -7,7 +7,7 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
 ## Usage ##
 
 1. Add the Stormpath Java SDK .jars to your application using Maven, Ant+Ivy, Grails, SBT or whatever
-   maven-compatible tool you prefer:
+   Maven Repository-compatible tool you prefer:
 
         <dependency>
             <groupId>com.stormpath.sdk</groupId>
