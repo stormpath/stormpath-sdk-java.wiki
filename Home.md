@@ -41,8 +41,8 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
         import com.stormpath.sdk.client.*;
         ...
         
-        String apiKeyFileLocation = System.getProperty("user.home") + "/.stormpath/apiKey.properties";
-        Client client = new ClientBuilder().setApiKeyFileLocation(location).build();
+        String path = System.getProperty("user.home") + "/.stormpath/apiKey.properties";
+        Client client = new ClientBuilder().setApiKeyFileLocation(path).build();
 
 4. Use the Client instance to interact with your tenant data, such as Applications, Directories, and Accounts:
 
