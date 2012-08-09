@@ -21,15 +21,20 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
             <scope>runtime</scope>
         </dependency>
 
-2. Ensure you [have an API Key](http://www.stormpath.com/docs/quickstart/connect) so your application can communicate
-   with Stormpath.  Store your API Key file somewhere secure (readable only by you), for example:
+2. Ensure you [have an API Key](http://www.stormpath.com/docs/quickstart/connect) so your application can communicate with Stormpath.  Store your API Key file somewhere secure (readable only by you), for example:
 
         /home/myhomedir/.stormpath/apiKey.properties
    
    This file's contents should contain the following name/value pairs (using your own values of course):
    
+        $ cat /home/myhomedir/.stormpath/apiKey.properties
+        
         apiKey.id = YOURAPIKEYIDHEREREPLACEME
         apiKey.secret = YoUrReAlLyLongSecretValueHereReplaceMeWithYourValue
+   
+    Also change the file permissions to ensure only you can read the file: 
+   
+        $ chmod go-rw /home/myhomedir/.stormpath/apiKey.properties
 
 3. Configure your application to create a Stormpath SDK Client instance based on your API Key.  The Client instance is your starting point for all operations with the Stormpath service.  For example:
 
