@@ -12,12 +12,12 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
         <dependency>
             <groupId>com.stormpath.sdk</groupId>
             <artifactId>stormpath-sdk-api</artifactId>
-            <version>0.3.0</version>
+            <version>0.4.0</version>
         </dependency>
         <dependency>
             <groupId>com.stormpath.sdk</groupId>
             <artifactId>stormpath-sdk-httpclient</artifactId>
-            <version>0.3.0</version>
+            <version>0.4.0</version>
             <scope>runtime</scope>
         </dependency>
 
