@@ -4,7 +4,7 @@ The Stormpath Java SDK allows any JVM-based application to easily use the [Storm
 
 When you make SDK method calls, the calls are translated into HTTPS requests to the Stormpath REST+JSON API.  The Stormpath Java SDK therefore provides a clean object-oriented paradigm natural to JVM developers and alleviates the need to know how to make REST+JSON requests.  Any JVM-based programming language can use the Stormpath Java SDK (e.g. Java, Groovy, Scala, Clojure, Jython, JRuby, etc.)
 
-## Usage ##
+## Quick Start ##
 
 1. Add the Stormpath Java SDK .jars to your application using Maven, Ant+Ivy, Grails, SBT or whatever
    Maven Repository-compatible tool you prefer:
@@ -35,6 +35,8 @@ When you make SDK method calls, the calls are translated into HTTPS requests to 
     Also change the file permissions to ensure only you can read the file: 
    
         $ chmod go-rw /home/myhomedir/.stormpath/apiKey.properties
+
+    More information on different ways to configure and retrieve information from this file can be found in the [Client Builder](https://github.com/stormpath/stormpath-sdk-java/blob/master/api/src/main/java/com/stormpath/sdk/client/ClientBuilder.java) API documentation.
 
 3. Configure your application to create a Stormpath SDK Client instance based on your API Key.  The Client instance is your starting point for all operations with the Stormpath service.  For example:
 
