@@ -121,6 +121,25 @@ Another way to create a Client is by creating an ApiKey instance with the API cr
 
 Only use this technique if the values are obtained at runtime via a configuration mechanism that is not hard-coded into source code or easily-visible configuration files.
 
+## Error Handling
+
+Errors thrown from the server are translated to the runtime [ResourceException](https://github.com/stormpath/stormpath-sdk-java/blob/master/api/src/main/java/com/stormpath/sdk/resource/ResourceException.java). This applies to all the requests to the Stormpath API endpoints.
+
+For example, when getting the current tenant from the client you can catch any error that the request might produce the following way:
+
+    try {
+
+        client.getCurrentTenant();
+
+    } catch (ResourceException re)
+    {
+        System.out.println("Message: " + re.getMessage());
+        System.out.println("HTTP Status: " + re.getStatus()); 
+        System.out.println("Developer Message: " + re.getDeveloperMessage());
+        System.out.println("More Information: " + re.getMoreInfo());
+        System.out.println("Code: " + re.getCode());
+    }
+
 ## Managing Directories
 
 ### Retrieving a Directory
