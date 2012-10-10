@@ -127,6 +127,9 @@ Errors thrown from the server are translated to the runtime [ResourceException](
 
 For example, when getting the current tenant from the client you can catch any error that the request might produce the following way:
 
+    import com.stormpath.sdk.client.*;
+    import com.stormpath.sdk.resource.ResourceException;
+
     try {
 
         client.getCurrentTenant();
