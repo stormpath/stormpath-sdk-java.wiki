@@ -210,7 +210,7 @@ To edit applications, we use the "_setters_" of a new Application's instance to 
 
 ### Retrieving an Application
 
-To retrieve a specific Application you will need its `href`. After you have the Application's `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
+To retrieve a specific Application you will need its `href`. You can [find the href](https://www.stormpath.com/docs/application-rest-url) in the Stormpath Console.  After you have the Application's `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
 
     import com.stormpath.sdk.ds.*;
     import com.stormpath.sdk.application.*;
