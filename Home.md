@@ -134,8 +134,7 @@ For example, when getting the current tenant from the client you can catch any e
 
         client.getCurrentTenant();
 
-    } catch (ResourceException re)
-    {
+    } catch (ResourceException re) {
         System.out.println("Message: " + re.getMessage());
         System.out.println("HTTP Status: " + re.getStatus()); 
         System.out.println("Developer Message: " + re.getDeveloperMessage());
@@ -147,7 +146,7 @@ For example, when getting the current tenant from the client you can catch any e
 
 ### Retrieving a Directory
 
-To retrieve a specific Directory you will need its UID. After you have the Directory's UID it can be loaded as an object instance by retrieving it from the server, using the data store:
+To retrieve a specific Directory you will need its `href`. After you have the Directory's `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
 
     import com.stormpath.sdk.client.*;
     import com.stormpath.sdk.directory.*;
@@ -172,7 +171,6 @@ To list all directories on the current tenant, we loop the directories aggregate
     DirectoryList directories = tenant.getDirectories();
 
     for (Directory dir : directories) {
-
         System.out.println("Directory " + dir.getName());
         System.out.println("Directory Description " + dir.getDescription());
         System.out.println("Directory Status " + dir.getStatus());
@@ -180,7 +178,7 @@ To list all directories on the current tenant, we loop the directories aggregate
 
 ### Editing Directories
 
-To edit directories, we use the "_setters_" of an existing Directory's instance to set the values we want and call the _save_ method:
+To edit directories, we use the "_setters_" of an existing Directory's instance to set the values we want and call the `save()` method:
 
     import com.stormpath.sdk.directory.*;
     import com.stormpath.sdk.resource.Status;
@@ -212,7 +210,7 @@ To edit applications, we use the "_setters_" of a new Application's instance to 
 
 ### Retrieving an Application
 
-To retrieve a specific Application you will need its UID. After you have the Application's UID it can be loaded as an object instance by retrieving it from the server, using the data store:
+To retrieve a specific Application you will need its `href`. After you have the Application's `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
 
     import com.stormpath.sdk.ds.*;
     import com.stormpath.sdk.application.*;
@@ -230,13 +228,11 @@ To list all applications on the current tenant, we loop the applications aggrega
     import com.stormpath.sdk.application.*;
     import com.stormpath.sdk.tenant.*;
     ...
-    ...
     Tenant tenant = client.getCurrentTenant();
         
     ApplicationList applications = tenant.getApplications();
 
     for (Application app : applications) {
-
         System.out.println("Application " + app.getName());
         System.out.println("Application Description " + app.getDescription());
         System.out.println("Application Status " + app.getStatus());
@@ -244,7 +240,7 @@ To list all applications on the current tenant, we loop the applications aggrega
 
 ### Editing Applications
 
-To edit applications, we use the "_setters_" of an existing Application's instance to set the values we want and call the _save_ method:
+To edit applications, we use the "_setters_" of an existing Application's instance to set the values we want and call the `save()` method:
 
     import com.stormpath.sdk.application.*;
     import com.stormpath.sdk.resource.Status;
@@ -260,7 +256,7 @@ To edit applications, we use the "_setters_" of an existing Application's instan
 
 ### Creating Accounts
 
-To create accounts, we use the "_setters_" of a new Account's instance to set the values we want. Then, we create the account from a Directory the following way:
+To create accounts, we use the "_setters_" of a new Account's instance to set the values we want. Then, we create the account in a Directory the following way:
 
     import com.stormpath.sdk.account.*;
     import com.stormpath.sdk.directory.*;
@@ -279,17 +275,17 @@ To create accounts, we use the "_setters_" of a new Account's instance to set th
     
     account = directory.createAccount(account);
    
-If you want to override the registration workflow (account verification via email link) and have the account created with ENABLED status right away, you may pass _**false**_ as second argument, the following way:
+If you want to override the registration workflow (account verification via email link) and have the account created with ENABLED status right away, you may pass `false` as second argument, for example:
 
     account = directory.createAccount(account, false);
 
-If you want to associate the newly created account to a Group (groups will be detailed later in this document), you can do it the following way:
+If you want to associate the newly created account to a Group (we'll cover Groups later), you can do it the following way:
 
     account.addGroup(group);
 
 ### Retrieving an Account
 
-To retrieve a specific Account you will need its UID. After you have the Account's UID it can be loaded as an object instance by retrieving it from the server, using the data store:
+To retrieve a specific Account you will need its `href`. After you have the Account's `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
 
     import com.stormpath.sdk.ds.*;
     import com.stormpath.sdk.account.*;
@@ -301,7 +297,9 @@ To retrieve a specific Account you will need its UID. After you have the Account
 
 ### Verifying Accounts
 
-To verify an Account (e.g. set status to `ENABLED` via link sent to account's email), when the [account verification workflow](http://www.stormpath.com/docs/account-registration-and-verification-workflow) is enabled for the account's directory, the token needs to be obtained from the link that the account's holder receives in his email inbox. This is achieved by implementing the following logic:
+If a Directory has the the [account verification workflow](http://www.stormpath.com/docs/account-registration-and-verification-workflow) enabled, a newly created account in the directory will have an `UNVERIFIED` status until their email address has been verified.  
+
+To verify the Account's email address (which will set its status to `ENABLED`), the verification token in the email needs to be obtained from the link that the account's holder receives in his email inbox. This is achieved by implementing the following logic:
 
     import com.stormpath.sdk.tenant.*;
     import com.stormpath.sdk.account.*;
