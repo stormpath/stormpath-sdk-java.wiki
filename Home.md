@@ -142,55 +142,42 @@ For example, when getting the current tenant from the client you can catch any e
         System.out.println("Code: " + re.getCode());
     }
 
-## Managing Directories
+## Managing Applications
 
-### Retrieving a Directory
+### Listing Applications
 
-To retrieve a specific Directory you will need its `href`. You can [find the Directory href](https://www.stormpath.com/docs/directory-rest-url) in the Stormpath UI Console.  After you have the `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
-
-    import com.stormpath.sdk.client.*;
-    import com.stormpath.sdk.directory.*;
-    import com.stormpath.sdk.ds.*;
-    ...
-    ...
-    DataStore dataStore = client.getDataStore(); 
-    String href = "https://api.stormpath.com/v1/directories/DIR_UID_HERE";
-    Directory directory = dataStore.getResource(href, Directory.class); 
-
-### Listing Directories
-
-To list all directories on the current tenant, we loop the directories aggregate that we get from the current tenant:
+To list all applications in your Tenant, we loop over the application list that we get from the current `Tenant` instance:
 
     import com.stormpath.sdk.client.*;
-    import com.stormpath.sdk.directory.*;
+    import com.stormpath.sdk.application.*;
     import com.stormpath.sdk.tenant.*;
-    ...
     ...
     Tenant tenant = client.getCurrentTenant();
         
-    DirectoryList directories = tenant.getDirectories();
+    ApplicationList applications = tenant.getApplications();
 
-    for (Directory dir : directories) {
-        System.out.println("Directory " + dir.getName());
-        System.out.println("Directory Description " + dir.getDescription());
-        System.out.println("Directory Status " + dir.getStatus());
+    for (Application app : applications) {
+        System.out.println("Application " + app.getName());
+        System.out.println("Application href " + app.getHref());
+        System.out.println("Application Description " + app.getDescription());
+        System.out.println("Application Status " + app.getStatus());
     }
 
-### Editing Directories
+### Retrieving an Application
 
-To edit directories, we use the "_setters_" of an existing Directory's instance to set the values we want and call the `save()` method:
+Most of the time, you will retrieve an `Application` that is linked from another resource, for example via the `ApplicationList` shown above.
 
-    import com.stormpath.sdk.directory.*;
-    import com.stormpath.sdk.resource.Status;
+But you can also directly retrieve a specific Application via it's `href` (REST URL) value.  For any Application, you can [find the Application href](https://www.stormpath.com/docs/application-rest-url) in the Stormpath UI Console.  This can be particularly useful when you need an application href for the `ClientApplicationBuilder` shown above.
+
+After you have the `href` it can be loaded directly as an object instance by retrieving it from the server, using the data store:
+
+    import com.stormpath.sdk.ds.*;
+    import com.stormpath.sdk.application.*;
     ...
     ...
-    directory.setStatus(Status.DISABLED);  // the Status enum class provides the valid status' constants
-    directory.setName("New Directory Name");
-    directory.setDescription("New Directory Description");
-    
-    directory.save();
-
-## Managing Applications
+    DataStore dataStore = client.getDataStore(); 
+    String href = "https://api.stormpath.com/v1/applications/APP_UID_HERE";
+    Application application = dataStore.getResource(href, Application.class); 
 
 ### Creating Applications
 
@@ -208,36 +195,6 @@ To edit applications, we use the "_setters_" of a new Application's instance to 
     
     application = tenant.createApplication(application);
 
-### Retrieving an Application
-
-To retrieve a specific Application you will need its `href`. You can [find the Application href](https://www.stormpath.com/docs/application-rest-url) in the Stormpath Console.  After you have the `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
-
-    import com.stormpath.sdk.ds.*;
-    import com.stormpath.sdk.application.*;
-    ...
-    ...
-    DataStore dataStore = client.getDataStore(); 
-    String href = "https://api.stormpath.com/v1/applications/APP_UID_HERE";
-    Application application = dataStore.getResource(href, Application.class); 
-
-### Listing Applications
-
-To list all applications on the current tenant, we loop the applications aggregate that we get from the current tenant:
-
-    import com.stormpath.sdk.client.*;
-    import com.stormpath.sdk.application.*;
-    import com.stormpath.sdk.tenant.*;
-    ...
-    Tenant tenant = client.getCurrentTenant();
-        
-    ApplicationList applications = tenant.getApplications();
-
-    for (Application app : applications) {
-        System.out.println("Application " + app.getName());
-        System.out.println("Application Description " + app.getDescription());
-        System.out.println("Application Status " + app.getStatus());
-    }
-
 ### Editing Applications
 
 To edit applications, we use the "_setters_" of an existing Application's instance to set the values we want and call the `save()` method:
@@ -252,6 +209,59 @@ To edit applications, we use the "_setters_" of an existing Application's instan
     
     application.save();
 
+## Managing Directories
+
+### Listing Directories
+
+To list all directories in your Tenant, we loop over the directory list that we get from the current `Tenant` instance:
+
+    import com.stormpath.sdk.client.*;
+    import com.stormpath.sdk.directory.*;
+    import com.stormpath.sdk.tenant.*;
+    ...
+    ...
+    Tenant tenant = client.getCurrentTenant();
+        
+    DirectoryList directories = tenant.getDirectories();
+
+    for (Directory dir : directories) {
+        System.out.println("Directory " + dir.getName());
+        System.out.println("Directory href " + dir.getHref());
+        System.out.println("Directory Description " + dir.getDescription());
+        System.out.println("Directory Status " + dir.getStatus());
+    }
+
+### Retrieving a Directory
+
+Most of the time, you will retrieve a `Directory` that is linked from another resource, for example via the `DirectoryList` shown above, or as a direct reference, e.g. `account.getDirectory();`.  
+
+But you can also directly retrieve a specific Directory via it's `href` (REST URL) value.  For any Directory, you can [find the Directory href](https://www.stormpath.com/docs/directory-rest-url) in the Stormpath UI Console.  
+
+After you have the `href` it can be loaded directly as an object instance by retrieving it from the server, using the data store:
+
+    import com.stormpath.sdk.client.*;
+    import com.stormpath.sdk.directory.*;
+    import com.stormpath.sdk.ds.*;
+    ...
+    ...
+    DataStore dataStore = client.getDataStore(); 
+    String href = "https://api.stormpath.com/v1/directories/DIR_UID_HERE";
+    Directory directory = dataStore.getResource(href, Directory.class); 
+
+### Editing Directories
+
+To edit directories, we use the "_setters_" of an existing Directory's instance to set the values we want and call the `save()` method:
+
+    import com.stormpath.sdk.directory.*;
+    import com.stormpath.sdk.resource.Status;
+    ...
+    ...
+    directory.setStatus(Status.DISABLED);  // the Status enum class provides the valid status' constants
+    directory.setName("New Directory Name");
+    directory.setDescription("New Directory Description");
+    
+    directory.save();
+
 ## Managing Accounts
 
 ### Creating Accounts
@@ -262,6 +272,7 @@ To create accounts, we use the "_setters_" of a new Account's instance to set th
     import com.stormpath.sdk.directory.*;
     ...
     ...
+    //Get the Directory where the account will be created:
     String href = "https://api.stormpath.com/v1/directories/DIR_UID_HERE";
     Directory directory = client.getDataStore().getResource(href, Directory.class);
     
@@ -406,18 +417,6 @@ After the user clicks the link, the password reset token should be obtained from
 
 ## Managing Groups
 
-### Retrieving a Group
-
-To retrieve a specific Group you will need its UID. After you have the Group's UID it can be loaded as an object instance by retrieving it from the server, using the data store:
-
-    import com.stormpath.sdk.ds.*;
-    import com.stormpath.sdk.group.*;
-    ...
-    ...
-    DataStore dataStore = client.getDataStore();
-    String href = "https://api.stormpath.com/v1/groups/GROUP_UID_HERE";
-    Group group = dataStore.getResource(href, Group.class);
-
 ### Listing Groups
 
 To list all groups on a directory or an account, we loop the groups aggregate that we get from a directory or from an account:
@@ -435,6 +434,18 @@ To list all groups on a directory or an account, we loop the groups aggregate th
         System.out.println("Group Tenant " + grp.getTenant().getName());
         System.out.println("Group Directory " + grp.getDirectory().getName());
     }
+
+### Retrieving a Group
+
+To retrieve a specific Group you will need its `href`. After you have the Group's `href` it can be loaded as an object instance by retrieving it from the server, using the data store:
+
+    import com.stormpath.sdk.ds.*;
+    import com.stormpath.sdk.group.*;
+    ...
+    ...
+    DataStore dataStore = client.getDataStore();
+    String href = "https://api.stormpath.com/v1/groups/GROUP_UID_HERE";
+    Group group = dataStore.getResource(href, Group.class);
 
 ### Editing Groups
 
