@@ -181,7 +181,7 @@ After you have the `href` it can be loaded directly as an object instance by ret
 
 ### Creating Applications
 
-To edit applications, we use the "_setters_" of a new Application's instance to set the values we want. After this, we create the application from the tenant, the following way:
+To create applications, we use the "_setters_" of a new Application's instance to set the values we want. After this, we create the application from the tenant, the following way:
 
     import com.stormpath.sdk.tenant.*;
     import com.stormpath.sdk.application.*;
