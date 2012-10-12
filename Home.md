@@ -423,10 +423,9 @@ To list all groups on a directory or an account, we loop the groups aggregate th
     import com.stormpath.sdk.group.*;
     ...
     ...
-    GroupList groups = // directory.get_groups or account.get_groups
+    GroupList groups = // directory.getGroups() or account.getGroups()
 
     for (Group grp : groups) {
-
         System.out.println("Group " + grp.getName());
         System.out.println("Group Description " + grp.getDescription());
         System.out.println("Group Status " + grp.getStatus());
