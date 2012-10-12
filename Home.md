@@ -165,7 +165,7 @@ To list all applications in your Tenant, we loop over the application list that 
 
 ### Retrieving an Application
 
-Most of the time, you will retrieve an `Application` that is linked from another resource, for example via the `ApplicationList` shown above.
+Most of the time, you will retrieve an `Application` that is referenced from another resource, for example via the `ApplicationList` shown above.
 
 But you can also directly retrieve a specific Application via it's `href` (REST URL) value.  For any Application, you can [find the Application href](https://www.stormpath.com/docs/application-rest-url) in the Stormpath UI Console.  This can be particularly useful when you need an application href for the `ClientApplicationBuilder` shown above.
 
@@ -354,7 +354,6 @@ If you need to list the accounts that belong to a specific directory, this is ho
     AccountList accounts = directory.getAccounts();
         
     for (Account acc : accounts) {
-
         System.out.println("Given Name " + acc.getGivenName());
         System.out.println("Surname " + acc.getSurname());
         System.out.println("Account Status " + acc.getStatus());
