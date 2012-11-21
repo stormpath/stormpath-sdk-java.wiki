@@ -416,6 +416,24 @@ After the user clicks the link, the password reset token should be obtained from
 
 ## Managing Groups
 
+### Creating Groups
+
+To create groups, we use the "_setters_" of a new Group's instance to set the values we want. Then, we create the group in a Directory the following way:
+
+    import com.stormpath.sdk.directory.*;
+    import com.stormpath.sdk.group.*;
+    ...
+    ...
+    //Get the Directory where the group will be created:
+    String href = "https://api.stormpath.com/v1/directories/DIR_UID_HERE";
+    Directory directory = client.getDataStore().getResource(href, Directory.class);
+
+    Group group = client.getDataStore().instantiate(Group.class);
+    group.setName("New Group");
+    group.setDescription("New Group Description");
+
+    group = directory.createGroup(group);
+
 ### Listing Groups
 
 To list all groups on a directory or an account, we loop the groups aggregate that we get from a directory or from an account:
