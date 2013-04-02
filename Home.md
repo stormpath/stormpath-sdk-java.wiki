@@ -1,5 +1,5 @@
 ## Stormpath Java SDK ##
-If you're new to Stormpath and the Java SDK, checkout the [Java Quickstart Guide](https://www.stormpath.com/docs/java/quick-start).
+If you are new to Stormpath and the Java SDK, checkout the [Java Quickstart Guide](https://www.stormpath.com/docs/java/quick-start).
 
 For additional information, please see the full [Java Project Documentation](https://www.stormpath.com/docs/java/product-guide).
 
