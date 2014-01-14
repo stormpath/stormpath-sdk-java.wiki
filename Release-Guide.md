@@ -105,7 +105,29 @@ mvn release:perform
 
 ## Post release
 
-- Add the release's API JavaDoc to the [Project Documentation](https://github.com/stormpath/stormpath.github.io).
+- Add and publish the release's API JavaDoc to the [Project Documentation](https://github.com/stormpath/stormpath.github.io):
+        # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already, or
+        git clone git@github.com:stormpath/stormpath.github.io.git
+        # Change into the doc project root directory and checkout the `source` branch:
+        cd stormpath.github.io
+        git checkout source
+        # Create an editing branch off of the 'source' branch (e.g. named after the release):
+        git checkout -b jsdk092release
+        # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
+        cd $STORMPATH_GITHUB_IO/source/java
+        cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
+        # Test that it looks good via rake generate/preview:
+        rake generate && rake preview
+        # After verifying, hit ctrl-C to exit
+        # If you're happy w/ the changes, commit them:
+        git commit -a -m "Added Java SDK API docs from the 0.9.2 release"
+        # merge the (now finished) editing branch back into the source branch:
+        git checkout source
+        git merge jsdk092release
+        # push the edits to origin:
+        git push
+        # Push the release to production as documented here:
+        # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
 - Update the [Java product guide](https://github.com/stormpath/stormpath.github.io/blob/source/source/java/product-guide/index.markdown) to include relevant documentation pertaining to the release.
 - Cut a release of the [Project Documentation](https://github.com/stormpath/stormpath.github.io) (your doc updates plus the API JavaDoc) and push it to production.
 - Email the Stormpath marketing team about the release.  The email should contain the following:
