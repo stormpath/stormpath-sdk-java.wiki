@@ -44,7 +44,7 @@ chmod go-rwx $HOME/.m2/settings.xml
 </activeProfiles>
 ```
 
-## Pre-release Verification
+## Pre Release
 
 1. Ensure all changes for the version being released have been represented in the project's top-level `Readme.md` file's Change Log in a section named after the version (e.g. *0.9.2*), listing the changes associated with the release.  No release should be published without appropriate change log entries!
 
@@ -52,7 +52,7 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 2. Ensure the [Project Documentation](https://github.com/stormpath/stormpath.github.io) has been updated to document all new features and/or fixes.  You will need to cut and push a new release of the documentation after you publish the Java SDK release.
 
-3. Ensure all changes that are to be released (including change log edits) have been committed to the `master` branch and that the [Travis CI project status](https://travis-ci.org/stormpath/stormpath-sdk-java) representing those changes reports no errors whatsoever.
+3. Ensure all changes that are to be released (including change log edits) have been committed to the Java SDK's `master` branch and that the [Travis CI project status](https://travis-ci.org/stormpath/stormpath-sdk-java) representing those changes reports no errors whatsoever.
 
 ## Perform the Release
 
@@ -105,36 +105,50 @@ mvn release:perform
 
 ## Post release
 
-- Add and publish the release's API JavaDoc to the [Project Documentation](https://github.com/stormpath/stormpath.github.io):
+### 1. Update Project Documentation
 
-        # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
-        git clone git@github.com:stormpath/stormpath.github.io.git
-        # Change into the doc project root directory and checkout the `source` branch:
-        cd stormpath.github.io
-        git checkout source
-        # Create an editing branch off of the 'source' branch (e.g. named after the release):
-        git checkout -b jsdk092release
-        # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
-        cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
-        # Test that it looks good via rake generate/preview:
-        rake generate && rake preview
-        # After verifying, hit ctrl-C to exit
-        # If you're happy w/ the changes, commit them:
-        git commit -a -m "Added Java SDK API docs from the 0.9.2 release"
-        # merge the (now finished) editing branch back into the source branch:
-        git checkout source
-        git merge jsdk092release
-        # push the edits to origin:
-        git push
-        # Push the release to production as documented here:
-        # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
+Ensure that the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated to include the release's latest API JavaDoc and any product guide changes that reflect the release:
 
-- Update the [Java product guide](https://github.com/stormpath/stormpath.github.io/blob/source/source/java/product-guide/index.markdown) to include relevant documentation pertaining to the release.
-- Cut a release of the [Project Documentation](https://github.com/stormpath/stormpath.github.io) (your doc updates plus the API JavaDoc) and push it to production.
-- Email the Stormpath marketing team about the release.  The email should contain the following:
-    1. A link to the specific section in the specific _tagged release_'s `Readme.md` file, e.g. [https://github.com/stormpath/stormpath-sdk-java/tree/stormpath-sdk-root-0.9.2#092](https://github.com/stormpath/stormpath-sdk-java/tree/stormpath-sdk-root-0.9.2#092).  Notice that this URL points to a specific section of a specific file in a tagged release.  This guarantees that this link will always work because the tag will never be changed/removed - we keep tags permanent.  If you were to link to the `HEAD` version of the doc, it is possible that the link would break in the future.  This way, we ensure that whatever link marketing uses to notify Stormpath end-users will always work in the future (e.g. in blog articles, etc).
-    2. A link to the previously-verified project documentation, e.g. [https://github.com/stormpath/stormpath-shiro/wiki](https://github.com/stormpath/stormpath-shiro/wiki).
-    3. A link to the GitHub milestone containing all issues that were resolved for the release.
+    # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
+    git clone git@github.com:stormpath/stormpath.github.io.git
+    # Change into the doc project root directory and checkout the `source` branch:
+    cd stormpath.github.io
+    git checkout source
+    # Create an editing branch off of the 'source' branch (e.g. named after the release):
+    git checkout -b jsdk092release
+    
+    # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
+    cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
+    
+    # Ensure you update source/java/product-guide/index.markdown to document the latest features/changes
+    
+    # Test that it looks good via rake generate/preview:
+    rake generate && rake preview
+    # After verifying, hit ctrl-C to exit
+    # If you're happy w/ the changes, commit them:
+    git commit -a -m "Added Java SDK API docs from the 0.9.2 release"
+    # merge the (now finished) editing branch back into the source branch:
+    git checkout source
+    git merge jsdk092release
+    
+    # push the edits to origin:
+    git push
+    # Release the docs to the product docs web servers as documented here:
+    # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
+
+### 2. Milestone Cleanup
+
+- Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the just-released version.
+
+- Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
+
+### 3. Email the Stormpath Marketing Team
+
+Notify them about the release.  The email should contain the following:
+
+1. A link to the specific section in the specific _tagged release_'s `Readme.md` file, e.g. [https://github.com/stormpath/stormpath-sdk-java/tree/stormpath-sdk-root-0.9.2#092](https://github.com/stormpath/stormpath-sdk-java/tree/stormpath-sdk-root-0.9.2#092).  Notice that this URL points to a specific section of a specific file in a tagged release.  This guarantees that this link will always work because the tag will never be changed/removed - we keep tags permanent.  If you were to link to the `HEAD` version of the doc, it is possible that the link would break in the future.  This way, we ensure that whatever link marketing uses to notify Stormpath end-users will always work in the future (e.g. in blog articles, etc).
+2. A link to the previously-verified project documentation, e.g. [https://github.com/stormpath/stormpath-shiro/wiki](https://github.com/stormpath/stormpath-shiro/wiki).
+3. A link to the GitHub milestone containing all issues that were resolved for the release.
 
 Example email template:
 
@@ -154,10 +168,4 @@ Example email template:
     Cheers,
     
     Your Name
-
-- Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the just-released version.
-
-- Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
-    
-    
-    
+   
