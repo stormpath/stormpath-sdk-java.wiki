@@ -115,7 +115,6 @@ mvn release:perform
         # Create an editing branch off of the 'source' branch (e.g. named after the release):
         git checkout -b jsdk092release
         # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
-        cd $STORMPATH_GITHUB_IO/source/java
         cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
         # Test that it looks good via rake generate/preview:
         rake generate && rake preview
