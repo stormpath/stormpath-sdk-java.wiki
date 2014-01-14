@@ -109,32 +109,40 @@ mvn release:perform
 
 Ensure that the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated to include the release's latest API JavaDoc and any product guide changes that reflect the release:
 
-    # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
-    git clone git@github.com:stormpath/stormpath.github.io.git
-    # Change into the doc project root directory and checkout the `source` branch:
-    cd stormpath.github.io
-    git checkout source
-    # Create an editing branch off of the 'source' branch (e.g. named after the release):
-    git checkout -b jsdk092release
+```bash
+# Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
+git clone git@github.com:stormpath/stormpath.github.io.git
     
-    # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
-    cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
+# Change into the doc project root directory and checkout the `source` branch:
+cd stormpath.github.io
+git checkout source
+
+# Create an editing branch off of the 'source' branch (e.g. named after the release):
+git checkout -b jsdk092release
+
+# copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
+cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
     
-    # Ensure you update source/java/product-guide/index.markdown to document the latest features/changes
+# Ensure source/java/product-guide/index.markdown reflects the latest features/changes
+# (this should have been done in the Pre Release steps)
     
-    # Test that it looks good via rake generate/preview:
-    rake generate && rake preview
-    # After verifying, hit ctrl-C to exit
-    # If you're happy w/ the changes, commit them:
-    git commit -a -m "Added Java SDK API docs from the 0.9.2 release"
-    # merge the (now finished) editing branch back into the source branch:
-    git checkout source
-    git merge jsdk092release
+# Test that it looks good via rake generate/preview:
+rake generate && rake preview
+# After verifying, hit ctrl-C to exit
+
+# If you're happy w/ the changes, commit them:
+git commit -a -m "Added Java SDK API docs from the 0.9.2 release"
+
+# merge the (now finished) editing branch back into the source branch:
+git checkout source
+git merge jsdk092release
     
-    # push the edits to origin:
-    git push
-    # Release the docs to the product docs web servers as documented here:
-    # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
+# push the edits to origin:
+git push
+
+# Release the docs to the product docs web servers as documented here:
+# https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
+```
 
 ### 2. Milestone Cleanup
 
