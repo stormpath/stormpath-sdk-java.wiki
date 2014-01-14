@@ -106,7 +106,8 @@ mvn release:perform
 ## Post release
 
 - Add and publish the release's API JavaDoc to the [Project Documentation](https://github.com/stormpath/stormpath.github.io):
-        # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already, or
+
+        # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
         git clone git@github.com:stormpath/stormpath.github.io.git
         # Change into the doc project root directory and checkout the `source` branch:
         cd stormpath.github.io
@@ -128,6 +129,7 @@ mvn release:perform
         git push
         # Push the release to production as documented here:
         # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
+
 - Update the [Java product guide](https://github.com/stormpath/stormpath.github.io/blob/source/source/java/product-guide/index.markdown) to include relevant documentation pertaining to the release.
 - Cut a release of the [Project Documentation](https://github.com/stormpath/stormpath.github.io) (your doc updates plus the API JavaDoc) and push it to production.
 - Email the Stormpath marketing team about the release.  The email should contain the following:
