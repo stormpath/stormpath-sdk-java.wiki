@@ -103,7 +103,7 @@ mvn release:perform
 
     After you `Confirm` the `Release`, that's it - the artifacts will be propagated to Maven central.  The sync time usually takes about 2 to 3 hours to make the artifacts available to the world.
 
-## Post release
+## Post Release
 
 ### 1. Update Project Documentation
 
