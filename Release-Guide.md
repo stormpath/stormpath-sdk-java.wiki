@@ -147,6 +147,8 @@ git push
 # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
 ```
 
+Update Stormpath Java Quickstart (https://github.com/stormpath/stormpath.github.io/blob/source/source/java/quickstart/index.markdown) to reflect the new version in the dependencies and issue a pull request.
+
 ### 2. Milestone Cleanup
 
 - Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the just-released version.
