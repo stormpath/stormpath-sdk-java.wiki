@@ -126,8 +126,9 @@ git checkout -b jsdk092release
 # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
 cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
     
-# Ensure source/java/product-guide/index.markdown reflects the latest features/changes
-# (this should have been done in the Pre Release steps)
+# IMPORTANT: Ensure the following files reflect the latest features/changes and .jar versions:
+# - source/java/product-guide/index.markdown
+# - source/java/quickstart/index.markdown
     
 # Test that it looks good via rake generate/preview:
 rake generate && rake preview
@@ -146,8 +147,6 @@ git push
 # Release the docs to the product docs web servers as documented here:
 # https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
 ```
-
-Update Stormpath Java Quickstart (https://github.com/stormpath/stormpath.github.io/blob/source/source/java/quickstart/index.markdown) to reflect the new version in the dependencies and issue a pull request.
 
 ### 2. Milestone Cleanup
 
