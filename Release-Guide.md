@@ -125,6 +125,13 @@ git checkout -b jsdk092release
 
 # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
 cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
+
+# Build the servlet-plugin docs (in a new terminal window):
+cd $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/docs
+make clean && make html
+# exit out of this terminal and return to the previous one
+# copy the generated Servlet Plugin docs from the Java SDK project build location to the docs repo:
+cp -R $STORMPATH_JAVA_PROJECT_ROOT/target/checkout/docs/build/html/* source/java/servlet-plugin
     
 # IMPORTANT: Ensure the following files reflect the latest features/changes and .jar versions:
 # - source/java/product-guide/index.markdown
@@ -135,7 +142,7 @@ rake generate && rake preview
 # After verifying, hit ctrl-C to exit
 
 # If you're happy w/ the changes, commit them:
-git commit -a -m "Added Java SDK API docs from the 0.9.2 release"
+git commit -a -m "Updated documentation for the Java SDK 0.9.2 release"
 
 # merge the (now finished) editing branch back into the source branch:
 git checkout source
