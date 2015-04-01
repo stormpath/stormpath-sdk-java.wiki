@@ -126,12 +126,15 @@ git checkout -b jsdk092release
 # copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
 cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
 
-# Build the servlet-plugin docs (in a new terminal window):
+# Build the servlet-plugin and spring-boot docs(in a new terminal window):
 cd $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/docs
 make clean && make html
+cd $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/extensions/spring/docs
+make clean && make html
 # exit out of this terminal and return to the previous one
-# copy the generated Servlet Plugin docs from the Java SDK project build location to the docs repo:
+# copy the generated docs from the Java SDK project build locations to the docs repo:
 cp -R $STORMPATH_JAVA_PROJECT_ROOT/target/checkout/docs/build/html/* source/java/servlet-plugin
+cp -R $STORMPATH_JAVA_PROJECT_ROOT/target/checkout/extensions/spring/docs/build/html/* source/java/spring-boot-web
     
 # IMPORTANT: Ensure the following files reflect the latest features/changes and .jar versions:
 # - source/java/product-guide/index.markdown
