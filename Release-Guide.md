@@ -145,7 +145,7 @@ rake generate && rake preview
 # After verifying, hit ctrl-C to exit
 
 # If you're happy w/ the changes, commit them:
-git commit -a -m "Updated documentation for the Java SDK 0.9.2 release"
+git add -A && git commit -m "Updated documentation for the Java SDK 0.9.2 release"
 
 # merge the (now finished) editing branch back into the source branch:
 git checkout source
