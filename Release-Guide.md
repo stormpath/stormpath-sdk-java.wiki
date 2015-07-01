@@ -7,7 +7,7 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
 - Git 1.8+ is installed (e.g. `brew install git`) 
 - Maven **3.2.1+** is installed and `mvn` is available in your `$PATH`
 - The `gpg2` encryption client is installed and in your path (e.g. `brew install gpg2`).
-- You have [created your GPG keys](https://docs.sonatype.org/display/Repository/How+To+Generate+PGP+Signatures+With+Maven#HowToGeneratePGPSignaturesWithMaven-GenerateaKeyPair) and [distributed your public key](https://docs.sonatype.org/display/Repository/How+To+Generate+PGP+Signatures+With+Maven#HowToGeneratePGPSignaturesWithMaven-DistributeYourPublicKey) (note that if you used `brew install gpg2` as recommended, the executable for these commands is `gpg2` and _not_ `gpg`).
+- You have [both created and distributed your GPG keys](http://central.sonatype.org/pages/working-with-pgp-signatures.html) (note that if you used `brew install gpg2` as recommended, the executable for these commands is `gpg2` and _not_ `gpg`).
 - You have [created a Sonatype OSS issues account](https://docs.sonatype.org/display/Repository/Sonatype+OSS+Maven+Repository+Usage+Guide#SonatypeOSSMavenRepositoryUsageGuide-2.Signup) and that account has been granted release permissions to the Sonatype OSS repository for Stormpath.  If you do not yet have permissions and you believe you should, [open a GitHub Issue and request it](https://github.com/stormpath/stormpath-shiro/issues) and we'll work with Sonatype to grant you those permissions if you should have them.
 - You have configured `$HOME/.m2/settings.xml` and added the following profiles:
 ```xml
