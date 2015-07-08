@@ -131,8 +131,8 @@ cd $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/extensions/spring/docs
 make clean && make html
 # exit out of this terminal and return to the previous one
 # copy the generated docs from the Java SDK project build locations to the docs repo:
-cp -R $STORMPATH_JAVA_PROJECT_ROOT/target/checkout/docs/build/html/* source/java/servlet-plugin
-cp -R $STORMPATH_JAVA_PROJECT_ROOT/target/checkout/extensions/spring/docs/build/html/* source/java/spring-boot-web
+cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/docs/build/html/* source/java/servlet-plugin
+cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/extensions/spring/docs/build/html/* source/java/spring-boot-web
     
 # IMPORTANT: Ensure the following files reflect the latest features/changes and .jar versions:
 # - source/java/product-guide/index.markdown
