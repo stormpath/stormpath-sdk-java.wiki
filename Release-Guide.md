@@ -104,8 +104,6 @@ chmod go-rwx $HOME/.m2/settings.xml
 
     After you `Confirm` the `Release`, that's it - the artifacts will be propagated to Maven central.  The sync time usually takes about 2 to 3 hours to make the artifacts available to the world.
 
-4.  Merge the `master` branch changes due to the release into the `dev` branch so dev can be used for main development.
-
 ## Post Release
 
 ### 1. Update Project Documentation
