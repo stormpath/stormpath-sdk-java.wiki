@@ -2,7 +2,7 @@ The unit and integration test suites are the primary facility for testing the co
 
 This page serves as a record of regression testing performed for certain releases - especially those with large changes, package reorganizations or significant feature addition.
 
-**Release: 1.0.RC5**
+# Release: 1.0.RC5
 
 This is a major Spring Security release. It is important to exercise each of the Stormpath supplied controller endpoints in a number of scenarios, including ID Site enabled & disabled.
 
