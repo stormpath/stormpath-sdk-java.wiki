@@ -12,72 +12,17 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 
 **stormpath-default-spring-boot-starter**
 
-| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
-|---------------|--------------------|-------------------|
-| /login        |                    |                   |
-| /logout       |                    |                   |
-| /register     |                    |                   |
-| /forgot       |                    |                   |
-| /change       |                    |                   |
-| /verify       |                    |                   |
-| /unauthorized |                    |                   |
-
-**stormpath-spring-boot-starter**
-
-| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
-|---------------|--------------------|-------------------|
-| /login        |                    |                   |
-| /logout       |                    |                   |
-| /register     |                    |                   |
-| /forgot       |                    |                   |
-| /change       |                    |                   |
-| /verify       |                    |                   |
-| /unauthorized |                    |                   |
+| endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
+|---------------|:--------------------:|:--------------------:|:-------------------:|-------------------:|
+| /login        |<input type="checkbox">                    |                    |                   |                   |
+| /logout       |                    |                    |                   |                   |
+| /register     |                    |                    |                   |                   |
+| /forgot       |                    |                    |                   |                   |
+| /change       |                    |                    |                   |                   |
+| /verify       |                    |                    |                   |                   |
+| /unauthorized |                    |                    |                   |                   |
 
 **stormpath-spring-security-spring-boot-starter**
 
-| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
-|---------------|--------------------|-------------------|
-| /login        |                    |                   |
-| /logout       |                    |                   |
-| /register     |                    |                   |
-| /forgot       |                    |                   |
-| /change       |                    |                   |
-| /verify       |                    |                   |
-| /unauthorized |                    |                   |
 
 **stormpath-spring-security-webmvc-spring-boot-starter**
-
-| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
-|---------------|--------------------|-------------------|
-| /login        |                    |                   |
-| /logout       |                    |                   |
-| /register     |                    |                   |
-| /forgot       |                    |                   |
-| /change       |                    |                   |
-| /verify       |                    |                   |
-| /unauthorized |                    |                   |
-
-**stormpath-thymeleaf-spring-boot-starter**
-
-| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
-|---------------|--------------------|-------------------|
-| /login        |                    |                   |
-| /logout       |                    |                   |
-| /register     |                    |                   |
-| /forgot       |                    |                   |
-| /change       |                    |                   |
-| /verify       |                    |                   |
-| /unauthorized |                    |                   |
-
-**stormpath-webmvc-spring-boot-starter**
-
-| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
-|---------------|--------------------|-------------------|
-| /login        |                    |                   |
-| /logout       |                    |                   |
-| /register     |                    |                   |
-| /forgot       |                    |                   |
-| /change       |                    |                   |
-| /verify       |                    |                   |
-| /unauthorized |                    |                   |
