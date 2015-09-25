@@ -13,16 +13,35 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 **stormpath-default-spring-boot-starter**
 
 | endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
-|---------------|:--------------------:|:--------------------:|:-------------------:|-------------------:|
-| /login        |<input type="checkbox">                    |                    |                   |                   |
-| /logout       |                    |                    |                   |                   |
-| /register     |                    |                    |                   |                   |
-| /forgot       |                    |                    |                   |                   |
-| /change       |                    |                    |                   |                   |
-| /verify       |                    |                    |                   |                   |
-| /unauthorized |                    |                    |                   |                   |
+|---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
+| /login        | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /logout       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /register     | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /forgot       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /change       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /verify       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /unauthorized | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 
 **stormpath-spring-security-spring-boot-starter**
 
+| endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
+|---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
+| /login        | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /logout       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /register     | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /forgot       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /change       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /verify       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /unauthorized | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 
 **stormpath-spring-security-webmvc-spring-boot-starter**
+
+| endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
+|---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
+| /login        | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /logout       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /register     | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /forgot       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /change       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /verify       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /unauthorized | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
