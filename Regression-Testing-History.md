@@ -6,7 +6,7 @@ This page serves as a record of regression testing performed for certain release
 
 This is a major Spring Security release. It is important to exercise each of the Stormpath supplied controller endpoints in a number of scenarios, including ID Site enabled & disabled.
 
-We also want to ensure that Stormpath specified controller endpoints are *not* secured by Spring Security, even if the developer specifies that `/**` should be secured.
+We also want to ensure that Stormpath specified controller endpoints are *not* secured by Spring Security, even if the developer specifies that `/**` should be secured. When ID Site is enabled, we should ensure that the id site callback is accessible as well.
 
 **NOTE**: A Checkmark will be placed in each column of the tables below once testing is completed.
 
