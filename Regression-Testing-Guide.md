@@ -8,15 +8,76 @@ This is a major Spring Security release. It is important to exercise each of the
 
 We also want to ensure that Stormpath specified controller endpoints are *not* secured by Spring Security, even if the developer specifies that `/**` should be secured.
 
+**NOTE**: A Checkmark will be placed in each column of the tables below once testing is completed.
+
 **stormpath-default-spring-boot-starter**
 
-- [ ] t
-
-| endpoint | ID Site Disabled | ID Site Enabled |
-| /login | - [ ]  | - [ ] t |
+| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
+|---------------|--------------------|-------------------|
+| /login        |                    |                   |
+| /logout       |                    |                   |
+| /register     |                    |                   |
+| /forgot       |                    |                   |
+| /change       |                    |                   |
+| /verify       |                    |                   |
+| /unauthorized |                    |                   |
 
 **stormpath-spring-boot-starter**
+
+| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
+|---------------|--------------------|-------------------|
+| /login        |                    |                   |
+| /logout       |                    |                   |
+| /register     |                    |                   |
+| /forgot       |                    |                   |
+| /change       |                    |                   |
+| /verify       |                    |                   |
+| /unauthorized |                    |                   |
+
 **stormpath-spring-security-spring-boot-starter**
+
+| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
+|---------------|--------------------|-------------------|
+| /login        |                    |                   |
+| /logout       |                    |                   |
+| /register     |                    |                   |
+| /forgot       |                    |                   |
+| /change       |                    |                   |
+| /verify       |                    |                   |
+| /unauthorized |                    |                   |
+
 **stormpath-spring-security-webmvc-spring-boot-starter**
+
+| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
+|---------------|--------------------|-------------------|
+| /login        |                    |                   |
+| /logout       |                    |                   |
+| /register     |                    |                   |
+| /forgot       |                    |                   |
+| /change       |                    |                   |
+| /verify       |                    |                   |
+| /unauthorized |                    |                   |
+
 **stormpath-thymeleaf-spring-boot-starter**
+
+| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
+|---------------|--------------------|-------------------|
+| /login        |                    |                   |
+| /logout       |                    |                   |
+| /register     |                    |                   |
+| /forgot       |                    |                   |
+| /change       |                    |                   |
+| /verify       |                    |                   |
+| /unauthorized |                    |                   |
+
 **stormpath-webmvc-spring-boot-starter**
+
+| endpoint      | ID Site *Disabled* | ID Site *Enabled* |
+|---------------|--------------------|-------------------|
+| /login        |                    |                   |
+| /logout       |                    |                   |
+| /register     |                    |                   |
+| /forgot       |                    |                   |
+| /change       |                    |                   |
+| /verify       |                    |                   |
+| /unauthorized |                    |                   |
