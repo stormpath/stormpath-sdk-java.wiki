@@ -12,7 +12,7 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 
 ## stormpath-spring-security-spring-boot-starter
 
-| endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
+| endpoint      | ID Site<br>*Disabled*<br>/**<br>protected | ID Site<br>*Disabled*<br>/**<br>not protected | ID Site <br>*Enabled*<br>/**<br>protected | ID Site<br>*Enabled*<br>/**<br>not protected |
 |---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
 | /login        | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 | /logout       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
