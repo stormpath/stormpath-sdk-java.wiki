@@ -10,7 +10,7 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 
 **NOTE**: A Checkmark will be placed in each column of the tables below once testing is completed.
 
-**stormpath-default-spring-boot-starter**
+## stormpath-default-spring-boot-starter
 
 | endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
 |---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
@@ -22,7 +22,7 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 | /verify       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 | /unauthorized | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 
-**stormpath-spring-security-spring-boot-starter**
+## stormpath-spring-security-spring-boot-starter
 
 | endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
 |---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
@@ -34,7 +34,7 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 | /verify       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 | /unauthorized | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 
-**stormpath-spring-security-webmvc-spring-boot-starter**
+## stormpath-spring-security-webmvc-spring-boot-starter
 
 | endpoint      | ID Site *Disabled*<br>/** protected | ID Site *Disabled*<br>/** not protected | ID Site *Enabled*<br>/** protected | ID Site *Enabled*<br>/** not protected |
 |---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
