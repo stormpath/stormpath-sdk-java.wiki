@@ -8,7 +8,20 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
 - Maven **3.2.1+** is installed and `mvn` is available in your `$PATH`
 - The `gpg2` encryption client is installed and in your path (e.g. `brew install gpg2`).
 - You have [both created and distributed your GPG keys](http://central.sonatype.org/pages/working-with-pgp-signatures.html) (note that if you used `brew install gpg2` as recommended, the executable for these commands is `gpg2` and _not_ `gpg`).
-- You have [created a Sonatype OSS issues account](https://docs.sonatype.org/display/Repository/Sonatype+OSS+Maven+Repository+Usage+Guide#SonatypeOSSMavenRepositoryUsageGuide-2.Signup) and that account has been granted release permissions to the Sonatype OSS repository for Stormpath.  If you do not yet have permissions and you believe you should, [open a GitHub Issue and request it](https://github.com/stormpath/stormpath-shiro/issues) and we'll work with Sonatype to grant you those permissions if you should have them.
+- A new Sonatype project has been created for this project - *this has already been completed at this time*. The guide to setup a new project for synchronization to Sonatype can be found [here](https://docs.sonatype.org/display/Repository/Sonatype+OSS+Maven+Repository+Usage+Guide#SonatypeOSSMavenRepositoryUsageGuide-2.Signup)
+- You have [created a Sonatype OSS issues account](https://issues.sonatype.org/secure/Signup!default.jspa)
+- You have [created an issue](https://issues.sonatype.org/projects/OSSRH) requesting deploy permissions for the Stormpath Java SDK and that account has been granted release permissions to the Sonatype OSS repository for Stormpath. 
+  - The `Project` for the Jira issue you create on Sonatype is `Community Support - Open Source Project Repository Hosting (OSSRH)`.
+  - The `Issue Type` should be set to `New Project`
+  - For the `Summary` field, enter: `requesting deploy rights for com.stormpath groupId`
+  - The `Group Id` field should be set to `com.stormpath`
+  - The `Project URL` and `SCM url` fields should both be set to `https://github.com/stormpath/stormpath-sdk-java`
+  - The `username` field should be username you created for your sonatype account
+
+  - Note: It can take a few days for your request to be approved.
+
+  - If you do not yet have permissions and you believe you should, [open a GitHub Issue and request it](https://github.com/stormpath/stormpath-sdk-java/issues) and we'll work with Sonatype to grant you those permissions if you should have them.
+
 - You have configured `$HOME/.m2/settings.xml` and added the following profiles:
 ```xml
 <profile>
