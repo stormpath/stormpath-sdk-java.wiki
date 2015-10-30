@@ -17,7 +17,7 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
   - The `Group Id` field should be set to `com.stormpath`
   - The `Project URL` and `SCM url` fields should both be set to `https://github.com/stormpath/stormpath-sdk-java`
   - The `username` field should be username you created for your sonatype account
-
+  - To speed things up you could also send an email to Les requesting him to authorize the petition in the issue. Make sure you include the link to the Sonatype Jira issue you created.
   - Note: It can take a few days for your request to be approved.
 
   - If you do not yet have permissions and you believe you should, [open a GitHub Issue and request it](https://github.com/stormpath/stormpath-sdk-java/issues) and we'll work with Sonatype to grant you those permissions if you should have them.
