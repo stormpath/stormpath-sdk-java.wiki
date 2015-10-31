@@ -24,22 +24,41 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
 
 - You have configured `$HOME/.m2/settings.xml` and added the following profiles:
 ```xml
-<profile>
-    <id>stormpath-signature</id>
-    <properties>
-        <gpg.executable>gpg2</gpg.executable>
-        <gpg.keyname>YOUR_GPG_KEY_NAME</gpg.keyname>
-        <gpg.passphrase>YOUR_GPG_PASSPHRASE</gpg.passphrase>
-    </properties>
-</profile>
-<profile>
-    <id>sonatype-oss-release</id>
-    <properties>
-        <gpg.executable>gpg2</gpg.executable>
-        <gpg.keyname>YOUR_GPG_KEY_NAME</gpg.keyname>
-        <gpg.passphrase>YOUR_GPG_PASSPHRASE</gpg.passphrase>
-    </properties>
-</profile>
+<servers>
+...
+<server>
+      <id>sonatype-nexus-snapshots</id>
+      <username>your sonatype username</username>
+      <password>your sonatype pass</password>
+    </server>
+    <server>
+      <id>sonatype-nexus-staging</id>
+      <username>your sonatype username</username>
+      <password>your sonatype pass</password>
+    </server>
+...
+</servers>
+...
+<profiles>
+	...
+	<profile>
+	    <id>stormpath-signature</id>
+	    <properties>
+	        <gpg.executable>gpg2</gpg.executable>
+	        <gpg.keyname>YOUR_GPG_KEY_NAME</gpg.keyname>
+	        <gpg.passphrase>YOUR_GPG_PASSPHRASE</gpg.passphrase>
+	    </properties>
+	</profile>
+	<profile>
+	    <id>sonatype-oss-release</id>
+	    <properties>
+	        <gpg.executable>gpg2</gpg.executable>
+	        <gpg.keyname>YOUR_GPG_KEY_NAME</gpg.keyname>
+	        <gpg.passphrase>YOUR_GPG_PASSPHRASE</gpg.passphrase>
+	    </properties>
+	</profile>
+	...
+</profiles>
 ```
 where `YOUR_GPG_KEY_NAME` is the key name you gave the key when you created it and `YOUR_GPG_PASSPHRASE` is the passphrase you used when you created the key.
 
