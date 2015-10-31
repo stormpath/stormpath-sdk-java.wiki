@@ -26,7 +26,7 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
 ```xml
 <servers>
 ...
-<server>
+    <server>
       <id>sonatype-nexus-snapshots</id>
       <username>your sonatype username</username>
       <password>your sonatype pass</password>
