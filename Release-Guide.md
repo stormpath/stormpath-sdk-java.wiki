@@ -190,9 +190,9 @@ git push
 
 ### 2. Milestone Cleanup
 
-- Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the just-released version.
+- Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the just-released version.
 
-- Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/issues/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
+- Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
 
 ### 3. Email the Stormpath Marketing Team
 
