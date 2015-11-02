@@ -165,11 +165,8 @@ git checkout -b jsdk-1.0.RC5.1-release
 # - source/java/product-guide/index.markdown
 # - source/java/quickstart/index.markdown
 
-In particular, the quickstart/index.markdown file references the release version. Make sure all occurrences are updated with the latest version, e.g. 
-
-```
-<version>1.0.RC5.1</version>
-```
+# In particular, the quickstart/index.markdown file references the release version. Make sure all occurrences are 
+# updated with the latest version, e.g. <version>1.0.RC5.1</version>
     
 # Test that it looks good via rake generate/preview:
 rake generate && rake preview
