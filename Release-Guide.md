@@ -140,9 +140,9 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ### 1. Update Project Documentation
 
-Almost all of the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated automatically to include the release's latest API JavaDoc and any product guide changes that reflect the release.
+Almost all of the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated automatically.
 
-This includes the Javadocs, Servlet Plugin and Spring Boot documentation.
+This includes the latest API JavaDoc, Servlet Plugin and Spring Boot documentation.
 
 The ONLY files that must be manually updated after the release are:
 - Java SDK QuickStart: [http://docs.stormpath.com/java/quickstart/](http://docs.stormpath.com/java/quickstart/)
