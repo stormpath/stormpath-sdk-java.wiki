@@ -78,7 +78,7 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ## Pre Release
 
-1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version (e.g. *0.9.2*), listing the changes associated with the release.  No release should be published without appropriate change log entries!
+1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version (e.g. *1.0.RC5.1*), listing the changes associated with the release.  No release should be published without appropriate change log entries!
 
     The new section should be written in a feature branch and then those changes should be merged into the `master` branch and the `dev` branch right before you perform the release.
 
