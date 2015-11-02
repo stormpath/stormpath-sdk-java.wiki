@@ -224,5 +224,6 @@ Example email template:
 **Please NOTE:** This is somewhat delicate and best done with a partner. You will need to force-push master, and that should never be done lightly.
 
 In the Java SDK project, make note of the commit BEFORE the release commits.
-
-![rollback](images/StormpathRollback.png) 
+[![rollback][2]][1]
+  [1]: images/StormpathRollback.png
+  [2]: images/StormpathRollback.png
