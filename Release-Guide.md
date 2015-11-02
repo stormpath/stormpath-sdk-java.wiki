@@ -140,7 +140,15 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ### 1. Update Project Documentation
 
-Ensure that the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated to include the release's latest API JavaDoc and any product guide changes that reflect the release:
+Almost all of the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated automatically to include the release's latest API JavaDoc and any product guide changes that reflect the release.
+
+This includes the Javadocs, Servlet Plugin and Spring Boot documentation.
+
+The ONLY files that must be manually updated after the release are:
+- Java SDK QuickStart: [http://docs.stormpath.com/java/quickstart/](http://docs.stormpath.com/java/quickstart/)
+- Java Product Guide: [http://docs.stormpath.com/java/product-guide/](http://docs.stormpath.com/java/product-guide/)
+
+Follow these instructions:
 
 ```bash
 # Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
@@ -151,35 +159,24 @@ cd stormpath.github.io
 git checkout source
 
 # Create an editing branch off of the 'source' branch (e.g. named after the release):
-git checkout -b jsdk092release
-
-# copy the generated *API-only* JavaDocs from the Java SDK project that was just released:
-cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/api/target/apidocs/* source/java/apidocs
-
-# Build the servlet-plugin and spring-boot docs(in a new terminal window):
-cd $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/docs
-make clean && make html
-cd $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/extensions/spring/boot/docs
-make clean && make html
-# exit out of this terminal and return to the previous one
-# copy the generated docs from the Java SDK project build locations to the docs repo:
-cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/docs/build/html/* source/java/servlet-plugin
-cp -R $STORMPATH_JAVA_SDK_PROJECT_ROOT/target/checkout/extensions/spring/boot/docs/build/html/* source/java/spring-boot-web
+git checkout -b jsdk-1.0.RC5.1-release
     
 # IMPORTANT: Ensure the following files reflect the latest features/changes and .jar versions:
 # - source/java/product-guide/index.markdown
 # - source/java/quickstart/index.markdown
+
+In particular, the `quickstart/index.markdown` file references the release version. Make sure all occurrences are updated with the latest version, e.g. `<version>1.0.RC5.1</version>`
     
 # Test that it looks good via rake generate/preview:
 rake generate && rake preview
 # After verifying, hit ctrl-C to exit
 
 # If you're happy w/ the changes, commit them:
-git add -A && git commit -m "Updated documentation for the Java SDK 0.9.2 release"
+git add -A && git commit -m "Updated documentation for the Java SDK 1.0.RC5.1 release"
 
 # merge the (now finished) editing branch back into the source branch:
 git checkout source
-git merge jsdk092release
+git merge jsdk-1.0.RC5.1-release
     
 # push the edits to origin:
 git push
