@@ -221,8 +221,37 @@ Example email template:
   
 # Backing out a release if something goes wrong.
 
-**Please NOTE:** This is somewhat delicate and best done with a partner. You will need to force-push master, and that should never be done lightly.
+**Please NOTE:** This is somewhat delicate and best done with a partner. You will need to force-push master, and that should never be done lightly. You should *only* do this if you are confident that no one has merged `master` into a branch after the release commit and release tag were made.
 
-In the Java SDK project, make note of the commit BEFORE the release commits.
+This presumes that you have *not* already clicked the `Release` button in `sonatype`. If you have, then you must publish a new release to fix whatever is wrong.
+
+In the Java SDK project, make note of the commit BEFORE the release commits. Also make note of the release tag.
+
 [![rollback][1]][1]
   [1]: images/StormpathRollback.png
+
+In this case, it's `dac4d48` and `stormpath-sdk-root-1.0.RC5.1`.
+
+Execute the following:
+
+```bash
+git tag -d <tag name> # delete the local tag
+git push origin :refs/tags/<tag name> # delete the remote tag
+git reset --hard <commit hash prior to release>
+git push --force origin master
+```
+
+If you had gotten as far as the documentation being auto-deployed, you will need to roll that back as well in the `stormpath.github.io` project following a similar procedure, except that you will be working on the `source` and `master` branches.
+
+In the `stormpath.github.io` project, execute the following:
+
+```bash
+git checkout source
+git reset --hard <commit prior to release>
+git push --force origin source
+git checkout master
+git reset --hard <commit prior to release>
+git push --force origin master
+```
+
+Pushing to `master` will cause the docs to refresh on the live site.
