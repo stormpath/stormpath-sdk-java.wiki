@@ -2,7 +2,7 @@ The unit and integration test suites are the primary facility for testing the co
 
 This page serves as a record of regression testing performed for certain releases - especially those with large changes, package reorganizations or significant feature addition.
 
-# Release: 1.0.RC5
+# Release: 1.0.RC6
 
 This is a major Spring Security release. It is important to exercise each of the Stormpath supplied controller endpoints in a number of scenarios, including ID Site enabled & disabled.
 
@@ -14,7 +14,7 @@ We also want to ensure that Stormpath specified controller endpoints are *not* s
 
 | endpoint      | ID Site<br>*Disabled*<br>/**<br>protected | ID Site<br>*Disabled*<br>/**<br>not protected | ID Site <br>*Enabled*<br>/**<br>protected | ID Site<br>*Enabled*<br>/**<br>not protected |
 |---------------|:--------------------:|:--------------------:|:-------------------:|:-------------------:|
-| /login        | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
+| /login        | <ul><li>- [x] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 | /logout       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 | /register     | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
 | /forgot       | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> | <ul><li>- [ ] </li></ul> |
