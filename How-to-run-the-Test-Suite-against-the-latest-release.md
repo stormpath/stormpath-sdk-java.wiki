@@ -39,9 +39,11 @@ Here's the `jsdk_test_latest_version.sh` script:
 REPO_DIR="stormpath-sdk-java"
 [ -d $REPO_DIR ] && echo "Repo directory: $REPO_DIR already exists. Rename or remove it and rerun the script." && exit 1
 
+# query maven central. return json. 
 MAVEN_VERSION_INFO=`curl -s "https://search.maven.org/solrsearch/select?q=stormpath-sdk-root&wt=json"`
 REGEX='"latestVersion":"(.*)","repositoryId"'
 
+# extract the latest JSDK version from the json response
 if [[ $MAVEN_VERSION_INFO =~ $REGEX ]]; then
   SDK_VERSION=${BASH_REMATCH[1]}
 else
