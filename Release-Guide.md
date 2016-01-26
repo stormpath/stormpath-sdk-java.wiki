@@ -138,61 +138,15 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ## Post Release
 
-### 1. Update Project Documentation
+Project Documentation update is now fully automated.
 
-Almost all of the Octopress [Project Documentation](https://github.com/stormpath/stormpath.github.io) is updated automatically.
-
-This includes the latest API JavaDoc, Servlet Plugin and Spring Boot documentation.
-
-The ONLY files that must be manually updated after the release are:
-- Java SDK QuickStart: [http://docs.stormpath.com/java/quickstart/](http://docs.stormpath.com/java/quickstart/)
-- Java Product Guide: [http://docs.stormpath.com/java/product-guide/](http://docs.stormpath.com/java/product-guide/)
-
-Follow these instructions:
-
-```bash
-# Clone git@github.com:stormpath/stormpath.github.io.git if you haven't already
-git clone git@github.com:stormpath/stormpath.github.io.git
-    
-# Change into the doc project root directory and checkout the `source` branch:
-cd stormpath.github.io
-git checkout source
-
-# Create an editing branch off of the 'source' branch (e.g. named after the release):
-git checkout -b jsdk-1.0.RC5.1-release
-    
-# IMPORTANT: Ensure the following files reflect the latest features/changes and .jar versions:
-# - source/java/product-guide/index.markdown
-# - source/java/quickstart/index.markdown
-
-# In particular, the quickstart/index.markdown file references the release version. Make sure all occurrences are 
-# updated with the latest version, e.g. <version>1.0.RC5.1</version>
-    
-# Test that it looks good via rake generate/preview:
-rake generate && rake preview
-# After verifying, hit ctrl-C to exit
-
-# If you're happy w/ the changes, commit them:
-git add -A && git commit -m "Updated documentation for the Java SDK 1.0.RC5.1 release"
-
-# merge the (now finished) editing branch back into the source branch:
-git checkout source
-git merge jsdk-1.0.RC5.1-release
-    
-# push the edits to origin:
-git push
-
-# Release the docs to the product docs web servers as documented here:
-# https://stormpath.atlassian.net/wiki/display/IAMDOC/Content+Management
-```
-
-### 2. Milestone Cleanup
+### 1. Milestone Cleanup
 
 - Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the just-released version.
 
 - Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
 
-### 3. Email the Stormpath Marketing Team
+### 2. Email the Stormpath Marketing Team
 
 Notify them about the release.  The email should contain the following:
 
