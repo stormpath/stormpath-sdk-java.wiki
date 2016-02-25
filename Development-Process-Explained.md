@@ -18,7 +18,7 @@ Here's the flow of issues through the process:
 
 4. A developer can "pick up" an `issue` to work on by applying the `in progress` label to it. Any `issue` with the `in progress` label should *also* have a developer assigned to it.
 
-5. When an `issue` is ready to be reviewed, the developer who worked on it should create a Pull Request (PR) for it. The title or the description of the PR should reference the `issue` number with the pound sign (#) in front of it (description example: "resolves #444). The `issue` should have the `in progress` label removed and the `needs review` label applied.
+5. When an `issue` is ready to be reviewed, the developer who worked on it should create a Pull Request (`PR`) for it. The title or the description of the PR should reference the `issue` number with the pound sign (#) in front of it (description example: "resolves #444). The `issue` should have the `in progress` label removed and the `needs review` label applied. Note: There should be no more than 3 `issues` with the `needs review` label applied. If you are ready to have an issue reviewed and there are already 3 `issues` with the `needs review` label applied, you should pick up one of those issue by assigning the associated `PR` to yourself. If all three `issues` are already assigned, then you should see which issue you can 'dogpile' on to get it reviewed and approved sooner.
 
 6. Any developer, other than the one who worked on the `issue`, can "pick up" the PR and become the reviewer. This is done by the reviewer assigning the PR to themselves. If there is feedback on the PR, the reviewer will assign it back to the developer for update. Once the developer has addressed the comments from the reviewer, the developer will assign the PR back to the reviewer. This continues until the reviewer approves the PR and assigns it back to the developer a final time.
 
@@ -52,22 +52,24 @@ There are two things that github.com has the waffle.io does not yet:
 
 ## Summary of The Rules
 
-1. All `issues` with the `ready` label applied should have a `milestone` assigned AND it should be the same `milestone`.
+1. We follow a roughly Kanban approach. This means that the right most columns take precedence over the ones further to the left. If you are ready to pick up new work, you should first check to see if there are any `issues` with the `needs review` label applied. If so, then look at the associated `PR` and assign it to yourself if not already assigned.
 
-2. Only `issues` with the current `milestone` should ever have the `in progress` label applied.
+2. All `issues` with the `ready` label applied should have a `milestone` assigned AND it should be the same `milestone`.
 
-3. Any `issue` with the `in progress` label applied should have a `developer` assigned.
+3. Only `issues` with the current `milestone` should ever have the `in progress` label applied.
 
-4. When the assigned `developer` completes work on an `issue`, that `developer` will:
+4. Any `issue` with the `in progress` label applied should have a `developer` assigned.
+
+5. When the assigned `developer` completes work on an `issue`, that `developer` will:
   1. create a pull request (`PR`) that references the `issue` number in the title or description
   2. remove the `in progress` label from the `issue`
   3. apply the `needs review` label to the `issue`
 
-5. Another `developer` will assign themselves to the `PR`, thus becoming the `reviewer`.
+6. Another `developer` will assign themselves to the `PR`, thus becoming the `reviewer`.
   1. If the `reviewer` has comments/requests on the `PR`, the `reviewer` assigns the `PR` back to the `developer
   2. When the `developer` resolves the comments from the `reviewer`, the `developer` assigns the `PR` back to the `reviewer`
   3. repeat 1 and 2 as needed
   4. The `reviewer` adds a comment to the `PR` indicating that it is approved and assigns the `PR` to the `developer`
 
-6. The `developer` merges the `PR`, closes the `issue` and deletes the github branch/
+7. The `developer` merges the `PR`, closes the `issue` and deletes the github branch/
 
