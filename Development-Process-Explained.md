@@ -37,7 +37,8 @@ There are two things that github.com has the waffle.io does not yet:
 
 ### Ready
 
-
+[![ready][1]][1]
+  [1]: images/dev_process/ready.png
 
 ## Summary of The Rules
 
