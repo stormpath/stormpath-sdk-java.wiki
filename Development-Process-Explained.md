@@ -40,6 +40,16 @@ There are two things that github.com has the waffle.io does not yet:
 [![ready][1]][1]
   [1]: images/dev_process/ready.png
 
+### In Progress
+
+[![in progress][2]][2]
+  [2]: images/dev_process/in_progress.png
+
+### Needs Review
+
+[![needs review][3]][3]
+  [3]: images/dev_process/needs_review.png
+
 ## Summary of The Rules
 
 1. All `issues` with the `ready` label applied should have a `milestone` assigned AND it should be the same `milestone`.
