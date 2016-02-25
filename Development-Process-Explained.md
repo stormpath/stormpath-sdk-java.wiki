@@ -4,7 +4,7 @@ Stormpath uses a number of the built-in features of Github as well as waffle.io 
 
 The rest of this page outlines the basic rules we follow to get from the backlog to done and release.
 
-## The Basics
+## The Flow
 
 Here's the flow of issues through the process:
 
@@ -24,7 +24,7 @@ Here's the flow of issues through the process:
 
 7. Once a reviewer has approved a PR and assigned it back to the developer, AND the CI build is successful, the developer will merge the PR, close the `issue` and delete the branch. This will automatically remove the "needs review" label. Note: If the last commit message includes one of the [keywords](https://help.github.com/articles/closing-issues-via-commit-messages/) that Github uses for automatic closure and references the issue, the issue will be closed automatically.
 
-## Waffle.io and the flow
+## Waffle.io and the Flow
 
 Working with the labels as described in the previous section, will automatically cause the issues to flow through the waffle.io columns.
 
@@ -35,5 +35,24 @@ There are two things that github.com has the waffle.io does not yet:
 1. The results of the CI build (travis)
 2. The milestone view, which shows % complete
 
+## Summary of The Rules
 
+1. All `issues` with the `ready` label applied should have a `milestone` assigned AND it should be the same `milestone`.
+
+2. Only `issues` with the current `milestone` should ever have the `in progress` label applied.
+
+3. Any `issue` with the `in progress` label applied should have a `developer` assigned.
+
+4. When the assigned `developer` completes work on an `issue`, that `developer` will:
+  1. create a pull request (`PR`) that references the `issue` number in the title or description
+  2. remove the `in progress` label from the `issue`
+  3. apply the `needs review` label to the `issue`
+
+5. Another `developer` will assign themselves to the `PR`, thus becoming the `reviewer`.
+  1. If the `reviewer` has comments/requests on the `PR`, the `reviewer` assigns the `PR` back to the `developer
+  2. When the `developer` resolves the comments from the `reviewer`, the `developer` assigns the `PR` back to the `reviewer`
+  3. repeat 1 and 2 as needed
+  4. The `reviewer` adds a comment to the `PR` indicating that it is approved and assigns the `PR` to the `developer`
+
+6. The `developer` merges the `PR`, closes the `issue` and deletes the github branch/
 
