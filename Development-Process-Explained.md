@@ -35,6 +35,10 @@ There are two things that github.com has the waffle.io does not yet:
 1. The results of the CI build (travis)
 2. The milestone view, which shows % complete
 
+### Ready
+
+
+
 ## Summary of The Rules
 
 1. All `issues` with the `ready` label applied should have a `milestone` assigned AND it should be the same `milestone`.
