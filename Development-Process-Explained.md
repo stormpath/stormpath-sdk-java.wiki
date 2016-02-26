@@ -75,3 +75,19 @@ There are two things that github.com has the waffle.io does not yet:
 
 7. The `developer` merges the `PR`, closes the `issue` and deletes the github branch/
 
+### Appendix A
+#### Checklist for Implementers and Reviewers
+
+An issue should only be considered ready to be reviewed if all the following requirements are met:
+
+1. **Javadoc**: All new classes and methods in the *API* module have complete and detailed javadocs. For those in other modules (servlet, spring, impl, etc) we should add documentation for complex algorithms/behaviors/cases. New classes and methods must contain the `@since` tag (e.g `@since 1.0.RC9`)
+
+2. **Testing**: Make sure there are ITs that verify most (if not all) the possible flows of the new functionality
+
+3. **Copyright**: New files have the Copyright header
+
+4. **Imports**: Check there are no unused imports
+
+5. **Reference Issue**: If a bug fix has a localized implementation (like a few lines of code inside and if statement) make sure to add a reference the issue that originated that change. For instance, `//This fixes https://github.com/stormpath/stormpath-sdk-java/issues/XXX`
+
+6. **CI**: Make sure Travis passes
