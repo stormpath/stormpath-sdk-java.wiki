@@ -82,7 +82,7 @@ An issue should only be considered ready to be reviewed if all the following req
 
 1. **Javadoc**: All new classes and methods in the *API* module have complete and detailed javadocs. For those in other modules (servlet, spring, impl, etc) we should add documentation for complex algorithms/behaviors/cases. New classes and methods must contain the `@since` tag (e.g `@since 1.0.RC9`)
 
-2. **Testing**: Make sure there are ITs that verify most (if not all) the possible flows of the new functionality
+2. **Testing**: Make sure there are tests (ITs preferably) that verify most (if not all) the possible flows of the new functionality
 
 3. **Copyright**: New files have the Copyright header
 
