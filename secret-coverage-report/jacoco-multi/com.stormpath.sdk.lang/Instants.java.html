@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Instants.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.lang</a> &gt; <span class="el_source">Instants.java</span></div><h1>Instants.java</h1><pre class="source lang-java linenums">/*
+* Copyright 2015 Stormpath, Inc.
+*
+* Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+package com.stormpath.sdk.lang;
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.TimeZone;
+
+/**
+ * Utility class to create UTC-based dates and perform time conversions from UTC to other {@link TimeZone timezones} and vice versa
+ *
+ * @since 1.0.RC4.6
+ */
+<span class="nc" id="L28">public class Instants {</span>
+
+<span class="fc" id="L30">    public static final TimeZone UTC_TIMEZONE = TimeZone.getTimeZone(&quot;UTC&quot;);</span>
+
+    /**
+     * Converts a given time from UTC (Coordinated Universal Time) to the corresponding time in the specified {@link TimeZone}
+     * @param time the UTC instant to convert, represented as the number of milliseconds that have elapsed since midnight, January 1, 1970
+     * @param to the target {@link TimeZone} for the conversion
+     * @return the long representation of the instant converted to the specified {@link TimeZone}
+     */
+    public static long convertDateToLocalTime(long time, TimeZone to) {
+<span class="fc" id="L39">        return convertDate(time, UTC_TIMEZONE, to);</span>
+    }
+
+    /**
+     * Converts a given time from the specified {@link TimeZone} to the corresponding UTC (Coordinated Universal Time) time
+     * @param time the instant to convert, represented as the number of milliseconds that have elapsed since midnight, January 1, 1970
+     * @param from the original {@link TimeZone}
+     * @return the UTC instant, represented as the number of milliseconds that have elapsed since midnight, January 1, 1970
+     */
+    public static long convertDateToUTC(long time, TimeZone from) {
+<span class="fc" id="L49">        return convertDate(time, from, UTC_TIMEZONE);</span>
+    }
+
+    /**
+     * Converts a given time from a {@link TimeZone} to another
+     * @param time the instant to convert, represented as the number of milliseconds that have elapsed since midnight, January 1, 1970 in the {@code from} {@link TimeZone}
+     * @param from the original {@link TimeZone}
+     * @param to the target {@link TimeZone} for the conversion
+     * @return the long representation of the instant converted to the specified {@code to} {@link TimeZone}
+     */
+    public static long convertDate(long time, TimeZone from, TimeZone to) {
+<span class="fc" id="L60">        return time + getTimeZoneOffset(time, from, to);</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} using the provided {@code year}.
+     * Uses the current date and time, sets the specified {@code year} and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the year to represent
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year){
+<span class="fc" id="L71">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L72">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L73">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L74">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} from the provided {@code year} and {@code month}.
+     * Uses the current date and time, sets the specified {@code year} and {@code month}, and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the year to represent
+     * @param month  the month-of-year to represent, from 0 (January) to 11 (December)
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year, int month){
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">        Assert.isTrue(0 &lt;= month &amp;&amp; month &lt;= 11, &quot;month param must be a value from 0 (January) to 11 (December)&quot;);</span>
+<span class="fc" id="L87">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L88">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L89">        cal.set(Calendar.MONTH, month);</span>
+<span class="fc" id="L90">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L91">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} from the provided {@code year}, {@code month} and {@code day}
+     * Uses the current date and time, sets the specified {@code year}, {@code month} and {@code day}, and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the year to represent
+     * @param month  the month-of-year to represent, from 0 (January) to 11 (December)
+     * @param day  the day-of-month to represent, from 1 to 31
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year, int month, int day){
+<span class="pc bpc" id="L104" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= month &amp;&amp; month &lt;= 11, &quot;month param must be a value from 0 (January) to 11 (December)&quot;);</span>
+<span class="pc bpc" id="L105" title="1 of 4 branches missed.">        Assert.isTrue(1 &lt;= day &amp;&amp; day &lt;= 31, &quot;day param must be a value from 1 to 31&quot;);</span>
+<span class="fc" id="L106">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L107">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L108">        cal.set(Calendar.MONTH, month);</span>
+<span class="fc" id="L109">        cal.set(Calendar.DAY_OF_MONTH, day);</span>
+<span class="fc" id="L110">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L111">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} from the provided {@code year}, {@code month}, {@code day} and {@code hour}.
+     * Uses the current date and time, sets the specified {@code year}, {@code month}, {@code day} and {@code hour}, and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the year to represent
+     * @param month  the month-of-year to represent, from 0 (January) to 11 (December)
+     * @param day  the day-of-month to represent, from 1 to 31
+     * @param hour  the hour-of-day to represent, from 0 to 23
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year, int month, int day, int hour){
+<span class="pc bpc" id="L125" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= month &amp;&amp; month &lt;= 11, &quot;month param must be a value from 0 (January) to 11 (December)&quot;);</span>
+<span class="pc bpc" id="L126" title="2 of 4 branches missed.">        Assert.isTrue(1 &lt;= day &amp;&amp; day &lt;= 31, &quot;day param must be a value from 1 to 31&quot;);</span>
+<span class="pc bpc" id="L127" title="1 of 4 branches missed.">        Assert.isTrue(0 &lt;= hour &amp;&amp; hour &lt;= 23, &quot;hour param must be a value from 0 to 23&quot;);</span>
+<span class="fc" id="L128">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L129">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L130">        cal.set(Calendar.MONTH, month);</span>
+<span class="fc" id="L131">        cal.set(Calendar.DAY_OF_MONTH, day);</span>
+<span class="fc" id="L132">        cal.set(Calendar.HOUR_OF_DAY, hour);</span>
+<span class="fc" id="L133">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L134">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} from the provided {@code year}, {@code month}, {@code day}, {@code hour} and {@code minute}.
+     * Uses the current date and time, sets the specified {@code year}, {@code month}, {@code day}, {@code hour} and {@code minute}, and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the year to represent
+     * @param month  the month-of-year to represent, from 0 (January) to 11 (December)
+     * @param day  the day-of-month to represent, from 1 to 31
+     * @param hour  the hour-of-day to represent, from 0 to 23
+     * @param minute  the minute-of-hour to represent, from 0 to 59
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year, int month, int day, int hour, int minute){
+<span class="pc bpc" id="L149" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= month &amp;&amp; month &lt;= 11, &quot;month param must be a value from 0 (January) to 11 (December)&quot;);</span>
+<span class="pc bpc" id="L150" title="2 of 4 branches missed.">        Assert.isTrue(1 &lt;= day &amp;&amp; day &lt;= 31, &quot;day param must be a value from 1 to 31&quot;);</span>
+<span class="pc bpc" id="L151" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= hour &amp;&amp; hour &lt;= 23, &quot;hour param must be a value from 0 to 23&quot;);</span>
+<span class="pc bpc" id="L152" title="1 of 4 branches missed.">        Assert.isTrue(0 &lt;= minute &amp;&amp; minute &lt;= 59, &quot;minute param must be a value from 0 to 59&quot;);</span>
+<span class="fc" id="L153">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L154">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L155">        cal.set(Calendar.MONTH, month);</span>
+<span class="fc" id="L156">        cal.set(Calendar.DAY_OF_MONTH, day);</span>
+<span class="fc" id="L157">        cal.set(Calendar.HOUR_OF_DAY, hour);</span>
+<span class="fc" id="L158">        cal.set(Calendar.MINUTE, minute);</span>
+<span class="fc" id="L159">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L160">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} from the provided {@code year}, {@code month}, {@code day}, {@code hour}, {@code minute} and {@code second}.
+     * Uses the current date and time, sets the specified {@code year}, {@code month}, {@code day}, {@code hour}, {@code minute} and {@code second}, and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the year to represent
+     * @param month  the month-of-year to represent, from 0 (January) to 11 (December)
+     * @param day  the day-of-month to represent, from 1 to 31
+     * @param hour  the hour-of-day to represent, from 0 to 23
+     * @param minute  the minute-of-hour to represent, from 0 to 59
+     * @param second  the second-of-hour to represent, from 0 to 59
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year, int month, int day, int hour, int minute, int second){
+<span class="pc bpc" id="L176" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= month &amp;&amp; month &lt;= 11, &quot;month param must be a value from 0 (January) to 11 (December)&quot;);</span>
+<span class="pc bpc" id="L177" title="2 of 4 branches missed.">        Assert.isTrue(1 &lt;= day &amp;&amp; day &lt;= 31, &quot;day param must be a value from 1 to 31&quot;);</span>
+<span class="pc bpc" id="L178" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= hour &amp;&amp; hour &lt;= 23, &quot;hour param must be a value from 1 to 23&quot;);</span>
+<span class="pc bpc" id="L179" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= minute &amp;&amp; minute &lt;= 59, &quot;minute param must be a value from 0 to 59&quot;);</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">        Assert.isTrue(0 &lt;= second &amp;&amp; second &lt;= 59, &quot;second param must be a value from 0 to 59&quot;);</span>
+<span class="fc" id="L181">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L182">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L183">        cal.set(Calendar.MONTH, month);</span>
+<span class="fc" id="L184">        cal.set(Calendar.DAY_OF_MONTH, day);</span>
+<span class="fc" id="L185">        cal.set(Calendar.HOUR_OF_DAY, hour);</span>
+<span class="fc" id="L186">        cal.set(Calendar.MINUTE, minute);</span>
+<span class="fc" id="L187">        cal.set(Calendar.SECOND, second);</span>
+<span class="fc" id="L188">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L189">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    /**
+     * Creates an UTC-based {@Link Date} from the provided {@code year}, {@code month}, {@code day}, {@code hour}, {@code minute} and {@code second}.
+     * Uses the current date and time, sets the specified {@code year}, {@code month}, {@code day}, {@code hour}, {@code minute} and {@code second}, and returns the Date converted to a UTC timestamp.
+     *
+     * @param year  the YEAR to represent
+     * @param month  the MONTH to represent, from 0 (January) to 11 (December)
+     * @param day  the DAY_OF_MONTH to represent, from 1 to 31
+     * @param hour  the HOUR_OF_DAY to represent, from 0 to 23
+     * @param minute  the MINUTE to represent, from 0 to 59
+     * @param second  the SECOND to represent, from 0 to 59
+     * @param millisecond the MILLISECOND to represent, from 0 to 59
+     * @return the UTC-based {@link Date}
+     */
+    public static Date of(int year, int month, int day, int hour, int minute, int second, int millisecond){
+<span class="pc bpc" id="L206" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= month &amp;&amp; month &lt;= 11, &quot;month param must be a value from 0 (January) to 11 (December)&quot;);</span>
+<span class="pc bpc" id="L207" title="2 of 4 branches missed.">        Assert.isTrue(1 &lt;= day &amp;&amp; day &lt;= 31, &quot;day param must be a value from 1 to 31&quot;);</span>
+<span class="pc bpc" id="L208" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= hour &amp;&amp; hour &lt;= 23, &quot;hour param must be a value from 1 to 23&quot;);</span>
+<span class="pc bpc" id="L209" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= minute &amp;&amp; minute &lt;= 59, &quot;minute param must be a value from 0 to 59&quot;);</span>
+<span class="pc bpc" id="L210" title="2 of 4 branches missed.">        Assert.isTrue(0 &lt;= second &amp;&amp; second &lt;= 59, &quot;second param must be a value from 0 to 59&quot;);</span>
+<span class="fc" id="L211">        GregorianCalendar cal = new GregorianCalendar();</span>
+<span class="fc" id="L212">        cal.set(Calendar.YEAR, year);</span>
+<span class="fc" id="L213">        cal.set(Calendar.MONTH, month);</span>
+<span class="fc" id="L214">        cal.set(Calendar.DAY_OF_MONTH, day);</span>
+<span class="fc" id="L215">        cal.set(Calendar.HOUR_OF_DAY, hour);</span>
+<span class="fc" id="L216">        cal.set(Calendar.MINUTE, minute);</span>
+<span class="fc" id="L217">        cal.set(Calendar.SECOND, second);</span>
+<span class="fc" id="L218">        cal.set(Calendar.MILLISECOND, millisecond);</span>
+<span class="fc" id="L219">        TimeZone fromTimeZone = cal.getTimeZone();</span>
+<span class="fc" id="L220">        return new Date(convertDate(cal.getTimeInMillis(), fromTimeZone, UTC_TIMEZONE));</span>
+    }
+
+    private static long getTimeZoneOffset(long time, TimeZone from, TimeZone to) {
+<span class="fc" id="L224">        int fromOffset = from.getOffset(time);</span>
+<span class="fc" id="L225">        int toOffset = to.getOffset(time);</span>
+<span class="fc" id="L226">        int diff = 0;</span>
+
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        if (fromOffset &gt;= 0){</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">            if (toOffset &gt; 0){</span>
+<span class="fc" id="L230">                toOffset = -1*toOffset;</span>
+            } else {
+<span class="fc" id="L232">                toOffset = Math.abs(toOffset);</span>
+            }
+<span class="fc" id="L234">            diff = (fromOffset+toOffset)*-1;</span>
+        } else {
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">            if (toOffset &lt;= 0){</span>
+<span class="fc" id="L237">                toOffset = -1*Math.abs(toOffset);</span>
+            }
+<span class="fc" id="L239">            diff = (Math.abs(fromOffset)+toOffset);</span>
+        }
+<span class="fc" id="L241">        return diff;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

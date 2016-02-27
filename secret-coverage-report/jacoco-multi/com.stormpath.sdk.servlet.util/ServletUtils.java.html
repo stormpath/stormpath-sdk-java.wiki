@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>ServletUtils.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.util</a> &gt; <span class="el_source">ServletUtils.java</span></div><h1>ServletUtils.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.util;
+
+import com.stormpath.sdk.lang.Strings;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.ServletRequest;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.util.Map;
+
+/**
+ * @since 1.0.RC3
+ */
+<span class="nc" id="L33">public class ServletUtils {</span>
+
+<span class="nc" id="L35">    private static final Logger log = LoggerFactory.getLogger(ServletUtils.class);</span>
+
+    /**
+     * Standard Servlet 2.3+ spec request attributes for include URI and paths.
+     * &lt;p&gt;If included via a RequestDispatcher, the current resource will see the
+     * originating request. Its own URI and paths are exposed as request attributes.
+     */
+    public static final String INCLUDE_REQUEST_URI_ATTRIBUTE  = &quot;javax.servlet.include.request_uri&quot;;
+    public static final String INCLUDE_CONTEXT_PATH_ATTRIBUTE = &quot;javax.servlet.include.context_path&quot;;
+    public static final String INCLUDE_SERVLET_PATH_ATTRIBUTE = &quot;javax.servlet.include.servlet_path&quot;;
+    public static final String INCLUDE_PATH_INFO_ATTRIBUTE    = &quot;javax.servlet.include.path_info&quot;;
+    public static final String INCLUDE_QUERY_STRING_ATTRIBUTE = &quot;javax.servlet.include.query_string&quot;;
+
+    /**
+     * Standard Servlet 2.4+ spec request attributes for forward URI and paths.
+     * &lt;p&gt;If forwarded to via a RequestDispatcher, the current resource will see its
+     * own URI and paths. The originating URI and paths are exposed as request attributes.
+     */
+    public static final String FORWARD_REQUEST_URI_ATTRIBUTE  = &quot;javax.servlet.forward.request_uri&quot;;
+    public static final String FORWARD_CONTEXT_PATH_ATTRIBUTE = &quot;javax.servlet.forward.context_path&quot;;
+    public static final String FORWARD_SERVLET_PATH_ATTRIBUTE = &quot;javax.servlet.forward.servlet_path&quot;;
+    public static final String FORWARD_PATH_INFO_ATTRIBUTE    = &quot;javax.servlet.forward.path_info&quot;;
+    public static final String FORWARD_QUERY_STRING_ATTRIBUTE = &quot;javax.servlet.forward.query_string&quot;;
+
+    /**
+     * Default character encoding to use when &lt;code&gt;request.getCharacterEncoding&lt;/code&gt;
+     * returns &lt;code&gt;null&lt;/code&gt;, according to the Servlet spec.
+     *
+     * @see javax.servlet.ServletRequest#getCharacterEncoding
+     */
+    public static final String DEFAULT_CHARACTER_ENCODING = &quot;ISO-8859-1&quot;;
+
+    /**
+     * Return the context-relative URI within the web application for the given request.  This implementation will
+     * properly detect include request URLs if called within a RequestDispatcher include.
+     *
+     * &lt;p&gt;For example, for an application deployed with a base context of {@code /myapp} and a request URL of
+     * &lt;code&gt;http://www.somehost.com/myapp/my/url.jsp&lt;/code&gt;, this method would return &lt;code&gt;/my/url.jsp&lt;/code&gt;&lt;/p&gt;
+     *
+     * @param request current HTTP request
+     * @return the context-relative URI within the web application
+     */
+    public static String getContextRelativeUri(HttpServletRequest request) {
+<span class="nc" id="L78">        String contextPath = getContextPath(request);</span>
+<span class="nc" id="L79">        String requestUri = getRequestUri(request);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">        if (Strings.startsWithIgnoreCase(requestUri, contextPath)) {</span>
+            // Normal case: URI contains context path.
+<span class="nc" id="L82">            String contextRelativeUri = requestUri.substring(contextPath.length());</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">            return (Strings.hasText(contextRelativeUri) ? contextRelativeUri : &quot;/&quot;);</span>
+        } else {
+            // Special case: rather unusual.
+<span class="nc" id="L86">            return requestUri;</span>
+        }
+    }
+
+    /**
+     * Return the request URI for the given request, detecting an include request
+     * URL if called within a RequestDispatcher include.
+     * &lt;p&gt;As the value returned by &lt;code&gt;request.getRequestURI()&lt;/code&gt; is &lt;i&gt;not&lt;/i&gt;
+     * decoded by the servlet container, this method will decode it.
+     * &lt;p&gt;The URI that the web container resolves &lt;i&gt;should&lt;/i&gt; be correct, but some
+     * containers like JBoss/Jetty incorrectly include &quot;;&quot; strings like &quot;;jsessionid&quot;
+     * in the URI. This method cuts off such incorrect appendices.
+     *
+     * @param request current HTTP request
+     * @return the request URI
+     */
+    public static String getRequestUri(HttpServletRequest request) {
+<span class="nc" id="L103">        String uri = (String) request.getAttribute(INCLUDE_REQUEST_URI_ATTRIBUTE);</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        if (uri == null) {</span>
+<span class="nc" id="L105">            uri = request.getRequestURI();</span>
+        }
+<span class="nc" id="L107">        return normalize(decodeAndCleanUriString(request, uri));</span>
+    }
+
+    /**
+     * Normalize a relative URI path that may have relative values (&quot;/./&quot;,
+     * &quot;/../&quot;, and so on ) it it.  &lt;strong&gt;WARNING&lt;/strong&gt; - This method is
+     * useful only for normalizing application-generated paths.  It does not
+     * try to perform security checks for malicious input.
+     * Normalize operations were was happily taken from org.apache.catalina.util.RequestUtil in
+     * Tomcat trunk, r939305
+     *
+     * @param path Relative path to be normalized
+     * @return normalized path
+     */
+    public static String normalize(String path) {
+<span class="nc" id="L122">        return normalize(path, true);</span>
+    }
+
+    /**
+     * Normalize a relative URI path that may have relative values (&quot;/./&quot;,
+     * &quot;/../&quot;, and so on ) it it.  &lt;strong&gt;WARNING&lt;/strong&gt; - This method is
+     * useful only for normalizing application-generated paths.  It does not
+     * try to perform security checks for malicious input.
+     * Normalize operations were was happily taken from org.apache.catalina.util.RequestUtil in
+     * Tomcat trunk, r939305
+     *
+     * @param path             Relative path to be normalized
+     * @param replaceBackSlash Should '\\' be replaced with '/'
+     * @return normalized path
+     */
+    private static String normalize(String path, boolean replaceBackSlash) {
+
+<span class="nc bnc" id="L139" title="All 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L140">            return null;</span>
+        }
+
+        // Create a place for the normalized path
+<span class="nc" id="L144">        String normalized = path;</span>
+
+<span class="nc bnc" id="L146" title="All 4 branches missed.">        if (replaceBackSlash &amp;&amp; normalized.indexOf('\\') &gt;= 0) {</span>
+<span class="nc" id="L147">            normalized = normalized.replace('\\', '/');</span>
+        }
+
+<span class="nc bnc" id="L150" title="All 2 branches missed.">        if (normalized.equals(&quot;/.&quot;)) {</span>
+<span class="nc" id="L151">            return &quot;/&quot;;</span>
+        }
+
+        // Add a leading &quot;/&quot; if necessary
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        if (!normalized.startsWith(&quot;/&quot;)) {</span>
+<span class="nc" id="L156">            normalized = &quot;/&quot; + normalized;</span>
+        }
+
+        // Resolve occurrences of &quot;//&quot; in the normalized path
+        while (true) {
+<span class="nc" id="L161">            int index = normalized.indexOf(&quot;//&quot;);</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">            if (index &lt; 0) {</span>
+<span class="nc" id="L163">                break;</span>
+            }
+<span class="nc" id="L165">            normalized = normalized.substring(0, index) +</span>
+<span class="nc" id="L166">                         normalized.substring(index + 1);</span>
+<span class="nc" id="L167">        }</span>
+
+        // Resolve occurrences of &quot;/./&quot; in the normalized path
+        while (true) {
+<span class="nc" id="L171">            int index = normalized.indexOf(&quot;/./&quot;);</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">            if (index &lt; 0) {</span>
+<span class="nc" id="L173">                break;</span>
+            }
+<span class="nc" id="L175">            normalized = normalized.substring(0, index) +</span>
+<span class="nc" id="L176">                         normalized.substring(index + 2);</span>
+<span class="nc" id="L177">        }</span>
+
+        // Resolve occurrences of &quot;/../&quot; in the normalized path
+        while (true) {
+<span class="nc" id="L181">            int index = normalized.indexOf(&quot;/../&quot;);</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">            if (index &lt; 0) {</span>
+<span class="nc" id="L183">                break;</span>
+            }
+<span class="nc bnc" id="L185" title="All 2 branches missed.">            if (index == 0) {</span>
+<span class="nc" id="L186">                return (null);  // Trying to go outside our context</span>
+            }
+<span class="nc" id="L188">            int index2 = normalized.lastIndexOf('/', index - 1);</span>
+<span class="nc" id="L189">            normalized = normalized.substring(0, index2) +</span>
+<span class="nc" id="L190">                         normalized.substring(index + 3);</span>
+<span class="nc" id="L191">        }</span>
+
+        // Return the normalized path that we have completed
+<span class="nc" id="L194">        return (normalized);</span>
+
+    }
+
+
+    /**
+     * Decode the supplied URI string and strips any extraneous portion after a ';'.
+     *
+     * @param request the incoming HttpServletRequest
+     * @param uri     the application's URI string
+     * @return the supplied URI string stripped of any extraneous portion after a ';'.
+     */
+    public static String decodeAndCleanUriString(HttpServletRequest request, String uri) {
+<span class="nc" id="L207">        uri = decodeRequestString(request, uri);</span>
+<span class="nc" id="L208">        int semicolonIndex = uri.indexOf(';');</span>
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        return (semicolonIndex != -1 ? uri.substring(0, semicolonIndex) : uri);</span>
+    }
+
+    /**
+     * Return the context path for the given request, detecting an include request
+     * URL if called within a RequestDispatcher include.
+     * &lt;p&gt;As the value returned by &lt;code&gt;request.getContextPath()&lt;/code&gt; is &lt;i&gt;not&lt;/i&gt;
+     * decoded by the servlet container, this method will decode it.
+     *
+     * @param request current HTTP request
+     * @return the context path
+     */
+    public static String getContextPath(HttpServletRequest request) {
+<span class="nc" id="L222">        String contextPath = (String) request.getAttribute(INCLUDE_CONTEXT_PATH_ATTRIBUTE);</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">        if (contextPath == null) {</span>
+<span class="nc" id="L224">            contextPath = request.getContextPath();</span>
+        }
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (&quot;/&quot;.equals(contextPath)) {</span>
+            // Invalid case, but happens for includes on Jetty: silently adapt it.
+<span class="nc" id="L228">            contextPath = &quot;&quot;;</span>
+        }
+<span class="nc" id="L230">        return decodeRequestString(request, contextPath);</span>
+    }
+
+    /**
+     * Decode the given source string with a URLDecoder. The encoding will be taken
+     * from the request, falling back to the default &quot;ISO-8859-1&quot;.
+     * &lt;p&gt;The default implementation uses &lt;code&gt;URLDecoder.decode(input, enc)&lt;/code&gt;.
+     *
+     * @param request current HTTP request
+     * @param source  the String to decode
+     * @return the decoded String
+     * @see #DEFAULT_CHARACTER_ENCODING
+     * @see javax.servlet.ServletRequest#getCharacterEncoding
+     * @see java.net.URLDecoder#decode(String, String)
+     * @see java.net.URLDecoder#decode(String)
+     */
+    public static String decodeRequestString(HttpServletRequest request, String source) {
+<span class="nc" id="L247">        String enc = determineEncoding(request);</span>
+        try {
+<span class="nc" id="L249">            return URLDecoder.decode(source, enc);</span>
+<span class="nc" id="L250">        } catch (UnsupportedEncodingException ex) {</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            if (log.isWarnEnabled()) {</span>
+<span class="nc" id="L252">                log.warn(&quot;Could not decode request string [&quot; + source + &quot;] with encoding '&quot; + enc +</span>
+<span class="nc" id="L253">                         &quot;': falling back to platform default encoding; exception message: &quot; + ex.getMessage());</span>
+            }
+            try {
+<span class="nc" id="L256">                return URLDecoder.decode(source, &quot;ISO-8859-1&quot;);</span>
+<span class="nc" id="L257">            } catch (UnsupportedEncodingException e) {</span>
+<span class="nc" id="L258">                String msg = &quot;ISO-8859-1 encoding is not available as a fallback.&quot; + e.getMessage();</span>
+<span class="nc" id="L259">                throw new IllegalStateException(msg, e);</span>
+            }
+        }
+    }
+
+    /**
+     * Determine the encoding for the given request.
+     * Can be overridden in subclasses.
+     * &lt;p&gt;The default implementation checks the request's
+     * {@link ServletRequest#getCharacterEncoding() character encoding}, and if that
+     * &lt;code&gt;null&lt;/code&gt;, falls back to the {@link #DEFAULT_CHARACTER_ENCODING}.
+     *
+     * @param request current HTTP request
+     * @return the encoding for the request (never &lt;code&gt;null&lt;/code&gt;)
+     * @see javax.servlet.ServletRequest#getCharacterEncoding()
+     */
+    protected static String determineEncoding(HttpServletRequest request) {
+<span class="nc" id="L276">        String enc = request.getCharacterEncoding();</span>
+<span class="nc bnc" id="L277" title="All 2 branches missed.">        if (enc == null) {</span>
+<span class="nc" id="L278">            enc = DEFAULT_CHARACTER_ENCODING;</span>
+        }
+<span class="nc" id="L280">        return enc;</span>
+    }
+
+    /**
+     * Redirects the current request to a new URL based on the given parameters.
+     *
+     * @param request          the servlet request.
+     * @param response         the servlet response.
+     * @param url              the URL to redirect the user to.
+     * @param queryParams      a map of parameters that should be set as request parameters for the new request.
+     * @param contextRelative  true if the URL is relative to the servlet context path, or false if the URL is
+     *                         absolute.
+     * @param http10Compatible whether to stay compatible with HTTP 1.0 clients.
+     * @throws java.io.IOException if thrown by response methods.
+     */
+    public static void issueRedirect(HttpServletRequest request, HttpServletResponse response, String url,
+                                     Map queryParams, boolean contextRelative, boolean http10Compatible)
+        throws IOException {
+
+<span class="nc" id="L299">        String targetUrl = new RedirectUrlBuilder(request).setUrl(url).setQueryParameters(queryParams)</span>
+<span class="nc" id="L300">                                                          .setContextRelative(contextRelative).build();</span>
+
+<span class="nc bnc" id="L302" title="All 2 branches missed.">        if (http10Compatible) {</span>
+            // Always send status code 302.
+<span class="nc" id="L304">            response.sendRedirect(response.encodeRedirectURL(targetUrl));</span>
+        } else {
+            // Correct HTTP status code is 303, in particular for POST requests.
+<span class="nc" id="L307">            response.setStatus(303);</span>
+<span class="nc" id="L308">            response.setHeader(&quot;Location&quot;, response.encodeRedirectURL(targetUrl));</span>
+        }
+<span class="nc" id="L310">    }</span>
+
+    /**
+     * Redirects the current request to a new URL based on the given parameters and default values
+     * for unspecified parameters.
+     *
+     * @param request  the servlet request.
+     * @param response the servlet response.
+     * @param url      the URL to redirect the user to.
+     * @throws java.io.IOException if thrown by response methods.
+     */
+    public static void issueRedirect(HttpServletRequest request, HttpServletResponse response, String url)
+        throws IOException {
+<span class="nc" id="L323">        issueRedirect(request, response, url, null, true, true);</span>
+<span class="nc" id="L324">    }</span>
+
+    /**
+     * Redirects the current request to a new URL based on the given parameters and default values
+     * for unspecified parameters.
+     *
+     * @param request     the servlet request.
+     * @param response    the servlet response.
+     * @param url         the URL to redirect the user to.
+     * @param queryParams a map of parameters that should be set as request parameters for the new request.
+     * @throws java.io.IOException if thrown by response methods.
+     */
+    public static void issueRedirect(HttpServletRequest request, HttpServletResponse response, String url,
+                                     Map queryParams)
+        throws IOException {
+<span class="nc" id="L339">        issueRedirect(request, response, url, queryParams, true, true);</span>
+<span class="nc" id="L340">    }</span>
+
+    /**
+     * Redirects the current request to a new URL based on the given parameters and default values
+     * for unspecified parameters.
+     *
+     * @param request         the servlet request.
+     * @param response        the servlet response.
+     * @param url             the URL to redirect the user to.
+     * @param queryParams     a map of parameters that should be set as request parameters for the new request.
+     * @param contextRelative true if the URL is relative to the servlet context path, or false if the URL is absolute.
+     * @throws java.io.IOException if thrown by response methods.
+     */
+    public static void issueRedirect(HttpServletRequest request, HttpServletResponse response, String url,
+                                     Map queryParams,
+                                     boolean contextRelative) throws IOException {
+<span class="nc" id="L356">        issueRedirect(request, response, url, queryParams, contextRelative, true);</span>
+<span class="nc" id="L357">    }</span>
+
+    /**
+     * &lt;p&gt;Checks to see if a request param is considered true using a loose matching strategy for
+     * general values that indicate that something is true or enabled, etc.&lt;/p&gt;
+     * &lt;p/&gt;
+     * &lt;p&gt;Values that are considered &quot;true&quot; include (case-insensitive): true, t, 1, enabled, y, yes, on.&lt;/p&gt;
+     *
+     * @param request   the servlet request
+     * @param paramName @return true if the param value is considered true or false if it isn't.
+     * @return true if the given parameter is considered &quot;true&quot; - false otherwise.
+     */
+    public static boolean isTrue(ServletRequest request, String paramName) {
+<span class="nc" id="L370">        String value = getCleanParam(request, paramName);</span>
+<span class="nc bnc" id="L371" title="All 2 branches missed.">        return value != null &amp;&amp;</span>
+<span class="nc bnc" id="L372" title="All 2 branches missed.">               (value.equalsIgnoreCase(&quot;true&quot;) ||</span>
+<span class="nc bnc" id="L373" title="All 2 branches missed.">                value.equalsIgnoreCase(&quot;t&quot;) ||</span>
+<span class="nc bnc" id="L374" title="All 2 branches missed.">                value.equalsIgnoreCase(&quot;1&quot;) ||</span>
+<span class="nc bnc" id="L375" title="All 2 branches missed.">                value.equalsIgnoreCase(&quot;enabled&quot;) ||</span>
+<span class="nc bnc" id="L376" title="All 2 branches missed.">                value.equalsIgnoreCase(&quot;y&quot;) ||</span>
+<span class="nc bnc" id="L377" title="All 2 branches missed.">                value.equalsIgnoreCase(&quot;yes&quot;) ||</span>
+<span class="nc bnc" id="L378" title="All 2 branches missed.">                value.equalsIgnoreCase(&quot;on&quot;));</span>
+    }
+
+    /**
+     * Convenience method that returns a request parameter value, first running it through
+     * {@link Strings#clean(String)}.
+     *
+     * @param request   the servlet request.
+     * @param paramName the parameter name.
+     * @return the clean param value, or null if the param does not exist or is empty.
+     */
+    public static String getCleanParam(ServletRequest request, String paramName) {
+<span class="nc" id="L390">        return Strings.clean(request.getParameter(paramName));</span>
+    }
+
+    /*
+    public static void saveRequest(ServletRequest request) {
+        Subject subject = SecurityUtils.getSubject();
+        Session session = subject.getSession();
+        HttpServletRequest httpRequest = toHttp(request);
+        SavedRequest savedRequest = new SavedRequest(httpRequest);
+        session.setAttribute(SAVED_REQUEST_KEY, savedRequest);
+    }
+
+    public static SavedRequest getAndClearSavedRequest(ServletRequest request) {
+        SavedRequest savedRequest = getSavedRequest(request);
+        if (savedRequest != null) {
+            Subject subject = SecurityUtils.getSubject();
+            Session session = subject.getSession();
+            session.removeAttribute(SAVED_REQUEST_KEY);
+        }
+        return savedRequest;
+    }
+
+    public static SavedRequest getSavedRequest(ServletRequest request) {
+        SavedRequest savedRequest = null;
+        Subject subject = SecurityUtils.getSubject();
+        Session session = subject.getSession(false);
+        if (session != null) {
+            savedRequest = (SavedRequest) session.getAttribute(SAVED_REQUEST_KEY);
+        }
+        return savedRequest;
+    }
+
+
+    /**
+     * Redirects the to the request url from a previously
+     * {@link #saveRequest(javax.servlet.ServletRequest) saved} request, or if there is no saved request, redirects the
+     * end user to the specified {@code fallbackUrl}.  If there is no saved request or fallback url, this method
+     * throws an {@link IllegalStateException}.
+     * &lt;p/&gt;
+     * This method is primarily used to support a common login scenario - if an unauthenticated user accesses a
+     * page that requires authentication, it is expected that request is
+     * {@link #saveRequest(javax.servlet.ServletRequest) saved} first and then redirected to the login page. Then,
+     * after a successful login, this method can be called to redirect them back to their originally requested URL, a
+     * nice usability feature.
+     *
+     * @param request     the incoming request
+     * @param response    the outgoing response
+     * @param fallbackUrl the fallback url to redirect to if there is no saved request available.
+     * @throws IllegalStateException if there is no saved request and the {@code fallbackUrl} is {@code null}.
+     * @throws IOException           if there is an error redirecting
+     * @since 1.0
+     *
+    public static void redirectToSavedRequest(ServletRequest request, ServletResponse response, String fallbackUrl)
+        throws IOException {
+        String successUrl = null;
+        boolean contextRelative = true;
+        SavedRequest savedRequest = WebUtils.getAndClearSavedRequest(request);
+        if (savedRequest != null &amp;&amp; savedRequest.getMethod().equalsIgnoreCase(AccessControlFilter.GET_METHOD)) {
+            successUrl = savedRequest.getRequestUrl();
+            contextRelative = false;
+        }
+
+        if (successUrl == null) {
+            successUrl = fallbackUrl;
+        }
+
+        if (successUrl == null) {
+            throw new IllegalStateException(&quot;Success URL not available via saved request or via the &quot; +
+                                            &quot;successUrlFallback method parameter. One of these must be non-null for &quot; +
+                                            &quot;issueSuccessRedirect() to work.&quot;);
+        }
+
+        WebUtils.issueRedirect(request, response, successUrl, null, contextRelative);
+    }
+    */
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

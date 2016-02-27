@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>RemoteAddrResolver.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.util</a> &gt; <span class="el_source">RemoteAddrResolver.java</span></div><h1>RemoteAddrResolver.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.util;
+
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.http.Resolver;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * @since 1.0.RC4
+ */
+<span class="fc" id="L29">public class RemoteAddrResolver implements Resolver&lt;String&gt; {</span>
+
+<span class="fc" id="L31">    private static final List&lt;String&gt; REMOTE_ADDR_HEADERS = Arrays</span>
+<span class="fc" id="L32">        .asList(&quot;X-Forwarded-For&quot;, &quot;Proxy-Client-IP&quot;, &quot;WL-Proxy-Client-IP&quot;, &quot;HTTP_CLIENT_IP&quot;, &quot;HTTP_X_FORWARDED_FOR&quot;);</span>
+
+    @Override
+    public String get(HttpServletRequest request, HttpServletResponse response) {
+<span class="nc" id="L36">        return getRemoteAddr(request);</span>
+    }
+
+    protected String getRemoteAddr(HttpServletRequest request) {
+
+<span class="nc" id="L41">        String ip = null;</span>
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        for (String headerName : REMOTE_ADDR_HEADERS) {</span>
+<span class="nc" id="L43">            ip = request.getHeader(headerName);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">            if (ip == null) {</span>
+<span class="nc" id="L45">                continue;</span>
+            }
+
+<span class="nc" id="L48">            int i = ip.indexOf(',');</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">            if (i != -1) {</span>
+<span class="nc" id="L50">                ip = Strings.clean(ip.substring(0, i));</span>
+            }
+
+<span class="nc bnc" id="L53" title="All 2 branches missed.">            if (isValidIp(ip)) {</span>
+<span class="nc" id="L54">                break;</span>
+            }
+<span class="nc" id="L56">        }</span>
+
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (!isValidIp(ip)) {</span>
+<span class="nc" id="L59">            ip = request.getRemoteAddr();</span>
+        }
+
+<span class="nc" id="L62">        return ip;</span>
+    }
+
+    protected boolean isValidIp(String ip) {
+<span class="nc bnc" id="L66" title="All 4 branches missed.">        return Strings.hasText(ip) &amp;&amp; !&quot;unknown&quot;.equalsIgnoreCase(ip);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

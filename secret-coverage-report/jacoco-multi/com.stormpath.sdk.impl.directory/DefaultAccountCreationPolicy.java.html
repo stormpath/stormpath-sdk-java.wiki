@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultAccountCreationPolicy.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.directory</a> &gt; <span class="el_source">DefaultAccountCreationPolicy.java</span></div><h1>DefaultAccountCreationPolicy.java</h1><pre class="source lang-java linenums">/*
+* Copyright 2015 Stormpath, Inc.
+*
+* Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+package com.stormpath.sdk.impl.directory;
+
+import com.stormpath.sdk.directory.AccountCreationPolicy;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.resource.AbstractInstanceResource;
+import com.stormpath.sdk.impl.resource.CollectionReference;
+import com.stormpath.sdk.impl.resource.Property;
+import com.stormpath.sdk.impl.resource.StatusProperty;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.mail.EmailStatus;
+import com.stormpath.sdk.mail.ModeledEmailTemplate;
+import com.stormpath.sdk.mail.ModeledEmailTemplateList;
+import com.stormpath.sdk.mail.UnmodeledEmailTemplate;
+import com.stormpath.sdk.mail.UnmodeledEmailTemplateList;
+
+import java.util.Map;
+
+/**
+ * @since 1.0.RC4.5
+ */
+public class DefaultAccountCreationPolicy extends AbstractInstanceResource implements AccountCreationPolicy {
+
+<span class="fc" id="L38">    static final StatusProperty&lt;EmailStatus&gt; ACCOUNT_VERIFICATION_EMAIL_STATUS = new StatusProperty&lt;EmailStatus&gt;(&quot;verificationEmailStatus&quot;, EmailStatus.class);</span>
+<span class="fc" id="L39">    static final StatusProperty&lt;EmailStatus&gt; ACCOUNT_VERIFICATION_SUCCESS_EMAIL_STATUS = new StatusProperty&lt;EmailStatus&gt;(&quot;verificationSuccessEmailStatus&quot;, EmailStatus.class);</span>
+<span class="fc" id="L40">    static final StatusProperty&lt;EmailStatus&gt; WELCOME_EMAIL_STATUS = new StatusProperty&lt;EmailStatus&gt;(&quot;welcomeEmailStatus&quot;, EmailStatus.class);</span>
+
+<span class="fc" id="L42">    static final CollectionReference&lt;ModeledEmailTemplateList, ModeledEmailTemplate&gt; ACCOUNT_VERIFICATION_EMAIL_TEMPLATES =</span>
+            new CollectionReference&lt;ModeledEmailTemplateList, ModeledEmailTemplate&gt;(&quot;verificationEmailTemplates&quot;, ModeledEmailTemplateList.class, ModeledEmailTemplate.class);
+
+<span class="fc" id="L45">    static final CollectionReference&lt;UnmodeledEmailTemplateList, UnmodeledEmailTemplate&gt; ACCOUNT_VERIFICATION_SUCCESS_EMAIL_TEMPLATES =</span>
+            new CollectionReference&lt;UnmodeledEmailTemplateList, UnmodeledEmailTemplate&gt;(&quot;verificationSuccessEmailTemplates&quot;, UnmodeledEmailTemplateList.class, UnmodeledEmailTemplate.class);
+
+<span class="fc" id="L48">    static final CollectionReference&lt;UnmodeledEmailTemplateList, UnmodeledEmailTemplate&gt; WELCOME_EMAIL_TEMPLATES =</span>
+            new CollectionReference&lt;UnmodeledEmailTemplateList, UnmodeledEmailTemplate&gt;(&quot;welcomeEmailTemplates&quot;, UnmodeledEmailTemplateList.class, UnmodeledEmailTemplate.class);
+
+<span class="fc" id="L51">    private static final Map&lt;String, Property&gt; PROPERTY_DESCRIPTORS = createPropertyDescriptorMap(</span>
+            ACCOUNT_VERIFICATION_EMAIL_STATUS, ACCOUNT_VERIFICATION_SUCCESS_EMAIL_STATUS, WELCOME_EMAIL_STATUS, ACCOUNT_VERIFICATION_EMAIL_TEMPLATES,
+            ACCOUNT_VERIFICATION_SUCCESS_EMAIL_TEMPLATES, WELCOME_EMAIL_TEMPLATES);
+
+    public DefaultAccountCreationPolicy(InternalDataStore dataStore) {
+<span class="fc" id="L56">        super(dataStore);</span>
+<span class="fc" id="L57">    }</span>
+
+    public DefaultAccountCreationPolicy(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L60">        super(dataStore, properties);</span>
+<span class="fc" id="L61">    }</span>
+
+    @Override
+    public Map&lt;String, Property&gt; getPropertyDescriptors() {
+<span class="fc" id="L65">        return PROPERTY_DESCRIPTORS;</span>
+    }
+
+    @Override
+    public ModeledEmailTemplateList getAccountVerificationEmailTemplates() {
+<span class="fc" id="L70">        return getResourceProperty(ACCOUNT_VERIFICATION_EMAIL_TEMPLATES);</span>
+    }
+
+    @Override
+    public UnmodeledEmailTemplateList getAccountVerificationSuccessEmailTemplates() {
+<span class="fc" id="L75">        return getResourceProperty(ACCOUNT_VERIFICATION_SUCCESS_EMAIL_TEMPLATES);</span>
+    }
+
+    @Override
+    public UnmodeledEmailTemplateList getWelcomeEmailTemplates() {
+<span class="fc" id="L80">        return getResourceProperty(WELCOME_EMAIL_TEMPLATES);</span>
+    }
+
+    @Override
+    public EmailStatus getVerificationEmailStatus() {
+<span class="fc" id="L85">        String value = getStringProperty(ACCOUNT_VERIFICATION_EMAIL_STATUS.getName());</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L87">            return null;</span>
+        }
+<span class="fc" id="L89">        return EmailStatus.valueOf(value.toUpperCase());</span>
+    }
+
+    @Override
+    public AccountCreationPolicy setVerificationEmailStatus(EmailStatus accountVerificationEmailStatus) {
+<span class="fc" id="L94">        Assert.notNull(accountVerificationEmailStatus, &quot;accountVerificationEmailStatus cannot be null.&quot;);</span>
+<span class="fc" id="L95">        setProperty(ACCOUNT_VERIFICATION_EMAIL_STATUS, accountVerificationEmailStatus.name());</span>
+<span class="fc" id="L96">        return this;</span>
+    }
+
+    @Override
+    public EmailStatus getVerificationSuccessEmailStatus() {
+<span class="fc" id="L101">        String value = getStringProperty(ACCOUNT_VERIFICATION_SUCCESS_EMAIL_STATUS.getName());</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L103">            return null;</span>
+        }
+<span class="fc" id="L105">        return EmailStatus.valueOf(value.toUpperCase());</span>
+    }
+
+    @Override
+    public AccountCreationPolicy setVerificationSuccessEmailStatus(EmailStatus accountVerificationSuccessEmailStatus) {
+<span class="fc" id="L110">        Assert.notNull(accountVerificationSuccessEmailStatus, &quot;accountVerificationSuccessEmailStatus cannot be null.&quot;);</span>
+<span class="fc" id="L111">        setProperty(ACCOUNT_VERIFICATION_SUCCESS_EMAIL_STATUS, accountVerificationSuccessEmailStatus.name());</span>
+<span class="fc" id="L112">        return this;</span>
+    }
+
+    @Override
+    public EmailStatus getWelcomeEmailStatus() {
+<span class="fc" id="L117">        String value = getStringProperty(WELCOME_EMAIL_STATUS.getName());</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L119">            return null;</span>
+        }
+<span class="fc" id="L121">        return EmailStatus.valueOf(value.toUpperCase());</span>
+    }
+
+    @Override
+    public AccountCreationPolicy setWelcomeEmailStatus(EmailStatus welcomeEmailStatus) {
+<span class="fc" id="L126">        Assert.notNull(welcomeEmailStatus, &quot;welcomeEmailStatus cannot be null.&quot;);</span>
+<span class="fc" id="L127">        setProperty(WELCOME_EMAIL_STATUS, welcomeEmailStatus.name());</span>
+<span class="fc" id="L128">        return this;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

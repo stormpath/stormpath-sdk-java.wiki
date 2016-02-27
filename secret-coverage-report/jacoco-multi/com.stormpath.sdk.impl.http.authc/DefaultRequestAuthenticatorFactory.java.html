@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultRequestAuthenticatorFactory.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.http.authc</a> &gt; <span class="el_source">DefaultRequestAuthenticatorFactory.java</span></div><h1>DefaultRequestAuthenticatorFactory.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 Stormpath, Inc. and contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.http.authc;
+
+import com.stormpath.sdk.client.AuthenticationScheme;
+import com.stormpath.sdk.impl.http.support.RequestAuthenticationException;
+import com.stormpath.sdk.lang.Classes;
+
+/**
+ * This default factory is responsible of creating a {@link RequestAuthenticator} out of a given {@link AuthenticationScheme}
+ * &lt;/pre&gt;
+ * This implementation returns a {@link SAuthc1RequestAuthenticator} when the authentication scheme is undefined.
+ *
+ * @since 0.9.3
+ */
+<span class="fc" id="L29">public class DefaultRequestAuthenticatorFactory implements RequestAuthenticatorFactory {</span>
+
+    /**
+     * Creates a {@link RequestAuthenticator} out of the given {@link AuthenticationScheme}.
+     *
+     * @param scheme the authentication scheme enum defining the request authenticator to be created
+     * @return the corresponding `RequestAuthenticator` for the given `AuthenticationScheme`. Returns `SAuthc1RequestAuthenticator` if
+     * the authentication scheme is undefined.
+     */
+    public RequestAuthenticator create(AuthenticationScheme scheme) {
+
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (scheme == null) {</span>
+            //By default, this factory creates a digest authentication when a scheme is not defined
+<span class="fc" id="L42">            return new SAuthc1RequestAuthenticator();</span>
+        }
+
+        RequestAuthenticator requestAuthenticator;
+
+        try {
+<span class="fc" id="L48">            requestAuthenticator = (RequestAuthenticator) Classes.newInstance(scheme.getRequestAuthenticatorClassName());</span>
+<span class="fc" id="L49">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L50">            throw new RequestAuthenticationException(&quot;There was an error instantiating &quot; + scheme.getRequestAuthenticatorClassName());</span>
+<span class="fc" id="L51">        }</span>
+
+<span class="fc" id="L53">        return requestAuthenticator;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

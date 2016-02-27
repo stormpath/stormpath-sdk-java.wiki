@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultEnvVarNameConverter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.config</a> &gt; <span class="el_source">DefaultEnvVarNameConverter.java</span></div><h1>DefaultEnvVarNameConverter.java</h1><pre class="source lang-java linenums">package com.stormpath.sdk.impl.config;
+
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+
+<span class="fc" id="L6">public class DefaultEnvVarNameConverter implements EnvVarNameConverter {</span>
+
+    @Override
+    public String toEnvVarName(String dottedPropertyName) {
+<span class="fc" id="L10">        Assert.hasText(dottedPropertyName, &quot;dottedPropertyName argument cannot be null or empty.&quot;);</span>
+<span class="fc" id="L11">        dottedPropertyName = Strings.trimWhitespace(dottedPropertyName);</span>
+
+<span class="fc" id="L13">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="fc bfc" id="L15" title="All 2 branches covered.">        for(char c : dottedPropertyName.toCharArray()) {</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">            if (c == '.') {</span>
+<span class="fc" id="L17">                sb.append('_');</span>
+<span class="fc" id="L18">                continue;</span>
+            }
+<span class="fc bfc" id="L20" title="All 2 branches covered.">            if (Character.isUpperCase(c)) {</span>
+<span class="fc" id="L21">                sb.append('_');</span>
+            }
+<span class="fc" id="L23">            sb.append(Character.toUpperCase(c));</span>
+        }
+
+<span class="fc" id="L26">        return sb.toString();</span>
+    }
+
+    @Override
+    public String toDottedPropertyName(String envVarName) {
+<span class="fc" id="L31">        Assert.hasText(envVarName, &quot;envVarName argument cannot be null or empty.&quot;);</span>
+<span class="fc" id="L32">        envVarName = Strings.trimWhitespace(envVarName);</span>
+
+        //special cases (camel case):
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (&quot;STORMPATH_API_KEY_ID&quot;.equals(envVarName)) {</span>
+<span class="fc" id="L36">            return &quot;stormpath.apiKey.id&quot;;</span>
+        }
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        if (&quot;STORMPATH_API_KEY_SECRET&quot;.equals(envVarName)) {</span>
+<span class="fc" id="L39">            return &quot;stormpath.apiKey.secret&quot;;</span>
+        }
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (&quot;STORMPATH_API_KEY_FILE&quot;.equals(envVarName)) {</span>
+<span class="fc" id="L42">            return &quot;stormpath.apiKey.file&quot;;</span>
+        }
+
+        //default cases:
+<span class="fc" id="L46">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for(char c : envVarName.toCharArray()) {</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (c == '_') {</span>
+<span class="fc" id="L50">                sb.append('.');</span>
+<span class="fc" id="L51">                continue;</span>
+            }
+<span class="fc" id="L53">            sb.append(Character.toLowerCase(c));</span>
+        }
+
+<span class="fc" id="L56">        return sb.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

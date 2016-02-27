@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>IdSiteClaims.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.idsite</a> &gt; <span class="el_source">IdSiteClaims.java</span></div><h1>IdSiteClaims.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.idsite;
+
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import io.jsonwebtoken.impl.DefaultClaims;
+
+/**
+ * IdSiteClaims exposes the Claims parameters used for IdSite.
+ *
+ * @since 1.0.RC5
+ */
+@JsonSerialize(include = JsonSerialize.Inclusion.NON_NULL)
+<span class="fc" id="L27">public class IdSiteClaims extends DefaultClaims {</span>
+
+    public static final String CALLBACK_URI = &quot;cb_uri&quot;;
+    public static final String PATH = &quot;path&quot;;
+    public static final String ORGANIZATION_NAME_KEY = &quot;onk&quot;;
+    public static final String SHOW_ORGANIZATION_FIELD = &quot;sof&quot;;
+    public static final String USE_SUBDOMAIN = &quot;usd&quot;;
+    public static final String SP_TOKEN = &quot;sp_token&quot;;
+
+    public static final String ACCESS_TOKEN = &quot;accessToken&quot;;
+    public static final String JWT_REQUEST = &quot;jwtRequest&quot;;
+    public static final String JWT_RESPONSE = &quot;jwtResponse&quot;;
+
+    //request/response
+    public static final String STATE = &quot;state&quot;;
+    public static final String RESPONSE_ID = &quot;irt&quot;;
+
+    //Id Token Parameters
+    public static final String IS_NEW_SUBJECT = &quot;isNewSub&quot;;
+
+    public static final String STATUS = &quot;status&quot;;
+
+    public static final String ERROR = &quot;err&quot;;
+
+
+    public String getCallbackUri() {
+<span class="fc" id="L53">        return getString(CALLBACK_URI);</span>
+    }
+
+    public IdSiteClaims setCallbackUri(String callbackUri) {
+<span class="fc" id="L57">        setValue(CALLBACK_URI, callbackUri);</span>
+<span class="fc" id="L58">        return this;</span>
+    }
+
+    public String getState() {
+<span class="nc" id="L62">        return getString(STATE);</span>
+    }
+
+    public IdSiteClaims setState(String state) {
+<span class="fc" id="L66">        setValue(STATE, state);</span>
+<span class="fc" id="L67">        return this;</span>
+    }
+
+    public String getPath() {
+<span class="nc" id="L71">        return getString(PATH);</span>
+    }
+
+    public IdSiteClaims setPath(String path) {
+<span class="fc" id="L75">        setValue(PATH, path);</span>
+<span class="fc" id="L76">        return this;</span>
+    }
+
+    public String getOrganizationNameKey() {
+<span class="nc" id="L80">        return getString(ORGANIZATION_NAME_KEY);</span>
+    }
+
+    public IdSiteClaims setOrganizationNameKey(String organizationNameKey) {
+<span class="fc" id="L84">        setValue(ORGANIZATION_NAME_KEY, organizationNameKey);</span>
+<span class="fc" id="L85">        return this;</span>
+    }
+
+    public Boolean getUseSubdomain() {
+<span class="nc" id="L89">        return getBoolean(USE_SUBDOMAIN);</span>
+    }
+
+    public IdSiteClaims setUseSubdomain(boolean useSubdomain) {
+<span class="fc" id="L93">        setValue(USE_SUBDOMAIN, useSubdomain);</span>
+<span class="fc" id="L94">        return this;</span>
+    }
+
+    public Boolean getShowOrganizationField() {
+<span class="nc" id="L98">        return getBoolean(SHOW_ORGANIZATION_FIELD);</span>
+    }
+
+    public IdSiteClaims setShowOrganizationField(boolean showOrganizationField) {
+<span class="fc" id="L102">        setValue(SHOW_ORGANIZATION_FIELD, showOrganizationField);</span>
+<span class="fc" id="L103">        return this;</span>
+    }
+
+    public String getSpToken() {
+<span class="nc" id="L107">        return getString(SP_TOKEN);</span>
+    }
+
+    public IdSiteClaims setSpToken(String spToken) {
+<span class="fc" id="L111">        setValue(SP_TOKEN, spToken);</span>
+<span class="fc" id="L112">        return this;</span>
+    }
+
+    protected Boolean getBoolean(String name) {
+<span class="nc" id="L116">        Object v = get(name);</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (v == null) {</span>
+<span class="nc" id="L118">            return null;</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">        } else if (v instanceof Boolean) {</span>
+<span class="nc" id="L120">            return (Boolean) v;</span>
+<span class="nc bnc" id="L121" title="All 2 branches missed.">        } else if (v instanceof String) {</span>
+<span class="nc" id="L122">            String booleanStr = (String) v;</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            if (booleanStr.equalsIgnoreCase(&quot;true&quot;)) {</span>
+<span class="nc" id="L124">                return Boolean.TRUE;</span>
+            }
+<span class="nc bnc" id="L126" title="All 2 branches missed.">            if (booleanStr.equalsIgnoreCase(&quot;false&quot;)) {</span>
+<span class="nc" id="L127">                return Boolean.FALSE;</span>
+            }
+        }
+<span class="nc" id="L130">        throw new IllegalStateException(&quot;Cannot convert '&quot; + name + &quot;' value [&quot; + v + &quot;] to Boolean instance.&quot;);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

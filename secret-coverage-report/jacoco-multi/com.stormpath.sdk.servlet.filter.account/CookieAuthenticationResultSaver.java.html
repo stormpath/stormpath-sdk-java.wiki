@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>CookieAuthenticationResultSaver.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.filter.account</a> &gt; <span class="el_source">CookieAuthenticationResultSaver.java</span></div><h1>CookieAuthenticationResultSaver.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.filter.account;
+
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.oauth.AccessTokenResult;
+import com.stormpath.sdk.servlet.config.CookieConfig;
+import com.stormpath.sdk.servlet.http.CookieSaver;
+import com.stormpath.sdk.servlet.http.Resolver;
+import com.stormpath.sdk.servlet.http.Saver;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * @since 1.0.RC3
+ */
+public class CookieAuthenticationResultSaver extends AccountCookieHandler implements Saver&lt;AuthenticationResult&gt; {
+
+    private AuthenticationJwtFactory authenticationJwtFactory;
+    private Resolver&lt;Boolean&gt; secureCookieRequired;
+
+    public CookieAuthenticationResultSaver(CookieConfig accountCookieConfig,
+                                           Resolver&lt;Boolean&gt; secureCookieRequired,
+                                           AuthenticationJwtFactory authenticationJwtFactory) {
+<span class="fc" id="L41">        super(accountCookieConfig);</span>
+<span class="fc" id="L42">        Assert.notNull(secureCookieRequired, &quot;secureCookieRequired RequestRCondition cannot be null.&quot;);</span>
+<span class="fc" id="L43">        Assert.notNull(authenticationJwtFactory, &quot;AuthenticationJwtFactory cannot be null.&quot;);</span>
+<span class="fc" id="L44">        this.secureCookieRequired = secureCookieRequired;</span>
+<span class="fc" id="L45">        this.authenticationJwtFactory = authenticationJwtFactory;</span>
+<span class="fc" id="L46">    }</span>
+
+    public Resolver&lt;Boolean&gt; getSecureCookieRequired() {
+<span class="nc" id="L49">        return secureCookieRequired;</span>
+    }
+
+    public AuthenticationJwtFactory getAuthenticationJwtFactory() {
+<span class="nc" id="L53">        return authenticationJwtFactory;</span>
+    }
+
+    @Override
+    public void set(HttpServletRequest request, HttpServletResponse response, AuthenticationResult value) {
+
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L60">            remove(request, response);</span>
+<span class="nc" id="L61">            return;</span>
+        }
+
+        String jwt;
+
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if (value instanceof AccessTokenResult) {</span>
+<span class="nc" id="L67">            jwt = ((AccessTokenResult) value).getTokenResponse().getAccessToken();</span>
+        } else {
+<span class="nc" id="L69">            jwt = getAuthenticationJwtFactory().createAccountJwt(request, response, value);</span>
+        }
+
+<span class="nc" id="L72">        Saver&lt;String&gt; saver = getCookieSaver(request);</span>
+
+<span class="nc" id="L74">        saver.set(request, response, jwt);</span>
+<span class="nc" id="L75">    }</span>
+
+    protected void remove(HttpServletRequest request, HttpServletResponse response) {
+<span class="nc" id="L78">        Saver&lt;String&gt; saver = getCookieSaver(request);</span>
+<span class="nc" id="L79">        saver.set(request, response, null);</span>
+<span class="nc" id="L80">    }</span>
+
+    protected Saver&lt;String&gt; getCookieSaver(HttpServletRequest request) {
+<span class="nc" id="L83">        CookieConfig cfg = getAccountCookieConfig(request);</span>
+<span class="nc" id="L84">        return new CookieSaver(cfg);</span>
+    }
+
+    protected boolean isSecureCookieRequired(HttpServletRequest request) {
+<span class="nc" id="L88">        return getSecureCookieRequired().get(request, null);</span>
+    }
+
+    @Override
+    protected CookieConfig getAccountCookieConfig(final HttpServletRequest request) {
+
+<span class="nc" id="L94">        final CookieConfig config = super.getAccountCookieConfig(request);</span>
+
+        //should always be true in prod, but allow for localhost development testing:
+<span class="nc bnc" id="L97" title="All 4 branches missed.">        final boolean secure = config.isSecure() &amp;&amp; isSecureCookieRequired(request);</span>
+
+<span class="nc" id="L99">        String path = Strings.clean(config.getPath());</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (!Strings.hasText(path)) {</span>
+<span class="nc" id="L101">            path = Strings.clean(request.getContextPath());</span>
+        }
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (!Strings.hasText(path)) {</span>
+<span class="nc" id="L104">            path = &quot;/&quot;;</span>
+        }
+
+<span class="nc" id="L107">        final String PATH = path;</span>
+
+        //wrap it to allow for access during development:
+<span class="nc" id="L110">        return new CookieConfig() {</span>
+            @Override
+            public String getName() {
+<span class="nc" id="L113">                return config.getName();</span>
+            }
+
+            @Override
+            public String getComment() {
+<span class="nc" id="L118">                return config.getComment();</span>
+            }
+
+            @Override
+            public String getDomain() {
+<span class="nc" id="L123">                return config.getDomain();</span>
+            }
+
+            @Override
+            public int getMaxAge() {
+<span class="nc" id="L128">                return config.getMaxAge();</span>
+            }
+
+            @Override
+            public String getPath() {
+<span class="nc" id="L133">                return PATH;</span>
+            }
+
+            @Override
+            public boolean isSecure() {
+<span class="nc" id="L138">                return secure;</span>
+            }
+
+            @Override
+            public boolean isHttpOnly() {
+<span class="nc" id="L143">                return config.isHttpOnly();</span>
+            }
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

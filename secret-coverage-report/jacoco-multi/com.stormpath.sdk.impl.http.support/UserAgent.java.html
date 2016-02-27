@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>UserAgent.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.http.support</a> &gt; <span class="el_source">UserAgent.java</span></div><h1>UserAgent.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.http.support;
+
+import com.stormpath.sdk.lang.Classes;
+import com.stormpath.sdk.lang.Strings;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.lang.reflect.Method;
+import java.util.Enumeration;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
+
+/**
+ * This class is in charge of constructing the &lt;a href=&quot;http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.43&quot;&gt;
+ * User-Agent http header&lt;/a&gt; string that will be sent to Stormpath in order to describe the current running environment of this Java SDK.
+ * &lt;p/&gt;
+ * The form of this string is the concatenation of the following sub-items:
+ * &lt;ol&gt;
+ *     &lt;li&gt;The stormpath integration and version separated by a '/'.  If there is no integration being used, this can be omitted
+ *     &lt;li&gt;The stormpath sdk and version separated by a '/'
+ *     &lt;li&gt;The runtime information (runtime/version)
+ *     &lt;ol type=&quot;a&quot;&gt;
+ *          &lt;li&gt;Integration Runtime (if there is no integration being used, this can be omitted)
+ *          &lt;li&gt;SDK Runtime
+ *     &lt;/ol&gt;
+ *     &lt;li&gt;The OS common name and version separated by a '/'.
+ *     &lt;li&gt;All other system information included in parentheses
+ * &lt;/ol&gt;
+ * &lt;p/&gt;
+ * The User-Agent value is created when this class is loaded. The string can be obtained just by invoking
+ * {@link com.stormpath.sdk.impl.http.support.UserAgent#getUserAgentString() UserAgent.getUserAgentString()}.
+ * &lt;p/&gt;
+ * This is a sample User-Agent string:
+ * &lt;i&gt;stormpath-spring-security/0.7.0 stormpath-sdk-java/1.0.0 spring/4.0.4.RELEASE java/1.7.0_45 Mac OS X/10.9.2 (spring-security/3.2.0.RELEASE jetty/8.1.5.v20120716)&lt;/i&gt;
+ *
+ * @since 1.0.RC3
+ */
+public class UserAgent {
+
+    //Integrations (aka Plugins)
+    private static final String INTEGRATION_SHIRO_ID = &quot;stormpath-shiro&quot;;
+    private static final String INTEGRATION_SHIRO_CLASS = &quot;com.stormpath.shiro.realm.ApplicationRealm&quot;;
+    private static final String INTEGRATION_SPRING_SECURITY_ID = &quot;stormpath-spring-security&quot;;
+    private static final String INTEGRATION_SPRING_SECURITY_CLASS = &quot;com.stormpath.spring.security.provider.StormpathAuthenticationProvider&quot;;
+
+    //SDK
+    private static final String STORMPATH_SDK_STRING = &quot;stormpath-sdk-java&quot;;
+
+    //Stormpath Java Servlet Plugin
+    private static final String STORMPATH_SDK_SERVLET_ID = &quot;stormpath-servlet-java&quot;;
+    private static final String STORMPATH_SDK_SERVLET_CLASS = &quot;com.stormpath.sdk.servlet.filter.StormpathFilter&quot;;
+
+    //Stormpath Spring Boot
+    private static final String STORMPATH_SDK_SPRING_BOOT_STARTER_ID = &quot;stormpath-spring-boot-starter&quot;;
+    private static final String STORMPATH_SDK_SPRING_BOOT_STARTER_CLASS = &quot;com.stormpath.spring.boot.autoconfigure.StormpathAutoConfiguration&quot;;
+
+    //Integration Runtimes
+    private static final String INTEGRATION_RUNTIME_SPRING_SECURITY_ID = &quot;spring&quot;;
+    private static final String INTEGRATION_RUNTIME_SPRING_SECURITY_CLASS = &quot;org.springframework.context.ApplicationContext&quot;;
+
+    //Rapid Prototyping
+    private static final String RAPID_PROTOTYPING_SPRING_BOOT_ID = &quot;spring-boot&quot;;
+    private static final String RAPID_PROTOTYPING_SPRING_BOOT_CLASS = &quot;org.springframework.boot.SpringApplication&quot;;
+
+    //Runtime
+    private static final String JAVA_SDK_RUNTIME_STRING = &quot;java&quot;;
+
+    ////Additional Information////
+
+    //Security Frameworks
+    private static final String SECURITY_FRAMEWORK_SHIRO_ID = &quot;shiro&quot;;
+    private static final String SECURITY_FRAMEWORK_SHIRO_CLASS = &quot;org.apache.shiro.SecurityUtils&quot;;
+    private static final String SECURITY_FRAMEWORK_SPRING_SECURITY_ID = &quot;spring-security&quot;;
+    private static final String SECURITY_FRAMEWORK_SPRING_SECURITY_CLASS = &quot;org.springframework.security.core.SpringSecurityCoreVersion&quot;;
+
+    //Web Servers
+    private static final String WEB_SERVER_TOMCAT_ID = &quot;tomcat&quot;;
+    private static final String WEB_SERVER_TOMCAT_BOOTSTRAP_CLASS = &quot;org.apache.catalina.startup.Bootstrap&quot;;
+    private static final String WEB_SERVER_TOMCAT_EMBEDDED_CLASS = &quot;org.apache.catalina.startup.Tomcat&quot;;
+    private static final String WEB_SERVER_JETTY_ID = &quot;jetty&quot;;
+    private static final String WEB_SERVER_JETTY_CLASS = &quot;org.eclipse.jetty.servlet.listener.ELContextCleaner&quot;;
+    private static final String WEB_SERVER_JBOSS_ID = &quot;jboss&quot;;
+    private static final String WEB_SERVER_JBOSS_CLASS = &quot;org.jboss.as.security.plugins.AuthenticationCacheEvictionListener&quot;;
+    private static final String WEB_SERVER_WEBSPHERE_ID = &quot;websphere&quot;;
+    private static final String WEB_SERVER_WEBSPHERE_CLASS = &quot;com.ibm.websphere.product.VersionInfo&quot;;
+    private static final String WEB_SERVER_GLASSFISH_ID = &quot;glassfish&quot;;
+    private static final String WEB_SERVER_GLASSFISH_CLASS = &quot;com.sun.enterprise.glassfish.bootstrap.GlassFishMain&quot;;
+    private static final String WEB_SERVER_WEBLOGIC_ID = &quot;weblogic&quot;;
+    private static final String WEB_SERVER_WEBLOGIC_CLASS = &quot;weblogic.version&quot;;
+    private static final String WEB_SERVER_WILDFLY_ID = &quot;wildfly&quot;;
+    private static final String WEB_SERVER_WILDFLY_CLASS = &quot;org.jboss.as.security.ModuleName&quot;;
+
+    private static final String VERSION_SEPARATOR = &quot;/&quot;;
+    private static final String ENTRY_SEPARATOR = &quot; &quot;;
+
+    //Placeholder for the actual User-Agent String
+<span class="fc" id="L114">    private static final String USER_AGENT = createUserAgentString();</span>
+
+<span class="nc" id="L116">    private UserAgent() {</span>
+<span class="nc" id="L117">    }</span>
+
+    public static String getUserAgentString() {
+<span class="fc" id="L120">        return USER_AGENT;</span>
+    }
+
+    private static String createUserAgentString() {
+<span class="fc" id="L124">        String userAgent =  getIntegrationString() +    // stormpath-shiro | stormpath-spring-security</span>
+<span class="fc" id="L125">                getStormpathSDKComponentsString() +     // stormpath-servlet-java | stormpath-spring-boot-starter</span>
+<span class="fc" id="L126">                getStormpathSdkString() +               // stormpath-sdk-java</span>
+<span class="fc" id="L127">                getSecurityFrameworkString() +          // shiro | spring-security</span>
+<span class="fc" id="L128">                getIntegrationRuntimeString() +         // spring</span>
+<span class="fc" id="L129">                getSpringBootString() +                 // spring-boot</span>
+<span class="fc" id="L130">                getWebServerString() +                  // tomcat | jetty | jboss | websphere | glassfish | weblogic | wildfly</span>
+<span class="fc" id="L131">                getJavaSDKRuntimeString() +             // java</span>
+<span class="fc" id="L132">                getOSString();                          // Mac OS X</span>
+<span class="fc" id="L133">        return userAgent.trim();</span>
+    }
+
+    private static String getIntegrationString() {
+        String integrationString;
+<span class="fc" id="L138">        integrationString = getFullEntryStringUsingPomProperties(INTEGRATION_SHIRO_CLASS, INTEGRATION_SHIRO_ID);</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if(Strings.hasText(integrationString)) {</span>
+<span class="nc" id="L140">            return integrationString;</span>
+        }
+<span class="fc" id="L142">        integrationString = getFullEntryStringUsingPomProperties(INTEGRATION_SPRING_SECURITY_CLASS, INTEGRATION_SPRING_SECURITY_ID);</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        if(Strings.hasText(integrationString)) {</span>
+<span class="fc" id="L144">            return integrationString;</span>
+        }
+<span class="fc" id="L146">        return &quot;&quot;;</span>
+    }
+
+    private static String getStormpathSdkString() {
+<span class="fc" id="L150">        return STORMPATH_SDK_STRING + VERSION_SEPARATOR + Version.getClientVersion() + ENTRY_SEPARATOR;</span>
+    }
+
+    private static String getIntegrationRuntimeString() {
+        String integrationRuntimeString;
+<span class="fc" id="L155">        integrationRuntimeString = getFullEntryStringUsingManifest(INTEGRATION_RUNTIME_SPRING_SECURITY_CLASS, INTEGRATION_RUNTIME_SPRING_SECURITY_ID);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        if(Strings.hasText(integrationRuntimeString)) {</span>
+<span class="fc" id="L157">            return integrationRuntimeString;</span>
+        }
+<span class="fc" id="L159">        return &quot;&quot;;</span>
+    }
+
+    private static String getJavaSDKRuntimeString() {
+<span class="fc" id="L163">        return JAVA_SDK_RUNTIME_STRING + VERSION_SEPARATOR + System.getProperty(&quot;java.version&quot;) + ENTRY_SEPARATOR;</span>
+    }
+
+    private static String getOSString() {
+<span class="fc" id="L167">        return System.getProperty(&quot;os.name&quot;) + VERSION_SEPARATOR + System.getProperty(&quot;os.version&quot;) + ENTRY_SEPARATOR;</span>
+    }
+
+    //Spring Boot
+    private static String getSpringBootString() {
+<span class="fc" id="L172">        String springBootStarter = getFullEntryStringUsingManifest(RAPID_PROTOTYPING_SPRING_BOOT_CLASS, RAPID_PROTOTYPING_SPRING_BOOT_ID);</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (Strings.hasText(springBootStarter)) {</span>
+<span class="fc" id="L174">            return springBootStarter;</span>
+        }
+<span class="fc" id="L176">        return &quot;&quot;;</span>
+    }
+
+    private static String getSecurityFrameworkString() {
+        String securityFrameworkString;
+<span class="fc" id="L181">        securityFrameworkString = getFullEntryStringUsingManifest(SECURITY_FRAMEWORK_SHIRO_CLASS, SECURITY_FRAMEWORK_SHIRO_ID);</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">        if(Strings.hasText(securityFrameworkString)) {</span>
+<span class="nc" id="L183">            return securityFrameworkString;</span>
+        }
+<span class="fc" id="L185">        securityFrameworkString = getFullEntryStringUsingManifest(SECURITY_FRAMEWORK_SPRING_SECURITY_CLASS, SECURITY_FRAMEWORK_SPRING_SECURITY_ID);</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        if(Strings.hasText(securityFrameworkString)) {</span>
+<span class="fc" id="L187">            return securityFrameworkString;</span>
+        }
+<span class="fc" id="L189">        return &quot;&quot;;</span>
+    }
+
+    //Stormpath SDK Components
+    private static String getStormpathSDKComponentsString() {
+<span class="fc" id="L194">        StringBuffer stormpathComponentsString = new StringBuffer();</span>
+
+<span class="fc" id="L196">        String sdkServletString = getFullEntryStringUsingSDKVersion(STORMPATH_SDK_SERVLET_CLASS, STORMPATH_SDK_SERVLET_ID);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (Strings.hasText(sdkServletString)) {</span>
+<span class="fc" id="L198">            stormpathComponentsString.append(sdkServletString);</span>
+        }
+
+<span class="fc" id="L201">        String stormpathSpringBootStarterString = getFullEntryStringUsingSDKVersion(STORMPATH_SDK_SPRING_BOOT_STARTER_CLASS, STORMPATH_SDK_SPRING_BOOT_STARTER_ID);</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (Strings.hasText(stormpathSpringBootStarterString)) {</span>
+<span class="fc" id="L203">            stormpathComponentsString.append(stormpathSpringBootStarterString);</span>
+        }
+
+<span class="fc" id="L206">        return stormpathComponentsString.toString();</span>
+    }
+
+    private static String getWebServerString() {
+        String webServerString;
+        //Glassfish uses Tomcat internally, therefore the Glassfish check must be carried out before Tomcat's
+<span class="fc" id="L212">        webServerString = getFullEntryStringUsingManifest(WEB_SERVER_GLASSFISH_CLASS, WEB_SERVER_GLASSFISH_ID);</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L214">            return webServerString;</span>
+        }
+<span class="fc" id="L216">        webServerString = getFullEntryStringUsingManifest(WEB_SERVER_TOMCAT_BOOTSTRAP_CLASS, WEB_SERVER_TOMCAT_ID);</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        if(Strings.hasText(webServerString)) {</span>
+<span class="fc" id="L218">            return webServerString;</span>
+        }
+<span class="fc" id="L220">        webServerString = getFullEntryStringUsingManifest(WEB_SERVER_TOMCAT_EMBEDDED_CLASS, WEB_SERVER_TOMCAT_ID);</span>
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L222">            return webServerString;</span>
+        }
+<span class="fc" id="L224">        webServerString = getFullEntryStringUsingManifest(WEB_SERVER_JETTY_CLASS, WEB_SERVER_JETTY_ID);</span>
+<span class="pc bpc" id="L225" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L226">            return webServerString;</span>
+        }
+        //WildFly must be before JBoss
+<span class="fc" id="L229">        webServerString = getWildFlyEntryString();</span>
+<span class="pc bpc" id="L230" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L231">            return webServerString;</span>
+        }
+<span class="fc" id="L233">        webServerString = getFullEntryStringUsingManifest(WEB_SERVER_JBOSS_CLASS, WEB_SERVER_JBOSS_ID);</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L235">            return webServerString;</span>
+        }
+<span class="fc" id="L237">        webServerString = getWebSphereEntryString();</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L239">            return webServerString;</span>
+        }
+<span class="fc" id="L241">        webServerString = getWebLogicEntryString();</span>
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">        if(Strings.hasText(webServerString)) {</span>
+<span class="nc" id="L243">            return webServerString;</span>
+        }
+
+<span class="fc" id="L246">        return &quot;&quot;;</span>
+    }
+
+    private static String getFullEntryStringUsingPomProperties(String fqcn, String entryId) {
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (Classes.isAvailable(fqcn)) {</span>
+<span class="fc" id="L251">            return entryId + VERSION_SEPARATOR + getVersionInfoFromPomProperties(fqcn) + ENTRY_SEPARATOR;</span>
+        }
+<span class="fc" id="L253">        return null;</span>
+    }
+
+    private static String getFullEntryStringUsingManifest(String fqcn, String entryId) {
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        if (Classes.isAvailable(fqcn)) {</span>
+<span class="fc" id="L258">            return entryId + VERSION_SEPARATOR + getVersionInfoInManifest(fqcn) + ENTRY_SEPARATOR;</span>
+        }
+<span class="fc" id="L260">        return null;</span>
+    }
+
+    private static String getFullEntryStringUsingSDKVersion(String fqcn, String entryId) {
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        if (Classes.isAvailable(fqcn)) {</span>
+<span class="fc" id="L265">            return entryId + VERSION_SEPARATOR + Version.getClientVersion() + ENTRY_SEPARATOR;</span>
+        }
+<span class="fc" id="L267">        return null;</span>
+    }
+
+    private static String getWebSphereEntryString() {
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">        if (Classes.isAvailable(WEB_SERVER_WEBSPHERE_CLASS)) {</span>
+<span class="nc" id="L272">            return WEB_SERVER_WEBSPHERE_ID + VERSION_SEPARATOR + getWebSphereVersion() + ENTRY_SEPARATOR;</span>
+        }
+<span class="fc" id="L274">        return null;</span>
+    }
+
+    private static String getWebLogicEntryString() {
+<span class="pc bpc" id="L278" title="1 of 2 branches missed.">        if (Classes.isAvailable(WEB_SERVER_WEBLOGIC_CLASS)) {</span>
+<span class="nc" id="L279">            return WEB_SERVER_WEBLOGIC_ID + VERSION_SEPARATOR + getWebLogicVersion() + ENTRY_SEPARATOR;</span>
+        }
+<span class="fc" id="L281">        return null;</span>
+    }
+
+    private static String getWildFlyEntryString() {
+        try {
+<span class="pc bpc" id="L286" title="1 of 2 branches missed.">            if (Classes.isAvailable(WEB_SERVER_WILDFLY_CLASS)) {</span>
+<span class="nc" id="L287">                Package wildFlyPkg = Classes.forName(WEB_SERVER_WILDFLY_CLASS).getPackage();</span>
+<span class="nc bnc" id="L288" title="All 2 branches missed.">                if (wildFlyPkg != null) {</span>
+<span class="nc bnc" id="L289" title="All 4 branches missed.">                    if (Strings.hasText(wildFlyPkg.getImplementationTitle()) &amp;&amp; wildFlyPkg.getImplementationTitle().contains(&quot;WildFly&quot;)) {</span>
+<span class="nc" id="L290">                        return WEB_SERVER_WILDFLY_ID + VERSION_SEPARATOR + wildFlyPkg.getImplementationVersion() + ENTRY_SEPARATOR;</span>
+                    }
+                }
+            }
+
+<span class="nc" id="L295">        } catch (Exception e){</span>
+            //there was a problem obtaining the WildFly version
+<span class="fc" id="L297">        }</span>
+<span class="fc" id="L298">        return null;</span>
+    }
+
+    /**
+     * WARNING: This method must never be invoked unless we already know that the class identified by the parameter &lt;code&gt;fqcn&lt;/code&gt;
+     * really exists in the classpath. For example, we first need to assure that &lt;code&gt;Classes.isAvailable(fqcn))&lt;/code&gt; is &lt;code&gt;TRUE&lt;/code&gt;
+     */
+    private static String getVersionInfoFromPomProperties(String fqcn) {
+<span class="fc" id="L306">        String version = &quot;unknown&quot;;</span>
+        try{
+<span class="fc" id="L308">            Class clazz = Classes.forName(fqcn);</span>
+<span class="fc" id="L309">            String className = clazz.getSimpleName() + &quot;.class&quot;;</span>
+<span class="fc" id="L310">            String classPath = clazz.getResource(className).toString();</span>
+
+<span class="fc" id="L312">            String jarPath = null;</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">            if (classPath.startsWith(&quot;jar:file:&quot;)) {</span>
+                //Let's remove &quot;jar:file:&quot; from the beginning and also the className
+<span class="fc" id="L315">                jarPath = classPath.subSequence(9, classPath.lastIndexOf(&quot;!&quot;)).toString();</span>
+<span class="pc bpc" id="L316" title="1 of 2 branches missed.">            } else if (classPath.startsWith(&quot;vfs:&quot;)) {</span>
+                //Let's remove &quot;vfs:&quot; from the beginning and also the className
+<span class="nc" id="L318">                jarPath = classPath.subSequence(4, classPath.lastIndexOf(&quot;.jar&quot;) + 4).toString();</span>
+            }
+
+<span class="fc bfc" id="L321" title="All 2 branches covered.">            if (jarPath == null) {</span>
+                //we were not able to obtain the jar path. Let's abort
+<span class="fc" id="L323">                return version;</span>
+            }
+
+<span class="fc" id="L326">            JarFile jarFile = new JarFile(jarPath);</span>
+<span class="fc" id="L327">            Enumeration&lt;JarEntry&gt; enumeration = jarFile.entries();</span>
+<span class="fc" id="L328">            String pomPropertiesPath = null;</span>
+<span class="pc bpc" id="L329" title="1 of 2 branches missed.">            while (enumeration.hasMoreElements()) {</span>
+<span class="fc" id="L330">                JarEntry entry = enumeration.nextElement();</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">                if (entry.getName().endsWith(&quot;pom.properties&quot;)) {</span>
+<span class="fc" id="L332">                    pomPropertiesPath = entry.getName();</span>
+<span class="fc" id="L333">                    break;</span>
+                }
+<span class="fc" id="L335">            }</span>
+<span class="pc bpc" id="L336" title="1 of 2 branches missed.">            if (pomPropertiesPath != null) {</span>
+<span class="fc" id="L337">                BufferedReader reader = new BufferedReader(new InputStreamReader(clazz.getResourceAsStream(&quot;/&quot; + pomPropertiesPath)));</span>
+                String line;
+<span class="pc bpc" id="L339" title="1 of 2 branches missed.">                while ((line = reader.readLine()) != null) {</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">                    if (line.startsWith(&quot;version=&quot;)) {</span>
+<span class="fc" id="L341">                        version = line.split(&quot;=&quot;)[1];</span>
+<span class="fc" id="L342">                        break;</span>
+                    }
+                }
+            }
+<span class="nc" id="L346">        } catch (Exception e) {</span>
+            //Either the jar file or the internal &quot;pom.properties&quot; file could not be read, there is nothing we can do...
+<span class="fc" id="L348">        }</span>
+<span class="fc" id="L349">        return version;</span>
+    }
+
+    /**
+     * WARNING: This method must never be invoked unless we already know that the class identified by the parameter &lt;code&gt;fqcn&lt;/code&gt;
+     * really exists in the classpath. For example, we first need to assure that &lt;code&gt;Classes.isAvailable(fqcn))&lt;/code&gt; is &lt;code&gt;TRUE&lt;/code&gt;
+     */
+    private static String getVersionInfoInManifest(String fqcn){
+        //get class package
+<span class="fc" id="L358">        Package thePackage = Classes.forName(fqcn).getPackage();</span>
+        //examine the package object
+<span class="fc" id="L360">        String version = thePackage.getSpecificationVersion();</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">        if (!Strings.hasText(version)) {</span>
+<span class="fc" id="L362">            version = thePackage.getImplementationVersion();</span>
+        }
+<span class="pc bpc" id="L364" title="1 of 2 branches missed.">        if(!Strings.hasText(version)) {</span>
+<span class="nc" id="L365">            version = &quot;null&quot;;</span>
+        }
+<span class="fc" id="L367">        return version;</span>
+    }
+
+    /**
+     * This method should only be invoked after already knowing that the class identified by &lt;code&gt;WEB_SERVER_WEBSPHERE_CLASS&lt;/code&gt;
+     * really exists in the classpath. For example, it can be checked that &lt;code&gt;Classes.isAvailable(WEB_SERVER_WEBSPHERE_CLASS))&lt;/code&gt;
+     * is &lt;code&gt;TRUE&lt;/code&gt;
+     */
+    private static String getWebSphereVersion() {
+        try {
+<span class="nc" id="L377">            Class&lt;?&gt; versionClass = Class.forName(WEB_SERVER_WEBSPHERE_CLASS);</span>
+<span class="nc" id="L378">            Object versionInfo = versionClass.newInstance();</span>
+<span class="nc" id="L379">            Method method = versionClass.getDeclaredMethod(&quot;runReport&quot;, String.class, PrintWriter.class);</span>
+<span class="nc" id="L380">            StringWriter stringWriter = new StringWriter();</span>
+<span class="nc" id="L381">            PrintWriter printWriter = new PrintWriter(stringWriter);</span>
+<span class="nc" id="L382">            method.invoke(versionInfo, &quot;&quot;, printWriter);</span>
+<span class="nc" id="L383">            String version = stringWriter.toString();</span>
+            // version looks like this, so we need to &quot;substring&quot; it:
+            //
+            //
+            //IBM WebSphere Product Installation Status Report
+            //--------------------------------------------------------------------------------
+            //
+            //Report at date and time August 13, 2014 1:12:06 PM ART
+            //
+            //Installation
+            //--------------------------------------------------------------------------------
+            //Product Directory        C:\Program Files\IBM\WebSphere\AppServer
+            //Version Directory        C:\Program Files\IBM\WebSphere\AppServer\properties\version
+            //DTD Directory            C:\Program Files\IBM\WebSphere\AppServer\properties\version\dtd
+            //Log Directory            C:\Documents and Settings\All Users\Application Data\IBM\Installation Manager\logs
+            //
+            //Product List
+            //--------------------------------------------------------------------------------
+            //BASETRIAL                installed
+            //
+            //Installed Product
+            //--------------------------------------------------------------------------------
+            //Name                  IBM WebSphere Application Server
+            //Version               8.5.5.2
+            //ID                    BASETRIAL
+            //Build Level           cf021414.01
+            //Build Date            4/8/14
+            //Package               com.ibm.websphere.BASETRIAL.v85_8.5.5002.20140408_1947
+            //Architecture          x86 (32 bit)
+            //Installed Features    IBM 32-bit WebSphere SDK for Java
+            //WebSphere Application Server Full Profile
+
+<span class="nc" id="L415">            version = version.substring(version.indexOf(&quot;Installed Product&quot;));</span>
+<span class="nc" id="L416">            version = version.substring(version.indexOf(&quot;Version&quot;));</span>
+<span class="nc" id="L417">            version = version.substring(version.indexOf(&quot; &quot;), version.indexOf(&quot;\n&quot;)).trim();</span>
+<span class="nc" id="L418">            return version;</span>
+
+<span class="nc" id="L420">        }catch (Exception e) {</span>
+            //there was a problem obtaining the WebSphere version
+        }
+        //returning null so we can identify in the User-Agent String that we are not properly handling some WebSphere version
+<span class="nc" id="L424">        return &quot;null&quot;;</span>
+    }
+
+    /**
+     * This method should only be invoked after already knowing that the class identified by &lt;code&gt;WEB_SERVER_WEBLOGIC_CLASS&lt;/code&gt;
+     * really exists in the classpath. For example, it can be checked that &lt;code&gt;Classes.isAvailable(WEB_SERVER_WEBLOGIC_CLASS))&lt;/code&gt;
+     * is &lt;code&gt;TRUE&lt;/code&gt;
+     */
+    private static String getWebLogicVersion() {
+        try {
+<span class="nc" id="L434">            Class&lt;?&gt; versionClass = Class.forName(WEB_SERVER_WEBLOGIC_CLASS);</span>
+<span class="nc" id="L435">            Object version = versionClass.newInstance();</span>
+<span class="nc" id="L436">            Method method = versionClass.getDeclaredMethod(&quot;getReleaseBuildVersion&quot;);</span>
+<span class="nc" id="L437">            return (String) method.invoke(version);</span>
+<span class="nc" id="L438">        }catch (Exception e) {</span>
+            //there was a problem obtaining the WebLogic version
+        }
+        //returning null so we can identify in the User-Agent String that we are not properly handling some WebLogic version
+<span class="nc" id="L442">        return &quot;null&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

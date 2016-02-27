@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>ClientLoader.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.client</a> &gt; <span class="el_source">ClientLoader.java</span></div><h1>ClientLoader.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.client;
+
+import com.stormpath.sdk.client.Client;
+import com.stormpath.sdk.lang.Classes;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.lang.UnknownClassException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.ServletContext;
+
+/**
+ * A {@code ClientLoader} is responsible for loading a web application's Stormpath {@link Client} instance and making it
+ * available in the {@code ServletContext} at application startup.  Once in the {@code ServletContext}, the
+ * {@code Client} is available to any application component that needs to interact with Stormpath; these components can
+ * can access the {@code client} instance easily, for example:
+ *
+ * &lt;pre&gt;
+ * (Client)aServletRequest.getAttribute(Client.class.getName());
+ * &lt;/pre&gt;
+ *
+ * &lt;h3&gt;Usage&lt;/h3&gt;
+ *
+ * &lt;p&gt;This implementation will, without any configuration at all, instantiate and use a
+ * {@link DefaultServletContextClientFactory} to build the {@link Client} used by the application.  The
+ * {@code DefaultServletContextClientFactory} supports the following {@code context-param} options in your
+ * {@code web.xml} configuration: {@code stormpathApiKeyFileLocation} and {@code stormpathClientAuthenticationScheme}.
+ * &lt;/p&gt;
+ *
+ * &lt;h4&gt;{@code stormpathApiKeyFileLocation}&lt;/h4&gt;
+ *
+ * &lt;p&gt;The {@code stormpathApiKeyFileLocation} {@code context-param}, if present, allows you to specify the resource
+ * path to the {@code apiKey.properties} file that should be used to authenticate requests to Stormpath.  For example:&lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * &amp;lt;context-param&amp;gt;
+ *     &amp;lt;param-name&amp;gt;stormpathApiKeyFileLocation&amp;lt;/param-name&amp;gt;
+ *     &amp;lt;param-value&amp;gt;/users/whatever/stormpath/apiKey.properties&amp;lt;/param-value&amp;gt;
+ * &amp;lt;/context-param&amp;gt;
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;You may load files from the filesystem, classpath, or URLs by prefixing the location path with
+ * {@code file:}, {@code classpath:}, or {@code url:} respectively.  If no prefix is present, {@code file:}
+ * is assumed by default.&lt;/p&gt;
+ *
+ * &lt;p&gt;If you do not specify this context-param, &lt;code&gt;${user.home}/.stormpath/apiKey.properties&lt;/code&gt; is assumed by
+ * default.&lt;/p&gt;
+ *
+ * &lt;h4&gt;{@code stormpathClientAuthenticationScheme}&lt;/h4&gt;
+ *
+ * &lt;p&gt;The {@code stormpathClientAuthenticationScheme} {@code context-param}, if present, allows you to specify a
+ * different HTTP authentication scheme than Stormpath's (very secure) default.  At the moment, the only other
+ * alternative is {@code basic}. For example:&lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * &amp;lt;context-param&amp;gt;
+ *     &amp;lt;param-name&amp;gt;stormpathClientAuthenticationScheme&amp;lt;/param-name&amp;gt;
+ *     &amp;lt;param-value&amp;gt;basic&amp;lt;/param-value&amp;gt;
+ * &amp;lt;/context-param&amp;gt;
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Because Stormpath's default authentication scheme is more secure than HTTP Basic authentication, it is
+ * strongly recommended that you do not override this value unless you have to&lt;/b&gt;.  For example, Google App Engine
+ * users will be forced to specify {@code basic} here because GAE's outbound HTTP connection behavior interferes with
+ * the default algorithm.  Again, it is not recommended that you use {@code basic} unless you have a technical
+ * limitation that prevents you from using Stormpath's default.&lt;/p&gt;
+ *
+ * &lt;p&gt;If you do not specify this context-param,
+ * &lt;a href=&quot;http://docs.stormpath.com/rest/product-guide/#authentication-digest&quot;&gt;&lt;code&gt;sauthc1&lt;/code&gt;&lt;/a&gt;
+ * is assumed by default.&lt;/p&gt;
+ *
+ * &lt;h4&gt;Custom ServletContextClientFactory Implementation&lt;/h4&gt;
+ *
+ * &lt;p&gt;As mentioned above, the {@code ClientLoader} assumes the {@code DefaultServletContextClientFactory} behavior
+ * (supporting the above two {@code context-param} options) is sufficient for many needs.  If you need to build your
+ * application's {@code Client} instance in a custom way - perhaps to enable specific
+ * {@link com.stormpath.sdk.cache.CacheManager CacheManager} instance using a
+ * {@link com.stormpath.sdk.client.Clients#builder() ClientBuilder} - you can implement the
+ * {@link ServletContextClientFactory} interface yourself and specify that implementation class name as
+ * follows:&lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * &amp;lt;context-param&amp;gt;
+ *     &amp;lt;param-name&amp;gt;stormpathServletContextClientFactoryClass&amp;lt;/param-name&amp;gt;
+ *     &amp;lt;param-value&amp;gt;&lt;b&gt;com.mycompany.myapp.stormpath.MyCustomServletContextClientFactory&lt;/b&gt;&amp;lt;/param-value&amp;gt;
+ * &amp;lt;/context-param&amp;gt;
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;If you do not specify this context-param, {@link DefaultServletContextClientFactory
+ * com.stormpath.sdk.servlet.client.DefaultServletContextClientFactory} is assumed by default.&lt;/p&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Because the {@code DefaultServletContextClientFactory} implementation is basic and does not support specifying
+ * a custom CacheManager implementation, it is recommended that you create your own
+ * {@link ServletContextClientFactory} implementation and specify that class name here for more advanced use cases.
+ * &lt;/b&gt;&lt;/p&gt;
+ *
+ * @see ServletContextClientFactory
+ * @see DefaultServletContextClientFactory
+ * @since 1.0.RC3
+ */
+<span class="nc" id="L116">public class ClientLoader {</span>
+
+    /**
+     * Servlet Context config param for specifying the {@link Client} implementation class to use:
+     * {@code stormpathServletContextClientFactoryClass}
+     */
+    public static final String CLIENT_FACTORY_CLASS_PARAM = &quot;stormpathServletContextClientFactoryClass&quot;;
+
+<span class="fc" id="L124">    public static final String CLIENT_ATTRIBUTE_KEY = Client.class.getName();</span>
+
+<span class="fc" id="L126">    private static final Logger log = LoggerFactory.getLogger(ClientLoader.class);</span>
+
+    /**
+     * Creates and initializes a Stormpath {@link Client} instance for the web application attributed to the
+     * specified {@code ServletContext} and assigns that instance to the ServletContext for that context's lifespan.
+     * The client instance is created by instantiating a {@link ServletContextClientFactory} implementation class, and the
+     * class name can be specified as a {@code stormpathClientFactoryClass} context parameter.  If this
+     * parameter is not specified, the default {@link DefaultServletContextClientFactory} implementation is assumed.
+     *
+     * @param servletContext current servlet context
+     * @return the new Stormpath {@code Client} instance.
+     * @throws IllegalStateException if an existing Client has already been initialized and associated with
+     *                               the specified {@code ServletContext}.
+     */
+    public Client createClient(ServletContext servletContext) throws IllegalStateException {
+
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (servletContext.getAttribute(CLIENT_ATTRIBUTE_KEY) != null) {</span>
+<span class="nc" id="L143">            String msg = &quot;There is already a Stormpath client instance associated with the current ServletContext.  &quot; +</span>
+                         &quot;Check if you have multiple ClientLoader* definitions in your web.xml or annotation config!&quot;;
+<span class="nc" id="L145">            throw new IllegalStateException(msg);</span>
+        }
+
+<span class="nc" id="L148">        servletContext.log(&quot;Initializing Stormpath client instance.&quot;);</span>
+<span class="nc" id="L149">        log.info(&quot;Starting Stormpath client initialization.&quot;);</span>
+
+<span class="nc" id="L151">        long startTime = System.currentTimeMillis();</span>
+
+        try {
+
+<span class="nc" id="L155">            Client client = doCreateClient(servletContext);</span>
+<span class="nc" id="L156">            servletContext.setAttribute(CLIENT_ATTRIBUTE_KEY,client);</span>
+
+<span class="nc" id="L158">            log.debug(&quot;Published Client as ServletContext attribute with name [{}]&quot;, CLIENT_ATTRIBUTE_KEY);</span>
+
+<span class="nc bnc" id="L160" title="All 2 branches missed.">            if (log.isInfoEnabled()) {</span>
+<span class="nc" id="L161">                long elapsed = System.currentTimeMillis() - startTime;</span>
+<span class="nc" id="L162">                log.info(&quot;Stormpath client initialized in {} ms.&quot;, elapsed);</span>
+            }
+
+<span class="nc" id="L165">            return client;</span>
+<span class="nc" id="L166">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L167">            log.error(&quot;Stormpath client initialization failed&quot;, ex);</span>
+<span class="nc" id="L168">            servletContext.setAttribute(CLIENT_ATTRIBUTE_KEY, ex);</span>
+<span class="nc" id="L169">            throw ex;</span>
+<span class="nc" id="L170">        } catch (Error err) {</span>
+<span class="nc" id="L171">            log.error(&quot;Stormpath client initialization failed&quot;, err);</span>
+<span class="nc" id="L172">            servletContext.setAttribute(CLIENT_ATTRIBUTE_KEY, err);</span>
+<span class="nc" id="L173">            throw err;</span>
+        }
+    }
+
+    /**
+     * Return the {@link ServletContextClientFactory} implementation class to use, either the default {@link DefaultServletContextClientFactory}
+     * or a custom class if specified.
+     *
+     * @param servletContext current servlet context
+     * @return the WebEnvironment implementation class to use
+     * @see #CLIENT_FACTORY_CLASS_PARAM
+     * @see DefaultServletContextClientFactory
+     */
+    protected Class&lt;?&gt; determineClientFactoryClass(ServletContext servletContext) {
+<span class="nc" id="L187">        String className = servletContext.getInitParameter(CLIENT_FACTORY_CLASS_PARAM);</span>
+<span class="nc" id="L188">        className = Strings.trimWhitespace(className);</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        if (className != null) {</span>
+            try {
+<span class="nc" id="L191">                return Classes.forName(className);</span>
+<span class="nc" id="L192">            } catch (UnknownClassException ex) {</span>
+<span class="nc" id="L193">                throw new IllegalStateException(&quot;Failed to load custom ServletContextClientFactory class [&quot; + className + &quot;]&quot;, ex);</span>
+            }
+        } else {
+<span class="nc" id="L196">            return DefaultServletContextClientFactory.class;</span>
+        }
+    }
+
+    /**
+     * Instantiates a {@link Client} based on the specified ServletContext.
+     * &lt;p&gt;
+     * This implementation {@link #determineClientFactoryClass(javax.servlet.ServletContext) determines} a
+     * {@link ServletContextClientFactory} implementation class to use.  That class is instantiated, returned, and invoked.
+     * &lt;/p&gt;
+     * &lt;p&gt;
+     * This allows custom {@code ServletContextClientFactory} implementations to be specified via a ServletContext init-param if
+     * desired.  If not specified, the default {@link DefaultServletContextClientFactory} implementation will be used.
+     * &lt;/p&gt;
+     *
+     * @param sc current servlet context
+     * @return the constructed Stormpath client instance
+     */
+    protected Client doCreateClient(ServletContext sc) {
+
+<span class="nc" id="L216">        Class&lt;?&gt; clazz = determineClientFactoryClass(sc);</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">        if (!ServletContextClientFactory.class.isAssignableFrom(clazz)) {</span>
+<span class="nc" id="L218">            throw new IllegalStateException(&quot;Custom ServletContextClientFactory class [&quot; + clazz.getName() +</span>
+<span class="nc" id="L219">                                             &quot;] is not of required type [&quot; + ServletContextClientFactory.class.getName() + &quot;]&quot;);</span>
+        }
+
+<span class="nc" id="L222">        ServletContextClientFactory factory = (ServletContextClientFactory)Classes.newInstance(clazz);</span>
+
+<span class="nc" id="L224">        return factory.createClient(sc);</span>
+    }
+
+    /**
+     * Destroys the {@link Client} for the given servlet context.
+     *
+     * @param servletContext the ServletContext attributed to the WebSecurityManager
+     */
+    public void destroyClient(ServletContext servletContext) {
+<span class="nc" id="L233">        servletContext.log(&quot;Cleaning up Stormpath client.&quot;);</span>
+<span class="nc" id="L234">        servletContext.removeAttribute(CLIENT_ATTRIBUTE_KEY);</span>
+<span class="nc" id="L235">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

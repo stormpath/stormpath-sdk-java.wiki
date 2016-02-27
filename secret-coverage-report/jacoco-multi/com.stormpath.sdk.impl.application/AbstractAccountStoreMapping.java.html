@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>AbstractAccountStoreMapping.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.application</a> &gt; <span class="el_source">AbstractAccountStoreMapping.java</span></div><h1>AbstractAccountStoreMapping.java</h1><pre class="source lang-java linenums">/*
+* Copyright 2015 Stormpath, Inc.
+*
+* Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+package com.stormpath.sdk.impl.application;
+
+import com.stormpath.sdk.accountStoreMapping.AccountStoreMapping;
+import com.stormpath.sdk.directory.AccountStore;
+import com.stormpath.sdk.directory.Directory;
+import com.stormpath.sdk.group.Group;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.resource.*;
+import com.stormpath.sdk.organization.Organization;
+
+import java.util.Map;
+
+/**
+ * @since 1.0.RC7
+ */
+public abstract class AbstractAccountStoreMapping&lt;T extends AccountStoreMapping&gt; extends AbstractInstanceResource implements AccountStoreMapping {
+
+    // SIMPLE PROPERTIES:
+<span class="fc" id="L34">    public static final IntegerProperty LIST_INDEX = new IntegerProperty(&quot;listIndex&quot;);</span>
+<span class="fc" id="L35">    public static final BooleanProperty DEFAULT_ACCOUNT_STORE = new BooleanProperty(&quot;isDefaultAccountStore&quot;);</span>
+<span class="fc" id="L36">    public static final BooleanProperty DEFAULT_GROUP_STORE = new BooleanProperty(&quot;isDefaultGroupStore&quot;);</span>
+
+    // INSTANCE RESOURCE REFERENCES:
+<span class="fc" id="L39">    public static final ResourceReference&lt;AccountStore&gt; ACCOUNT_STORE = new ResourceReference&lt;AccountStore&gt;(&quot;accountStore&quot;, AccountStore.class);</span>
+
+    public AbstractAccountStoreMapping(InternalDataStore dataStore) {
+<span class="fc" id="L42">        super(dataStore);</span>
+<span class="fc" id="L43">    }</span>
+
+    public AbstractAccountStoreMapping(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L46">        super(dataStore, properties);</span>
+<span class="fc" id="L47">    }</span>
+
+    public AccountStore getAccountStore() {
+        // Unfortunately we cannot just call getResourceProperty(ACCOUNT_STORE) because there is no DefaultAccountStore class.
+        // The href will tell us what we need to return and works since directories and groups are subclasses of AccountStore.
+<span class="fc" id="L52">        String href = getAccountStoreHref();</span>
+<span class="fc" id="L53">        AccountStore accountStore = null;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (href.contains(&quot;/directories/&quot;)) {</span>
+<span class="fc" id="L55">            accountStore = getDataStore().getResource(href, Directory.class);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        } else if (href.contains(&quot;/groups/&quot;)) {</span>
+<span class="fc" id="L57">            accountStore = getDataStore().getResource(href, Group.class);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        } else if (href.contains(&quot;/organizations/&quot;)){</span>
+<span class="fc" id="L59">            accountStore = getDataStore().getResource(href, Organization.class);</span>
+        }
+<span class="fc" id="L61">        return accountStore;</span>
+    }
+
+    private String getAccountStoreHref() {
+<span class="fc" id="L65">        Map&lt;String, String&gt; map = (Map&lt;String, String&gt;) getProperty(ACCOUNT_STORE.getName());</span>
+<span class="fc" id="L66">        String href = null;</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">        if (map != null &amp;&amp; !map.isEmpty()) {</span>
+<span class="fc" id="L68">            href = map.get(HREF_PROP_NAME);</span>
+        }
+<span class="fc" id="L70">        return href;</span>
+    }
+
+    public AccountStoreMapping setAccountStore(AccountStore accountStore) {
+<span class="fc" id="L74">        setResourceProperty(ACCOUNT_STORE, accountStore);</span>
+<span class="fc" id="L75">        return (T) this;</span>
+    }
+
+    public int getListIndex() {
+<span class="fc" id="L79">        return getInt(LIST_INDEX);</span>
+    }
+
+    public T setListIndex(int listIndex) {
+<span class="fc" id="L83">        setProperty(LIST_INDEX, listIndex);</span>
+<span class="fc" id="L84">        return (T) this;</span>
+    }
+
+    public boolean isDefaultAccountStore() {
+<span class="fc" id="L88">        return getBoolean(DEFAULT_ACCOUNT_STORE);</span>
+    }
+
+    public T setDefaultAccountStore(boolean defaultAccountStore) {
+<span class="fc" id="L92">        setProperty(DEFAULT_ACCOUNT_STORE, defaultAccountStore);</span>
+<span class="fc" id="L93">        return (T) this;</span>
+    }
+
+    public T setDefaultGroupStore(boolean defaultGroupStore) {
+<span class="fc" id="L97">        setProperty(DEFAULT_GROUP_STORE, defaultGroupStore);</span>
+<span class="fc" id="L98">        return (T) this;</span>
+    }
+
+    public boolean isDefaultGroupStore() {
+<span class="fc" id="L102">        return getBoolean(DEFAULT_GROUP_STORE);</span>
+    }
+
+    public void delete() {
+<span class="fc" id="L106">        getDataStore().delete(this);</span>
+<span class="fc" id="L107">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

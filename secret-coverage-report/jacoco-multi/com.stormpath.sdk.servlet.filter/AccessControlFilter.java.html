@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>AccessControlFilter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.filter</a> &gt; <span class="el_source">AccessControlFilter.java</span></div><h1>AccessControlFilter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.filter;
+
+import com.stormpath.sdk.servlet.config.UriCleaner;
+import com.stormpath.sdk.servlet.util.ServletUtils;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * @since 1.0.RC3
+ */
+<span class="nc" id="L28">public abstract class AccessControlFilter extends HttpFilter {</span>
+
+    protected String loginUrl;
+    protected String accessTokenUrl;
+
+    protected static final String UNAUTHENTICATED_HANDLER = &quot;stormpath.web.authc.unauthenticatedHandler&quot;;
+    protected static final String UNAUTHORIZED_HANDLER = &quot;stormpath.web.authz.unauthorizedHandler&quot;;
+    private UnauthenticatedHandler unauthenticatedHandler;
+    private UnauthorizedHandler unauthorizedHandler;
+
+    @Override
+    protected void onInit() throws ServletException {
+<span class="nc" id="L40">        super.onInit();</span>
+<span class="nc" id="L41">        this.loginUrl = UriCleaner.INSTANCE.clean(getConfig().getLoginUrl());</span>
+<span class="nc" id="L42">        this.accessTokenUrl = UriCleaner.INSTANCE.clean(getConfig().getAccessTokenUrl());</span>
+<span class="nc" id="L43">        this.unauthenticatedHandler = getConfig().getInstance(UNAUTHENTICATED_HANDLER);</span>
+<span class="nc" id="L44">        this.unauthorizedHandler = getConfig().getInstance(UNAUTHORIZED_HANDLER);</span>
+<span class="nc" id="L45">    }</span>
+
+    public UnauthenticatedHandler getUnauthenticatedHandler() {
+<span class="nc" id="L48">        return this.unauthenticatedHandler;</span>
+    }
+
+    public UnauthorizedHandler getUnauthorizedHandler() {
+<span class="nc" id="L52">        return this.unauthorizedHandler;</span>
+    }
+
+    /**
+     * Returns &lt;code&gt;true&lt;/code&gt; if the request is allowed to proceed through the filter normally, or &lt;code&gt;false&lt;/code&gt;
+     * if the request should be handled by the {@link #onAccessDenied(javax.servlet.http.HttpServletRequest,
+     * javax.servlet.http.HttpServletResponse) onAccessDenied} method instead.
+     *
+     * @param request  the incoming &lt;code&gt;ServletRequest&lt;/code&gt;
+     * @param response the outgoing &lt;code&gt;ServletResponse&lt;/code&gt;
+     * @return &lt;code&gt;true&lt;/code&gt; if the request should proceed through the filter normally, &lt;code&gt;false&lt;/code&gt; if the
+     * request should be processed by this filter's {@link #onAccessDenied(javax.servlet.http.HttpServletRequest,
+     * javax.servlet.http.HttpServletResponse) onAccessDenied} method instead.
+     * @throws Exception if an error occurs during processing.
+     */
+    protected abstract boolean isAccessAllowed(HttpServletRequest request, HttpServletResponse response)
+        throws Exception;
+
+    /**
+     * Processes requests where the subject was denied access as determined by the {@link
+     * #isAccessAllowed(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+     * isAccessAllowed}.
+     *
+     * @param request  the incoming &lt;code&gt;ServletRequest&lt;/code&gt;
+     * @param response the outgoing &lt;code&gt;ServletResponse&lt;/code&gt;
+     * @return &lt;code&gt;true&lt;/code&gt; if the request should continue to be processed; false if the subclass will
+     * handle/render the response directly.
+     * @throws Exception if there is an error processing the request.
+     * @since 1.0
+     */
+    protected abstract boolean onAccessDenied(HttpServletRequest request, HttpServletResponse response)
+        throws Exception;
+
+    @Override
+    protected boolean isContinue(HttpServletRequest request, HttpServletResponse response) throws Exception {
+<span class="nc bnc" id="L87" title="All 4 branches missed.">        return isAccessAllowed(request, response) || onAccessDenied(request, response);</span>
+    }
+
+    protected boolean isLoginRequest(HttpServletRequest request) {
+<span class="nc" id="L91">        String contextRelativeUri = ServletUtils.getContextRelativeUri(request);</span>
+<span class="nc bnc" id="L92" title="All 4 branches missed.">        return loginUrl.equals(contextRelativeUri) || accessTokenUrl.equals(contextRelativeUri);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

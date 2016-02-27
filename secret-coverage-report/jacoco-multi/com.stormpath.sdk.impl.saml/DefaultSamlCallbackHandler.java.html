@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultSamlCallbackHandler.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.saml</a> &gt; <span class="el_source">DefaultSamlCallbackHandler.java</span></div><h1>DefaultSamlCallbackHandler.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.saml;
+
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.error.Error;
+import com.stormpath.sdk.error.jwt.InvalidJwtException;
+import com.stormpath.sdk.http.HttpMethod;
+import com.stormpath.sdk.http.HttpRequest;
+import com.stormpath.sdk.idsite.AccountResult;
+import com.stormpath.sdk.idsite.NonceStore;
+import com.stormpath.sdk.impl.account.DefaultAccountResult;
+import com.stormpath.sdk.impl.account.DefaultAuthenticationResult;
+import com.stormpath.sdk.impl.account.DefaultLogoutResult;
+import com.stormpath.sdk.impl.authc.HttpServletRequestWrapper;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.error.DefaultErrorBuilder;
+import com.stormpath.sdk.impl.idsite.DefaultNonceStore;
+import com.stormpath.sdk.impl.jwt.JwtSignatureValidator;
+import com.stormpath.sdk.impl.jwt.JwtWrapper;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Classes;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.saml.SamlCallbackHandler;
+import com.stormpath.sdk.saml.SamlResultListener;
+import com.stormpath.sdk.saml.SamlRuntimeException;
+import io.jsonwebtoken.Claims;
+
+import java.lang.reflect.Constructor;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.ERROR;
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.IS_NEW_SUBJECT;
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.JWT_RESPONSE;
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.RESPONSE_ID;
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.STATE;
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.STATUS;
+import static com.stormpath.sdk.impl.jwt.JwtHeaderParameters.KEY_ID;
+
+/**
+ * @since 1.0.RC8
+ */
+public class DefaultSamlCallbackHandler implements SamlCallbackHandler {
+
+    private static final String HTTP_SERVLET_REQUEST_FQCN = &quot;javax.servlet.http.HttpServletRequest&quot;;
+
+    private static final String HTTP_SERVLET_REQUEST_WRAPPER_FQCN = &quot;com.stormpath.sdk.impl.authc.DefaultHttpServletRequestWrapper&quot;;
+
+    private static final Class&lt;? extends HttpServletRequestWrapper&gt; HTTP_SERVLET_REQUEST_WRAPPER_CLASS;
+
+    static {
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (Classes.isAvailable(HTTP_SERVLET_REQUEST_FQCN)) {</span>
+<span class="nc" id="L71">            HTTP_SERVLET_REQUEST_WRAPPER_CLASS = Classes.forName(HTTP_SERVLET_REQUEST_WRAPPER_FQCN);</span>
+        } else {
+<span class="nc" id="L73">            HTTP_SERVLET_REQUEST_WRAPPER_CLASS = null;</span>
+        }
+<span class="nc" id="L75">    }</span>
+
+    private final InternalDataStore dataStore;
+
+    private final Application application;
+
+    private final String jwtResponse;
+
+    private NonceStore nonceStore;
+
+<span class="nc" id="L85">    private List&lt;SamlResultListener&gt; resultListeners = new ArrayList&lt;SamlResultListener&gt;();</span>
+
+<span class="nc" id="L87">    public DefaultSamlCallbackHandler(InternalDataStore dataStore, Application application, Object httpRequest) {</span>
+<span class="nc" id="L88">        Assert.notNull(dataStore, &quot;datastore cannot be null or empty.&quot;);</span>
+<span class="nc" id="L89">        Assert.notNull(application, &quot;application cannot be null.&quot;);</span>
+<span class="nc" id="L90">        Assert.notNull(httpRequest, &quot;httpRequest cannot be null.&quot;);</span>
+
+<span class="nc" id="L92">        this.dataStore = dataStore;</span>
+<span class="nc" id="L93">        this.application = application;</span>
+<span class="nc" id="L94">        this.jwtResponse = getJwtResponse(httpRequest);</span>
+<span class="nc" id="L95">        this.nonceStore = new DefaultNonceStore(dataStore.getCacheResolver());</span>
+<span class="nc" id="L96">    }</span>
+
+    @Override
+    public SamlCallbackHandler setNonceStore(NonceStore nonceStore) {
+<span class="nc" id="L100">        Assert.notNull(nonceStore);</span>
+<span class="nc" id="L101">        this.nonceStore = nonceStore;</span>
+<span class="nc" id="L102">        return this;</span>
+    }
+
+    @Override
+    public AccountResult getAccountResult() {
+
+<span class="nc" id="L108">        JwtWrapper jwtWrapper = new JwtWrapper(jwtResponse);</span>
+
+<span class="nc" id="L110">        Map jsonPayload = jwtWrapper.getJsonPayloadAsMap();</span>
+
+        String apiKeyId;
+
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (isError(jsonPayload)) {</span>
+<span class="nc" id="L115">            Map jsonHeader = jwtWrapper.getJsonHeaderAsMap();</span>
+<span class="nc" id="L116">            apiKeyId = getRequiredValue(jsonHeader, KEY_ID);</span>
+<span class="nc" id="L117">        } else {</span>
+<span class="nc" id="L118">            apiKeyId = getRequiredValue(jsonPayload, Claims.AUDIENCE);</span>
+        }
+
+<span class="nc" id="L121">        getJwtSignatureValidator(apiKeyId).validate(jwtWrapper);</span>
+
+<span class="nc" id="L123">        Number expire = getRequiredValue(jsonPayload, Claims.EXPIRATION);</span>
+
+<span class="nc" id="L125">        verifyJwtIsNotExpired(expire.longValue());</span>
+
+<span class="nc" id="L127">        String issuer = getRequiredValue(jsonPayload, Claims.ISSUER);</span>
+
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        if (isError(jsonPayload)) {</span>
+<span class="nc" id="L130">            throw new SamlRuntimeException(constructError(jsonPayload));</span>
+        }
+
+<span class="nc" id="L133">        String responseNonce = getRequiredValue(jsonPayload, RESPONSE_ID);</span>
+
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (nonceStore.hasNonce(responseNonce)) {</span>
+<span class="nc" id="L136">            throw new InvalidJwtException(InvalidJwtException.ALREADY_USED_JWT_ERROR);</span>
+        }
+
+<span class="nc" id="L139">        nonceStore.putNonce(responseNonce);</span>
+
+        //the 'sub' field can be null if calling /sso/logout when the subject is already logged out:
+<span class="nc" id="L142">        String accountHref = getOptionalValue(jsonPayload, Claims.SUBJECT);</span>
+<span class="nc" id="L143">        boolean accountHrefPresent = Strings.hasText(accountHref);</span>
+        //but this is only legal during the logout scenario, so assert this:
+<span class="nc" id="L145">        SamlResultStatus resultStatus = SamlResultStatus.valueOf((String) getRequiredValue(jsonPayload, STATUS));</span>
+<span class="nc bnc" id="L146" title="All 4 branches missed.">        if (!accountHrefPresent &amp;&amp; !SamlResultStatus.LOGOUT.equals(resultStatus)) {</span>
+<span class="nc" id="L147">            throw new InvalidJwtException(InvalidJwtException.JWT_RESPONSE_MISSING_PARAMETER_ERROR);</span>
+        }
+
+<span class="nc" id="L150">        Boolean isNewAccount = getRequiredValue(jsonPayload, IS_NEW_SUBJECT);</span>
+<span class="nc" id="L151">        String state = getOptionalValue(jsonPayload, STATE);</span>
+
+<span class="nc" id="L153">        Map&lt;String, Object&gt; properties = new LinkedHashMap&lt;String, Object&gt;();</span>
+<span class="nc" id="L154">        properties.put(DefaultAccountResult.NEW_ACCOUNT.getName(), isNewAccount);</span>
+<span class="nc" id="L155">        properties.put(DefaultAccountResult.STATE.getName(), state);</span>
+
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if (accountHrefPresent) {</span>
+<span class="nc" id="L158">            Map&lt;String, Object&gt; account = new HashMap&lt;String, Object&gt;();</span>
+<span class="nc" id="L159">            account.put(DefaultAccountResult.HREF_PROP_NAME, accountHref);</span>
+<span class="nc" id="L160">            properties.put(DefaultAccountResult.ACCOUNT.getName(), account);</span>
+        }
+
+<span class="nc" id="L163">        AccountResult accountResult = new DefaultAccountResult(dataStore, properties);</span>
+
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if(this.resultListeners.size() &gt; 0) {</span>
+<span class="nc" id="L166">            dispatchResponseStatus(resultStatus, properties);</span>
+        }
+
+<span class="nc" id="L169">        return accountResult;</span>
+    }
+
+    @Override
+    public SamlCallbackHandler setResultListener(SamlResultListener idSiteResultListener) {
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        if (idSiteResultListener != null) {</span>
+<span class="nc" id="L175">            this.resultListeners = new ArrayList&lt;SamlResultListener&gt;();</span>
+<span class="nc" id="L176">            return addResultListener(idSiteResultListener);</span>
+        }
+<span class="nc" id="L178">        return this;</span>
+    }
+
+    @Override
+    public SamlCallbackHandler addResultListener(SamlResultListener idSiteResultListener) {
+<span class="nc bnc" id="L183" title="All 2 branches missed.">        if (idSiteResultListener != null) {</span>
+<span class="nc" id="L184">            this.resultListeners.add(idSiteResultListener);</span>
+        }
+<span class="nc" id="L186">        return this;</span>
+    }
+
+    private String getJwtResponse(Object httpRequestObject) {
+        String jwtResponse;
+
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        if (HttpRequest.class.isAssignableFrom(httpRequestObject.getClass())) {</span>
+
+<span class="nc" id="L194">            HttpRequest httpRequest = (HttpRequest) httpRequestObject;</span>
+
+<span class="nc bnc" id="L196" title="All 2 branches missed.">            Assert.isTrue(httpRequest.getMethod() == HttpMethod.GET, &quot;Only Http GET method is supported.&quot;);</span>
+
+<span class="nc" id="L198">            jwtResponse = httpRequest.getParameter(JWT_RESPONSE);</span>
+
+<span class="nc" id="L200">        } else {</span>
+            //This must never happen, if the object request is of HttpServletRequest type the HTTP_SERVLET_REQUEST_WRAPPER_CLASS
+            //must be already loaded and therefore cannot be null.
+<span class="nc bnc" id="L203" title="All 2 branches missed.">            if (HTTP_SERVLET_REQUEST_WRAPPER_CLASS == null) {</span>
+<span class="nc" id="L204">                throw new RuntimeException(&quot;DefaultHttpServletRequestWrapper not loaded error occurred while handling httpRequest of type: &quot; + httpRequestObject.getClass().getName());</span>
+            }
+
+<span class="nc" id="L207">            Constructor&lt;? extends HttpServletRequestWrapper&gt; ctor = Classes.getConstructor(HTTP_SERVLET_REQUEST_WRAPPER_CLASS, Object.class);</span>
+
+<span class="nc" id="L209">            HttpServletRequestWrapper httpServletRequestWrapper = Classes.instantiate(ctor, httpRequestObject);</span>
+<span class="nc" id="L210">            HttpMethod method = HttpMethod.fromName(httpServletRequestWrapper.getMethod());</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">            Assert.isTrue(HttpMethod.GET == method, &quot;Only Http GET method is supported.&quot;);</span>
+
+<span class="nc" id="L213">            jwtResponse = httpServletRequestWrapper.getParameter(JWT_RESPONSE);</span>
+        }
+
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (!Strings.hasText(jwtResponse)) {</span>
+<span class="nc" id="L217">            throw new InvalidJwtException(InvalidJwtException.JWT_REQUIRED_ERROR);</span>
+        }
+<span class="nc" id="L219">        return jwtResponse;</span>
+    }
+
+    private void verifyJwtIsNotExpired(long expireInSeconds) {
+
+<span class="nc" id="L224">        long now = System.currentTimeMillis() / 1000;</span>
+
+<span class="nc bnc" id="L226" title="All 2 branches missed.">        if (now &gt; expireInSeconds) {</span>
+<span class="nc" id="L227">            throw new InvalidJwtException(InvalidJwtException.EXPIRED_JWT_ERROR);</span>
+        }
+<span class="nc" id="L229">    }</span>
+
+    private JwtSignatureValidator getJwtSignatureValidator(String jwtApiKeyId) {
+
+<span class="nc" id="L233">        ApiKey apiKey = dataStore.getApiKey();</span>
+
+<span class="nc bnc" id="L235" title="All 2 branches missed.">        if (apiKey.getId().equals(jwtApiKeyId)) {</span>
+<span class="nc" id="L236">            return new JwtSignatureValidator(apiKey);</span>
+        }
+
+<span class="nc" id="L239">        throw new InvalidJwtException(InvalidJwtException.JWT_RESPONSE_INVALID_APIKEY_ID_ERROR);</span>
+    }
+
+    private &lt;T&gt; T getRequiredValue(Map jsonMap, String parameterName) {
+<span class="nc" id="L243">        Object object = jsonMap.get(parameterName);</span>
+
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (object == null) {</span>
+<span class="nc" id="L246">            throw new InvalidJwtException(InvalidJwtException.JWT_RESPONSE_MISSING_PARAMETER_ERROR);</span>
+        }
+<span class="nc" id="L248">        return (T) object;</span>
+    }
+
+    private &lt;T&gt; T getOptionalValue(Map jsonMap, String parameterName) {
+
+<span class="nc" id="L253">        Object object = jsonMap.get(parameterName);</span>
+
+<span class="nc bnc" id="L255" title="All 2 branches missed.">        if (object == null) {</span>
+<span class="nc" id="L256">            return null;</span>
+        }
+
+<span class="nc" id="L259">        return (T) object;</span>
+    }
+
+    private void dispatchResponseStatus(SamlResultStatus status, Map&lt;String, Object&gt; properties) {
+<span class="nc bnc" id="L263" title="All 3 branches missed.">        switch (status) {</span>
+            case AUTHENTICATED:
+<span class="nc bnc" id="L265" title="All 2 branches missed.">                for (SamlResultListener resultListener : this.resultListeners) {</span>
+<span class="nc" id="L266">                    resultListener.onAuthenticated(new DefaultAuthenticationResult(dataStore, properties));</span>
+<span class="nc" id="L267">                }</span>
+<span class="nc" id="L268">                break;</span>
+            case LOGOUT:
+<span class="nc bnc" id="L270" title="All 2 branches missed.">                for (SamlResultListener resultListener : this.resultListeners) {</span>
+<span class="nc" id="L271">                    resultListener.onLogout(new DefaultLogoutResult(dataStore, properties));</span>
+<span class="nc" id="L272">                }</span>
+<span class="nc" id="L273">                break;</span>
+            default:
+<span class="nc" id="L275">                throw new IllegalArgumentException(&quot;Encountered unknown IdSite result status: &quot; + status);</span>
+        }
+<span class="nc" id="L277">    }</span>
+
+    /* @since 1.0.RC5 */
+    private Error constructError(Map jsonMap) {
+<span class="nc" id="L281">        Assert.isTrue(isError(jsonMap));</span>
+<span class="nc" id="L282">        Map&lt;String, Object&gt; errorMap = getRequiredValue(jsonMap, ERROR);</span>
+<span class="nc" id="L283">        Error error = new DefaultErrorBuilder((Integer) getRequiredValue(errorMap, STATUS))</span>
+<span class="nc" id="L284">                .code((Integer) getRequiredValue(errorMap, &quot;code&quot;))</span>
+<span class="nc" id="L285">                .developerMessage((String) getRequiredValue(errorMap, &quot;developerMessage&quot;))</span>
+<span class="nc" id="L286">                .message((String) getRequiredValue(errorMap, &quot;message&quot;))</span>
+<span class="nc" id="L287">                .moreInfo((String) getRequiredValue(errorMap, &quot;moreInfo&quot;))</span>
+<span class="nc" id="L288">                .build();</span>
+<span class="nc" id="L289">        return error;</span>
+    }
+
+    /* @since 1.0.RC5 */
+    private boolean isError(Map jsonMap) {
+<span class="nc" id="L294">        Assert.notNull(jsonMap, &quot;jsonMap cannot be null.&quot;);</span>
+<span class="nc" id="L295">        Object error = getOptionalValue(jsonMap, ERROR);</span>
+<span class="nc bnc" id="L296" title="All 2 branches missed.">        return error != null;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

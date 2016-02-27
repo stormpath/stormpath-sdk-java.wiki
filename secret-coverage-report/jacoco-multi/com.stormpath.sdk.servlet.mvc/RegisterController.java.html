@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>RegisterController.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.mvc</a> &gt; <span class="el_source">RegisterController.java</span></div><h1>RegisterController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.mvc;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.account.AccountStatus;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.client.Client;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.resource.ResourceException;
+import com.stormpath.sdk.servlet.account.event.RegisteredAccountRequestEvent;
+import com.stormpath.sdk.servlet.account.event.impl.DefaultRegisteredAccountRequestEvent;
+import com.stormpath.sdk.servlet.authc.impl.TransientAuthenticationResult;
+import com.stormpath.sdk.servlet.event.RequestEvent;
+import com.stormpath.sdk.servlet.event.impl.Publisher;
+import com.stormpath.sdk.servlet.form.DefaultField;
+import com.stormpath.sdk.servlet.form.Field;
+import com.stormpath.sdk.servlet.form.Form;
+import com.stormpath.sdk.servlet.http.Resolver;
+import com.stormpath.sdk.servlet.http.Saver;
+import com.stormpath.sdk.servlet.i18n.MessageSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * @since 1.0.RC4
+ */
+<span class="fc" id="L51">public class RegisterController extends FormController {</span>
+
+<span class="fc" id="L53">    private static final Logger log = LoggerFactory.getLogger(RegisterController.class);</span>
+
+    private Client client;
+    private Publisher&lt;RequestEvent&gt; eventPublisher;
+    private List&lt;DefaultField&gt; formFields;
+    private Resolver&lt;Locale&gt; localeResolver;
+    private MessageSource messageSource;
+    //only used if account does not need email verification:
+    private Saver&lt;AuthenticationResult&gt; authenticationResultSaver;
+
+    private String nextUri;
+    private String loginUri;
+    private String verifyViewName;
+
+    @Override
+    public void init() {
+<span class="fc" id="L69">        super.init();</span>
+<span class="fc" id="L70">        Assert.notNull(client, &quot;client cannot be null.&quot;);</span>
+<span class="fc" id="L71">        Assert.notNull(eventPublisher, &quot;eventPublisher cannot be null.&quot;);</span>
+<span class="fc" id="L72">        Assert.notEmpty(formFields, &quot;formFields cannot be null or empty.&quot;);</span>
+<span class="fc" id="L73">        Assert.notNull(localeResolver, &quot;localeResolver cannot be null.&quot;);</span>
+<span class="fc" id="L74">        Assert.notNull(messageSource, &quot;messageSource cannot be null.&quot;);</span>
+<span class="fc" id="L75">        Assert.notNull(authenticationResultSaver, &quot;authenticationResultSaver cannot be null.&quot;);</span>
+<span class="fc" id="L76">        Assert.hasText(nextUri, &quot;nextUri cannot be null or empty.&quot;);</span>
+<span class="fc" id="L77">        Assert.hasText(loginUri, &quot;loginUri cannot be null or empty.&quot;);</span>
+<span class="fc" id="L78">        Assert.hasText(verifyViewName, &quot;verifyViewName cannot be null or empty.&quot;);</span>
+<span class="fc" id="L79">    }</span>
+
+    public Client getClient() {
+<span class="nc" id="L82">        return client;</span>
+    }
+
+    public void setClient(Client client) {
+<span class="fc" id="L86">        this.client = client;</span>
+<span class="fc" id="L87">    }</span>
+
+    public Publisher&lt;RequestEvent&gt; getEventPublisher() {
+<span class="nc" id="L90">        return eventPublisher;</span>
+    }
+
+    public void setEventPublisher(Publisher&lt;RequestEvent&gt; eventPublisher) {
+<span class="fc" id="L94">        this.eventPublisher = eventPublisher;</span>
+<span class="fc" id="L95">    }</span>
+
+    public List&lt;DefaultField&gt; getFormFields() {
+<span class="nc" id="L98">        return formFields;</span>
+    }
+
+    public void setFormFields(List&lt;DefaultField&gt; formFields) {
+<span class="fc" id="L102">        this.formFields = formFields;</span>
+<span class="fc" id="L103">    }</span>
+
+    public Resolver&lt;Locale&gt; getLocaleResolver() {
+<span class="nc" id="L106">        return localeResolver;</span>
+    }
+
+    public void setLocaleResolver(Resolver&lt;Locale&gt; localeResolver) {
+<span class="fc" id="L110">        this.localeResolver = localeResolver;</span>
+<span class="fc" id="L111">    }</span>
+
+    public Saver&lt;AuthenticationResult&gt; getAuthenticationResultSaver() {
+<span class="nc" id="L114">        return authenticationResultSaver;</span>
+    }
+
+    public void setAuthenticationResultSaver(Saver&lt;AuthenticationResult&gt; authenticationResultSaver) {
+<span class="fc" id="L118">        this.authenticationResultSaver = authenticationResultSaver;</span>
+<span class="fc" id="L119">    }</span>
+
+    public MessageSource getMessageSource() {
+<span class="nc" id="L122">        return messageSource;</span>
+    }
+
+    public void setMessageSource(MessageSource i18n) {
+<span class="fc" id="L126">        this.messageSource = i18n;</span>
+<span class="fc" id="L127">    }</span>
+
+    public String getNextUri() {
+<span class="nc" id="L130">        return nextUri;</span>
+    }
+
+    public void setNextUri(String nextUri) {
+<span class="fc" id="L134">        this.nextUri = nextUri;</span>
+<span class="fc" id="L135">    }</span>
+
+    public String getLoginUri() {
+<span class="nc" id="L138">        return loginUri;</span>
+    }
+
+    public void setLoginUri(String loginUri) {
+<span class="fc" id="L142">        this.loginUri = loginUri;</span>
+<span class="fc" id="L143">    }</span>
+
+    public String getVerifyViewName() {
+<span class="nc" id="L146">        return verifyViewName;</span>
+    }
+
+    public void setVerifyViewName(String verifyViewName) {
+<span class="fc" id="L150">        this.verifyViewName = verifyViewName;</span>
+<span class="fc" id="L151">    }</span>
+
+    protected String i18n(HttpServletRequest request, String key) {
+<span class="nc" id="L154">        Locale locale = getLocaleResolver().get(request, null);</span>
+<span class="nc" id="L155">        return getMessageSource().getMessage(key, locale);</span>
+    }
+
+    @Override
+    protected void appendModel(HttpServletRequest request, HttpServletResponse response, Form form, List&lt;String&gt; errors,
+                               Map&lt;String, Object&gt; model) {
+<span class="nc" id="L161">        model.put(&quot;loginUri&quot;, getLoginUri());</span>
+<span class="nc" id="L162">    }</span>
+
+    @Override
+    protected List&lt;Field&gt; createFields(HttpServletRequest request, boolean retainPassword) {
+
+<span class="nc" id="L167">        List&lt;Field&gt; fields = new ArrayList&lt;Field&gt;(this.formFields.size());</span>
+
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        for(DefaultField template : this.formFields) {</span>
+
+<span class="nc" id="L171">            DefaultField field = template.copy();</span>
+<span class="nc" id="L172">            String fieldName = field.getName();</span>
+<span class="nc" id="L173">            String param = request.getParameter(fieldName);</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">            field.setValue(param != null ? param : &quot;&quot;);</span>
+
+<span class="nc bnc" id="L176" title="All 4 branches missed.">            if (&quot;password&quot;.equals(fieldName) &amp;&amp; !retainPassword) {</span>
+<span class="nc" id="L177">                field.setValue(&quot;&quot;);</span>
+            }
+
+<span class="nc" id="L180">            fields.add(field);</span>
+<span class="nc" id="L181">        }</span>
+
+<span class="nc" id="L183">        return fields;</span>
+    }
+
+    @Override
+    protected List&lt;String&gt; toErrors(HttpServletRequest request, Form form, Exception e) {
+
+<span class="nc" id="L189">        log.debug(&quot;Unable to register account.&quot;, e);</span>
+
+<span class="nc" id="L191">        List&lt;String&gt; errors = new ArrayList&lt;String&gt;();</span>
+
+<span class="nc bnc" id="L193" title="All 4 branches missed.">        if (e instanceof IllegalArgumentException || e instanceof MismatchedPasswordException) {</span>
+<span class="nc" id="L194">            errors.add(e.getMessage());</span>
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        } else if (e instanceof ResourceException) {</span>
+<span class="nc" id="L196">            errors.add(((ResourceException)e).getStormpathError().getMessage());</span>
+        } else {
+<span class="nc" id="L198">            String key = &quot;stormpath.web.register.form.errors.default&quot;;</span>
+<span class="nc" id="L199">            String msg = i18n(request, key);</span>
+<span class="nc" id="L200">            errors.add(msg);</span>
+<span class="nc" id="L201">            log.warn(&quot;Unable to resister user account: &quot; + e.getMessage(), e);</span>
+        }
+
+<span class="nc" id="L204">        return errors;</span>
+    }
+
+    @SuppressWarnings(&quot;UnusedParameters&quot;)
+    protected Account newAccount(HttpServletRequest request) {
+<span class="nc" id="L209">        Client client = getClient();</span>
+<span class="nc" id="L210">        return client.instantiate(Account.class);</span>
+    }
+
+    protected String getValue(Form form, String fieldName) {
+<span class="nc" id="L214">        Field field = form.getField(fieldName);</span>
+<span class="nc bnc" id="L215" title="All 2 branches missed.">        if (field != null) {</span>
+<span class="nc" id="L216">            return getValue(field);</span>
+        }
+<span class="nc" id="L218">        return null;</span>
+    }
+
+    protected String getValue(Field field) {
+<span class="nc" id="L222">        return Strings.clean(field.getValue());</span>
+    }
+
+    protected void validate(HttpServletRequest request, HttpServletResponse response, Form form) {
+
+<span class="nc" id="L227">        validateCsrfToken(request, response, form);</span>
+
+        //ensure required fields are present:
+<span class="nc" id="L230">        List&lt;Field&gt; fields = form.getFields();</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">        for (Field field : fields) {</span>
+<span class="nc bnc" id="L232" title="All 2 branches missed.">            if (field.isRequired()) {</span>
+<span class="nc" id="L233">                String value = getValue(field);</span>
+<span class="nc bnc" id="L234" title="All 2 branches missed.">                if (value == null) {</span>
+<span class="nc" id="L235">                    String key = &quot;stormpath.web.login.form.fields.&quot; + field.getName() + &quot;.required&quot;;</span>
+<span class="nc" id="L236">                    String msg = i18n(request, key);</span>
+<span class="nc" id="L237">                    throw new IllegalArgumentException(msg);</span>
+                }
+            }
+<span class="nc" id="L240">        }</span>
+
+        //ensure passwords match:
+<span class="nc" id="L243">        String password = form.getFieldValue(&quot;password&quot;);</span>
+<span class="nc" id="L244">        String confirmPassword = form.getFieldValue(&quot;confirmPassword&quot;);</span>
+
+<span class="nc bnc" id="L246" title="All 2 branches missed.">        if (!password.equals(confirmPassword)) {</span>
+<span class="nc" id="L247">            String key = &quot;stormpath.web.register.form.errors.passwordMismatch&quot;;</span>
+<span class="nc" id="L248">            String msg = i18n(request, key);</span>
+<span class="nc" id="L249">            throw new MismatchedPasswordException(msg);</span>
+        }
+<span class="nc" id="L251">    }</span>
+
+<span class="fc" id="L253">    protected static class MismatchedPasswordException extends RuntimeException {</span>
+        public MismatchedPasswordException(String msg) {
+<span class="nc" id="L255">            super(msg);</span>
+<span class="nc" id="L256">        }</span>
+    }
+
+    @Override
+    protected ViewModel onValidSubmit(HttpServletRequest req, HttpServletResponse resp, Form form) throws Exception {
+
+        //Create a new Account instance that will represent the submitted user information:
+<span class="nc" id="L263">        Account account = newAccount(req);</span>
+
+<span class="nc" id="L265">        String value = getValue(form, &quot;email&quot;);</span>
+<span class="nc bnc" id="L266" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L267">            account.setEmail(value);</span>
+        }
+
+<span class="nc" id="L270">        value = getValue(form, &quot;username&quot;);</span>
+<span class="nc bnc" id="L271" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L272">            account.setUsername(value);</span>
+        }
+
+<span class="nc" id="L275">        value = getValue(form, &quot;password&quot;);</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L277">            account.setPassword(value);</span>
+        }
+
+<span class="nc" id="L280">        value = getValue(form, &quot;givenName&quot;);</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">        account.setGivenName(value != null ? value : &quot;UNSPECIFIED&quot;);</span>
+
+<span class="nc" id="L283">        value = getValue(form, &quot;middleName&quot;);</span>
+<span class="nc bnc" id="L284" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L285">            account.setMiddleName(value);</span>
+        }
+
+<span class="nc" id="L288">        value = getValue(form, &quot;surname&quot;);</span>
+<span class="nc bnc" id="L289" title="All 2 branches missed.">        account.setSurname(value != null ? value : &quot;UNSPECIFIED&quot;);</span>
+
+        //Get the Stormpath Application instance corresponding to this web app:
+<span class="nc" id="L292">        Application app = (Application)req.getAttribute(Application.class.getName());</span>
+
+        //now persist the new account, and ensure our account reference points to the newly created/returned instance:
+<span class="nc" id="L295">        account = app.createAccount(account);</span>
+
+<span class="nc" id="L297">        AccountStatus status = account.getStatus();</span>
+
+<span class="nc" id="L299">        RequestEvent e = createRegisteredEvent(req, resp, account);</span>
+<span class="nc" id="L300">        publish(e);</span>
+
+<span class="nc bnc" id="L302" title="All 2 branches missed.">        if (status == AccountStatus.ENABLED) {</span>
+
+            //the user does not need to verify their email address, so just assume they are authenticated
+            //(since they specified their password during registration):
+<span class="nc" id="L306">            final AuthenticationResult result = new TransientAuthenticationResult(account);</span>
+<span class="nc" id="L307">            this.authenticationResultSaver.set(req, resp, result);</span>
+
+<span class="nc bnc" id="L309" title="All 2 branches missed.">        } else if (status == AccountStatus.UNVERIFIED) {</span>
+
+            // The user must verify their email address:
+            //
+            // NOTE: we don't use the authenticationResultSaver here because we don't want the identity
+            // to be retained after this request.  To avoid security attack vectors, the end-user must
+            // verify their email address and then explicitly authenticate after doing so.  At that time,
+            // the authentication state will be saved appropriately via the login filter.
+            //
+            // We set the account as a request attribute here only for the remainder of the request in case the
+            // verify.jsp view wants to use it to render a user-specific message, for example,
+            //
+            // 'Thanks for registering Joe!  Almost done - please verify your email...'
+            //
+<span class="nc" id="L323">            Map&lt;String,Object&gt; model = newModel();</span>
+<span class="nc" id="L324">            model.put(Account.class.getName(), account);</span>
+<span class="nc" id="L325">            model.put(&quot;account&quot;, account);</span>
+<span class="nc" id="L326">            return new DefaultViewModel(getVerifyViewName(), model);</span>
+        }
+
+        //finish up by showing the 'post register' view:
+<span class="nc" id="L330">        String next = form.getNext();</span>
+
+<span class="nc bnc" id="L332" title="All 2 branches missed.">        if (!Strings.hasText(next)) {</span>
+<span class="nc" id="L333">            next = getNextUri();</span>
+        }
+
+<span class="nc" id="L336">        return new DefaultViewModel(next).setRedirect(true);</span>
+    }
+
+    protected RegisteredAccountRequestEvent createRegisteredEvent(HttpServletRequest request,
+                                                                  HttpServletResponse response,
+                                                                  Account account) {
+<span class="nc" id="L342">        return new DefaultRegisteredAccountRequestEvent(request, response, account);</span>
+    }
+
+    protected void publish(RequestEvent e) throws ServletException {
+        try {
+<span class="nc" id="L347">            getEventPublisher().publish(e);</span>
+<span class="nc" id="L348">        } catch (Exception ex) {</span>
+<span class="nc" id="L349">            String msg = &quot;Unable to publish registered account request event: &quot; + ex.getMessage();</span>
+<span class="nc" id="L350">            throw new ServletException(msg, ex);</span>
+<span class="nc" id="L351">        }</span>
+<span class="nc" id="L352">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>SpringController.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.spring.mvc</a> &gt; <span class="el_source">SpringController.java</span></div><h1>SpringController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.spring.mvc;
+
+import com.stormpath.sdk.servlet.mvc.ViewModel;
+import com.stormpath.sdk.servlet.util.RedirectUrlBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.util.Assert;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.AbstractController;
+import org.springframework.web.servlet.support.RequestContextUtils;
+import org.springframework.web.servlet.view.RedirectView;
+import org.springframework.web.util.UrlPathHelper;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Map;
+
+/**
+ * This is an adapter or bridge component: it is a Spring {@link org.springframework.web.servlet.mvc.Controller
+ * Controller} implementation that simply wraps (delegates) to a Stormpath {@link com.stormpath.sdk.servlet.mvc.Controller
+ * com.stormpath.sdk.servlet.mvc.Controller} implementation.
+ *
+ * &lt;p&gt;It allows existing Stormpath mvc-framework-agnostic controller implementations to be used as Spring controllers in
+ * Spring environments.&lt;/p&gt;
+ *
+ * @since 1.0.RC4
+ */
+public class SpringController extends AbstractController {
+
+<span class="fc" id="L45">    private static final Logger log = LoggerFactory.getLogger(SpringController.class);</span>
+
+<span class="fc" id="L47">    private UrlPathHelper urlPathHelper = new UrlPathHelper();</span>
+
+    private com.stormpath.sdk.servlet.mvc.Controller stormpathCoreController;
+
+<span class="fc" id="L51">    public SpringController(com.stormpath.sdk.servlet.mvc.Controller stormpathCoreController) {</span>
+<span class="fc" id="L52">        Assert.notNull(stormpathCoreController);</span>
+<span class="fc" id="L53">        this.stormpathCoreController = stormpathCoreController;</span>
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * Set the UrlPathHelper to use for the resolution of lookup paths. &lt;p&gt;Use this to override the default
+     * UrlPathHelper with a custom subclass, or to share common UrlPathHelper settings across multiple
+     * MethodNameResolvers and HandlerMappings.
+     *
+     * @see org.springframework.web.servlet.handler.AbstractUrlHandlerMapping#setUrlPathHelper
+     */
+    public void setUrlPathHelper(UrlPathHelper urlPathHelper) {
+<span class="fc" id="L64">        Assert.notNull(urlPathHelper, &quot;UrlPathHelper must not be null&quot;);</span>
+<span class="fc" id="L65">        this.urlPathHelper = urlPathHelper;</span>
+<span class="fc" id="L66">    }</span>
+
+    /**
+     * Return the UrlPathHelper to use for the resolution of lookup paths.
+     */
+    protected UrlPathHelper getUrlPathHelper() {
+<span class="nc" id="L72">        return this.urlPathHelper;</span>
+    }
+
+    /**
+     * Delegates to the wrapped {@link com.stormpath.sdk.servlet.mvc.Controller com.stormpath.sdk.servlet.mvc.Controller}
+     * instance and converts the returned Stormpath SDK-specific {@link com.stormpath.sdk.servlet.mvc.ViewModel
+     * ViewModel} to a Spring {@link org.springframework.web.servlet.ModelAndView ModelAndView} instance.
+     *
+     * @param request  inbound http request
+     * @param response outbound http response
+     * @return the ModelAndView that should be rendered by Spring MVC.
+     */
+    @Override
+    protected ModelAndView handleRequestInternal(HttpServletRequest request, HttpServletResponse response) {
+
+        ViewModel vm;
+        try {
+<span class="nc" id="L89">            vm = stormpathCoreController.handleRequest(request, response);</span>
+<span class="nc" id="L90">        } catch (Exception e) {</span>
+<span class="nc" id="L91">            throw new RuntimeException(&quot;Unable to invoke Stormpath core controller: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L92">        }</span>
+
+<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (vm == null) {</span>
+<span class="nc" id="L95">            return null;</span>
+        }
+
+<span class="nc" id="L98">        String viewName = vm.getViewName();</span>
+<span class="nc" id="L99">        Assert.hasText(viewName, &quot;ViewModel must contain a viewName.&quot;);</span>
+
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (log.isDebugEnabled()) {</span>
+<span class="nc" id="L102">            String lookupPath = getUrlPathHelper().getLookupPathForRequest(request);</span>
+<span class="nc" id="L103">            log.debug(&quot;Returning view name '&quot; + viewName + &quot;' for lookup path [&quot; + lookupPath + &quot;]&quot;);</span>
+        }
+
+<span class="nc" id="L106">        Map&lt;String, ?&gt; model = vm.getModel();</span>
+
+<span class="nc" id="L108">        boolean redirect = vm.isRedirect();</span>
+
+<span class="nc" id="L110">        ModelAndView modelAndView = new ModelAndView();</span>
+<span class="nc" id="L111">        modelAndView.addAllObjects(RequestContextUtils.getInputFlashMap(request));</span>
+<span class="nc" id="L112">        modelAndView.addAllObjects(model);</span>
+
+<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (redirect) {</span>
+            //Fix to redirect to correct context path: https://github.com/stormpath/stormpath-sdk-java/issues/210
+<span class="nc" id="L116">            String targetUrl = new RedirectUrlBuilder(request).setUrl(viewName).setContextRelative(true).build();</span>
+<span class="nc" id="L117">            modelAndView.setView(new RedirectView(targetUrl));</span>
+<span class="nc" id="L118">        } else {</span>
+<span class="nc" id="L119">            modelAndView.setViewName(viewName);</span>
+        }
+
+<span class="nc" id="L122">        return modelAndView;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

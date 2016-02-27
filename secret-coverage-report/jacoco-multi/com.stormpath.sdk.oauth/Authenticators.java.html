@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Authenticators.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.oauth</a> &gt; <span class="el_source">Authenticators.java</span></div><h1>Authenticators.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.oauth;
+
+import com.stormpath.sdk.lang.Classes;
+
+/**
+ * Static utility/helper class serving {@link com.stormpath.sdk.oauth.Oauth2AuthenticatorFactory Oauth2AuthenticatorFactory}s. For example, to
+ * construct a {@link com.stormpath.sdk.oauth.PasswordGrantRequest PasswordGrantRequest}:
+ * &lt;pre&gt;
+ *      PasswordGrantRequest createRequest = Oauth2Requests.PASSWORD_GRANT_REQUEST.builder()
+ *              .setLogin(email)
+ *              .setPassword(password)
+ *              .build();
+ *      Oauth2AuthenticationResult result = Authenticators.PASSWORD_GRANT_AUTHENTICATOR.forApplication(app).authenticate(createRequest);
+ * &lt;/pre&gt;
+ * Once your application receives the result, the first thing to do is to validate that the token is valid. There are different ways you can complete this task.
+ * The benefit of using Stormpath to validate the token through the REST API is that Stormpath can validate the token against the state of your application
+ * and account. To illustrate the difference:
+ * &lt;table summary=&quot;JWT validation&quot;&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Validation Criteria&lt;/td&gt;&lt;td&gt;Locally&lt;/td&gt;&lt;td&gt;Stormpath&lt;/td&gt;
+ *   &lt;tr/&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Token hasn’t been tampered with&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Token hasn’t expired&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Token hasn’t been revoked&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Account hasn’t been disabled, and hasn’t been deleted&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Issuer is Stormpath&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Issuing application is still enabled, and hasn’t been deleted&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ *   &lt;tr&gt;
+ *      &lt;td&gt;Account is still in an account store for the issuing application&lt;/td&gt;&lt;td&gt;no&lt;/td&gt;&lt;td&gt;yes&lt;/td&gt;
+ *   &lt;/tr&gt;
+ * &lt;/table&gt;
+ * &lt;h2&gt;Using Stormpath to Validate Tokens&lt;/h2&gt;
+ * &lt;pre&gt;
+ * JwtAuthenticationRequest authRequest = Oauth2Requests.JWT_AUTHENTICATION_REQUEST.builder().setJwt(grantResult.getAccessTokenString()).build();
+ * JwtAuthenticationResult authResultRemote = Authenticators.JWT_AUTHENTICATOR.forApplication(app).authenticate(authRequest);
+ * &lt;/pre&gt;
+ * &lt;h2&gt;Validating the Token Locally&lt;/h2&gt;
+ * &lt;pre&gt;
+ * JwtAuthenticationRequest authRequest = Oauth2Requests.JWT_AUTHENTICATION_REQUEST.builder().setJwt(grantResult.getAccessTokenString()).build();
+ * JwtAuthenticationResult authResultRemote = Authenticators.JWT_AUTHENTICATOR.forApplication(app).withLocalValidation().authenticate(authRequest);
+ * &lt;/pre&gt;
+ * &lt;h2&gt;Refreshing Access Tokens&lt;/h2&gt;
+ * &lt;p&gt;
+ * Passing access tokens allows access to resources in your application. But what happens when the Access Token expires? You could require the user to authenticate again,
+ * or use the Refresh Token to get a new Access Token without requiring credentials.
+ * &lt;/p&gt;
+ * &lt;p&gt;To get a new Access Token to for a Refresh Token, you must first make sure that the application {@link com.stormpath.sdk.oauth.OauthPolicy#setRefreshTokenTtl(String)
+ * has been configured to generate a Refresh Token} in the OAuth 2.0 Access Token Response.&lt;/p&gt;
+ * &lt;p&gt;A refresh token is obtained this way:&lt;/p&gt;
+ * &lt;pre&gt;
+ * RefreshGrantRequest request = Oauth2Requests.REFRESH_GRANT_REQUEST.builder().setRefreshToken(result.getRefreshTokenString()).build();
+ * OauthGrantAuthenticationResult result = Authenticators.REFRESH_GRANT_AUTHENTICATOR.forApplication(app).authenticate(request);
+ * &lt;/pre&gt;
+ *
+ * @see com.stormpath.sdk.oauth.OauthPolicy
+ *
+ * @since 1.0.RC7
+ */
+public class Authenticators {
+
+<span class="nc" id="L88">    private Authenticators() {</span>
+<span class="nc" id="L89">    }</span>
+
+    /**
+     * Constructs {@link PasswordGrantAuthenticator}s.
+     */
+<span class="fc" id="L94">    public static final PasswordGrantAuthenticatorFactory PASSWORD_GRANT_AUTHENTICATOR =</span>
+<span class="fc" id="L95">            (PasswordGrantAuthenticatorFactory) Classes.newInstance(&quot;com.stormpath.sdk.impl.oauth.DefaultPasswordGrantAuthenticatorFactory&quot;);</span>
+
+    /**
+     * Constructs {@link RefreshGrantAuthenticator}s.
+     */
+<span class="fc" id="L100">    public static final RefreshGrantAuthenticatorFactory REFRESH_GRANT_AUTHENTICATOR =</span>
+<span class="fc" id="L101">            (RefreshGrantAuthenticatorFactory) Classes.newInstance(&quot;com.stormpath.sdk.impl.oauth.DefaultRefreshGrantAuthenticatorFactory&quot;);</span>
+
+    /**
+     * Constructs {@link JwtAuthenticator}s.
+     */
+<span class="fc" id="L106">    public static final JwtAuthenticatorFactory JWT_AUTHENTICATOR =</span>
+<span class="fc" id="L107">            (JwtAuthenticatorFactory) Classes.newInstance(&quot;com.stormpath.sdk.impl.oauth.DefaultJwtAuthenticatorFactory&quot;);</span>
+
+    /**
+     * Constructs {@link IdSiteAuthenticator}s.
+     * @since 1.0.RC8.2
+     */
+<span class="fc" id="L113">    public static final IdSiteAuthenticatorFactory ID_SITE_AUTHENTICATOR =</span>
+<span class="fc" id="L114">            (IdSiteAuthenticatorFactory) Classes.newInstance(&quot;com.stormpath.sdk.impl.oauth.DefaultIdSiteAuthenticatorFactory&quot;);</span>
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

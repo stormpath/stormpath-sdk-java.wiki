@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>AbstractStormpathConfiguration.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.spring.config</a> &gt; <span class="el_source">AbstractStormpathConfiguration.java</span></div><h1>AbstractStormpathConfiguration.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.spring.config;
+
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.api.ApiKeyBuilder;
+import com.stormpath.sdk.api.ApiKeys;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.cache.Caches;
+import com.stormpath.sdk.client.AuthenticationScheme;
+import com.stormpath.sdk.client.Client;
+import com.stormpath.sdk.client.ClientBuilder;
+import com.stormpath.sdk.client.Clients;
+import com.stormpath.sdk.client.Proxy;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.spring.cache.SpringCacheManager;
+import org.springframework.beans.factory.BeanCreationException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.CacheManager;
+import org.springframework.core.io.Resource;
+
+import java.io.IOException;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * @since 1.0.RC4
+ */
+<span class="fc" id="L42">public abstract class AbstractStormpathConfiguration {</span>
+
+    private static final String APP_HREF_ERROR =
+        &quot;A 'stormpath.application.href' property value must be configured if you have more than one application &quot; +
+        &quot;registered in Stormpath.&quot;;
+
+    @Autowired(required = false)
+    protected CacheManager cacheManager;
+
+    @Value(&quot;#{ @environment['stormpath.baseUrl'] }&quot;)
+    protected String baseUrl;
+
+    @Value(&quot;#{ @environment['stormpath.apiKey.id'] }&quot;)
+    protected String apiKeyId;
+
+    @Value(&quot;#{ @environment['stormpath.apiKey.secret'] }&quot;)
+    protected String apiKeySecret;
+
+    @Value(&quot;#{ @environment['stormpath.apiKey.file'] }&quot;)
+    protected Resource apiKeyFile;
+
+    @Value(&quot;#{ @environment['stormpath.apiKey.fileIdPropertyName'] }&quot;)
+    protected String apiKeyFileIdPropertyName;
+
+    @Value(&quot;#{ @environment['stormpath.apiKey.fileSecretPropertyName'] }&quot;)
+    protected String apiKeyFileSecretPropertyName;
+
+    @Value(&quot;#{ @environment['stormpath.application.href'] }&quot;)
+    protected String applicationHref;
+
+    @Value(&quot;#{ @environment['stormpath.cache.enabled'] ?: true }&quot;)
+    protected boolean cachingEnabled;
+
+    @Value(&quot;#{ @environment['stormpath.proxy.host'] }&quot;)
+    protected String proxyHost;
+
+    @Value(&quot;#{ @environment['stormpath.proxy.port'] ?: 80 }&quot;)
+    protected int proxyPort;
+
+    @Value(&quot;#{ @environment['stormpath.proxy.username'] }&quot;)
+    protected String proxyUsername;
+
+    @Value(&quot;#{ @environment['stormpath.proxy.password'] }&quot;)
+    protected String proxyPassword;
+
+    @Value(&quot;#{ @environment['stormpath.connectionTimeout'] ?: 0 }&quot;)
+    protected int connectionTimeout;
+
+    @Value(&quot;#{ @environment['stormpath.authentication.scheme'] }&quot;)
+    protected AuthenticationScheme authenticationScheme;
+
+    public ApiKey stormpathClientApiKey() {
+
+<span class="fc" id="L95">        ApiKeyBuilder builder = ApiKeys.builder();</span>
+
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (Strings.hasText(apiKeyFileIdPropertyName)) {</span>
+<span class="nc" id="L98">            builder.setIdPropertyName(apiKeyFileIdPropertyName);</span>
+        }
+<span class="pc bpc" id="L100" title="1 of 2 branches missed.">        if (Strings.hasText(apiKeyFileSecretPropertyName)) {</span>
+<span class="nc" id="L101">            builder.setSecretPropertyName(apiKeyFileSecretPropertyName);</span>
+        }
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (apiKeyFile != null) {</span>
+            try {
+<span class="nc" id="L105">                builder.setInputStream(apiKeyFile.getInputStream());</span>
+<span class="nc" id="L106">            } catch (IOException e) {</span>
+<span class="nc" id="L107">                String msg = &quot;Unable to acquire specified resource [&quot; + apiKeyFile + &quot;]: &quot; + e.getMessage();</span>
+<span class="nc" id="L108">                throw new BeanCreationException(msg, e);</span>
+<span class="nc" id="L109">            }</span>
+        }
+
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (Strings.hasText(apiKeyId)) {</span>
+<span class="nc" id="L113">            builder.setId(apiKeyId);</span>
+        }
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        if (Strings.hasText(apiKeySecret)) {</span>
+<span class="nc" id="L116">            builder.setSecret(apiKeySecret);</span>
+        }
+
+<span class="fc" id="L119">        return builder.build();</span>
+    }
+
+    public Application stormpathApplication() {
+
+<span class="fc" id="L124">        Client client = stormpathClient();</span>
+
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (Strings.hasText(applicationHref)) {</span>
+<span class="fc" id="L127">            return client.getResource(applicationHref, Application.class);</span>
+        }
+
+        //otherwise no href configured - try to find an application:
+
+<span class="fc" id="L132">        Application single = null;</span>
+
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (Application app : client.getApplications()) {</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            if (app.getName().equalsIgnoreCase(&quot;Stormpath&quot;)) { //ignore the admin app</span>
+<span class="fc" id="L136">                continue;</span>
+            }
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">            if (single != null) {</span>
+                //there is more than one application in the tenant, and we can't infer which one should be used
+                //for this particular application.  Let them know:
+<span class="nc" id="L141">                throw new IllegalStateException(APP_HREF_ERROR);</span>
+            }
+<span class="fc" id="L143">            single = app;</span>
+<span class="fc" id="L144">        }</span>
+
+<span class="fc" id="L146">        return single;</span>
+    }
+
+    public com.stormpath.sdk.cache.CacheManager stormpathCacheManager() {
+
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (!cachingEnabled) {</span>
+<span class="fc" id="L152">            return Caches.newDisabledCacheManager();</span>
+        }
+
+<span class="pc bpc" id="L155" title="1 of 2 branches missed.">        if (cacheManager != null) {</span>
+<span class="nc" id="L156">            return new SpringCacheManager(cacheManager);</span>
+        }
+
+        //otherwise no Spring CacheManager - create a default:
+<span class="fc" id="L160">        return Caches.newCacheManager().withDefaultTimeToLive(1, TimeUnit.HOURS)</span>
+<span class="fc" id="L161">                     .withDefaultTimeToIdle(1, TimeUnit.HOURS).build();</span>
+    }
+
+    protected Proxy resolveProxy() {
+
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">        if (!Strings.hasText(proxyHost)) {</span>
+<span class="fc" id="L167">            return null;</span>
+        }
+
+        Proxy proxy;
+
+<span class="nc bnc" id="L172" title="All 4 branches missed.">        if (Strings.hasText(proxyUsername) || Strings.hasText(proxyPassword)) {</span>
+<span class="nc" id="L173">            proxy = new Proxy(proxyHost, proxyPort, proxyUsername, proxyPassword);</span>
+        } else {
+<span class="nc" id="L175">            proxy = new Proxy(proxyHost, proxyPort);</span>
+        }
+
+<span class="nc" id="L178">        return proxy;</span>
+    }
+
+    public Client stormpathClient() {
+
+<span class="fc" id="L183">        ClientBuilder builder = Clients.builder()</span>
+<span class="fc" id="L184">                                       .setApiKey(stormpathClientApiKey())</span>
+<span class="fc" id="L185">                                       .setCacheManager(stormpathCacheManager());</span>
+
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">        if (authenticationScheme != null) {</span>
+<span class="nc" id="L188">            builder.setAuthenticationScheme(authenticationScheme);</span>
+        }
+
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">        if (Strings.hasText(baseUrl)) {</span>
+<span class="nc" id="L192">            builder.setBaseUrl(baseUrl);</span>
+        }
+
+<span class="fc" id="L195">        Proxy proxy = resolveProxy();</span>
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">        if (proxy != null) {</span>
+<span class="nc" id="L197">            builder.setProxy(proxy);</span>
+        }
+
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (connectionTimeout &gt; 0) {</span>
+<span class="nc" id="L201">            builder.setConnectionTimeout(connectionTimeout);</span>
+        }
+
+<span class="fc" id="L204">        return builder.build();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

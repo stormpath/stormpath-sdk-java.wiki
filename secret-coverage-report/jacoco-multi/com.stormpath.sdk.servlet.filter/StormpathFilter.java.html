@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>StormpathFilter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.filter</a> &gt; <span class="el_source">StormpathFilter.java</span></div><h1>StormpathFilter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.filter;
+
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.client.Client;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.config.Config;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/**
+ * @since 1.0.RC3
+ */
+public class StormpathFilter extends HttpFilter {
+
+<span class="fc" id="L39">    private static final Logger log = LoggerFactory.getLogger(StormpathFilter.class);</span>
+
+    private FilterChainResolver filterChainResolver;
+    private Set&lt;String&gt; clientRequestAttributeNames;
+    private Set&lt;String&gt; applicationRequestAttributeNames;
+    private WrappedServletRequestFactory factory;
+
+<span class="fc" id="L46">    public StormpathFilter() {</span>
+<span class="fc" id="L47">        this.clientRequestAttributeNames = java.util.Collections.emptySet();</span>
+<span class="fc" id="L48">        this.applicationRequestAttributeNames = java.util.Collections.emptySet();</span>
+<span class="fc" id="L49">    }</span>
+
+    public void setFilterChainResolver(FilterChainResolver filterChainResolver) {
+<span class="fc" id="L52">        Assert.notNull(filterChainResolver, &quot;FilterChainResolver cannot be null.&quot;);</span>
+<span class="fc" id="L53">        this.filterChainResolver = filterChainResolver;</span>
+<span class="fc" id="L54">    }</span>
+
+    public void setClientRequestAttributeNames(Set&lt;String&gt; clientRequestAttributeNames) {
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">        this.clientRequestAttributeNames =</span>
+            clientRequestAttributeNames != null ? clientRequestAttributeNames : new LinkedHashSet&lt;String&gt;();
+<span class="fc" id="L59">    }</span>
+
+    public void setApplicationRequestAttributeNames(Set&lt;String&gt; applicationRequestAttributeNames) {
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        this.applicationRequestAttributeNames =</span>
+            applicationRequestAttributeNames != null ? applicationRequestAttributeNames : new LinkedHashSet&lt;String&gt;();
+<span class="fc" id="L64">    }</span>
+
+    public void setWrappedServletRequestFactory(WrappedServletRequestFactory factory) {
+<span class="fc" id="L67">        Assert.notNull(factory, &quot;WrappedServletRequestFactory cannot be null.&quot;);</span>
+<span class="fc" id="L68">        this.factory = factory;</span>
+<span class="fc" id="L69">    }</span>
+
+    @Override
+    protected void onInit() throws ServletException {
+        try {
+<span class="nc" id="L74">            doInit();</span>
+<span class="nc" id="L75">        } catch (ServletException e) {</span>
+<span class="nc" id="L76">            log.error(&quot;Unable to initialize StormpathFilter.&quot;, e);</span>
+<span class="nc" id="L77">            throw e;</span>
+<span class="nc" id="L78">        } catch (Exception e) {</span>
+<span class="nc" id="L79">            String msg = &quot;Unable to initialize StormpathFilter: &quot; + e.getMessage();</span>
+<span class="nc" id="L80">            log.error(msg, e);</span>
+<span class="nc" id="L81">            throw new ServletException(msg);</span>
+<span class="nc" id="L82">        }</span>
+<span class="nc" id="L83">    }</span>
+
+    protected void doInit() throws ServletException {
+<span class="nc" id="L86">        Config config = getConfig();</span>
+<span class="nc" id="L87">        this.filterChainResolver = config.getInstance(&quot;stormpath.web.filter.chain.resolver&quot;);</span>
+
+<span class="nc" id="L89">        String val = config.get(&quot;stormpath.web.request.client.attributeNames&quot;);</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        if (Strings.hasText(val)) {</span>
+<span class="nc" id="L91">            String[] vals = Strings.split(val);</span>
+<span class="nc" id="L92">            this.clientRequestAttributeNames = new LinkedHashSet&lt;String&gt;(Arrays.asList(vals));</span>
+        }
+
+<span class="nc" id="L95">        val = config.get(&quot;stormpath.web.request.application.attributeNames&quot;);</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        if (Strings.hasText(val)) {</span>
+<span class="nc" id="L97">            String[] vals = Strings.split(val);</span>
+<span class="nc" id="L98">            this.applicationRequestAttributeNames = new LinkedHashSet&lt;String&gt;(Arrays.asList(vals));</span>
+        }
+
+<span class="nc" id="L101">        this.factory = config.getInstance(&quot;stormpath.web.request.factory&quot;);</span>
+<span class="nc" id="L102">    }</span>
+
+    protected FilterChainResolver getFilterChainResolver() {
+<span class="nc" id="L105">        return this.filterChainResolver;</span>
+    }
+
+    @Override
+    public void filter(HttpServletRequest request, HttpServletResponse response, final FilterChain chain)
+        throws Exception {
+
+<span class="nc" id="L112">        FilterChainResolver resolver = getFilterChainResolver();</span>
+<span class="nc" id="L113">        Assert.notNull(resolver, &quot;Filter has not yet been configured. Explicitly call setFilterChainResolver or &quot; +</span>
+                                 &quot;init(FilterConfig).&quot;);
+
+<span class="nc" id="L116">        setRequestAttributes(request);</span>
+
+        //wrap:
+<span class="nc" id="L119">        request = wrapRequest(request, response);</span>
+
+<span class="nc" id="L121">        FilterChain target = resolver.getChain(request, response, chain);</span>
+
+        //continue:
+<span class="nc" id="L124">        target.doFilter(request, response);</span>
+<span class="nc" id="L125">    }</span>
+
+    protected void setRequestAttributes(HttpServletRequest request) {
+        //ensure the Client and Application are conveniently available to all request filters/handlers:
+<span class="nc" id="L129">        setClientRequestAttributes(request);</span>
+<span class="nc" id="L130">        setApplicationRequestAttributes(request);</span>
+<span class="nc" id="L131">    }</span>
+
+    protected void setClientRequestAttributes(HttpServletRequest request) {
+<span class="nc" id="L134">        String name = Client.class.getName();</span>
+<span class="nc" id="L135">        Client client = (Client) request.getServletContext().getAttribute(name);</span>
+        //value must always be set:
+<span class="nc" id="L137">        request.setAttribute(name, client);</span>
+
+        //user customized values:
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        for (String aName : clientRequestAttributeNames) {</span>
+<span class="nc" id="L141">            request.setAttribute(aName, client);</span>
+<span class="nc" id="L142">        }</span>
+<span class="nc" id="L143">    }</span>
+
+    protected void setApplicationRequestAttributes(HttpServletRequest request) {
+<span class="nc" id="L146">        String name = Application.class.getName();</span>
+<span class="nc" id="L147">        Application application = (Application) request.getServletContext().getAttribute(name);</span>
+        //this must always be set:
+<span class="nc" id="L149">        request.setAttribute(name, application);</span>
+
+        //user-customized values:
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        for (String aName : applicationRequestAttributeNames) {</span>
+<span class="nc" id="L153">            request.setAttribute(aName, application);</span>
+<span class="nc" id="L154">        }</span>
+<span class="nc" id="L155">    }</span>
+
+    protected HttpServletRequest wrapRequest(HttpServletRequest request, HttpServletResponse response) {
+<span class="nc" id="L158">        return this.factory.wrapHttpServletRequest(request, response);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

@@ -1,0 +1,644 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>HttpHeaders.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.http</a> &gt; <span class="el_source">HttpHeaders.java</span></div><h1>HttpHeaders.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2013 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.http;
+
+import com.stormpath.sdk.http.HttpMethod;
+import com.stormpath.sdk.impl.util.LinkedCaseInsensitiveMap;
+import com.stormpath.sdk.impl.util.MultiValueMap;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+
+import java.net.URI;
+import java.nio.charset.Charset;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Date;
+import java.util.EnumSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
+
+/**
+ * @since 0.1, gratefully imported from the Spring Framework.
+ */
+public class HttpHeaders implements MultiValueMap&lt;String, String&gt; {
+
+    private static final String ACCEPT = &quot;Accept&quot;;
+
+    private static final String ACCEPT_CHARSET = &quot;Accept-Charset&quot;;
+
+    private static final String ALLOW = &quot;Allow&quot;;
+
+    private static final String CACHE_CONTROL = &quot;Cache-Control&quot;;
+
+    private static final String CONTENT_DISPOSITION = &quot;Content-Disposition&quot;;
+
+    private static final String CONTENT_LENGTH = &quot;Content-Length&quot;;
+
+    private static final String CONTENT_TYPE = &quot;Content-Type&quot;;
+
+    private static final String DATE = &quot;Date&quot;;
+
+    private static final String ETAG = &quot;ETag&quot;;
+
+    private static final String EXPIRES = &quot;Expires&quot;;
+
+    private static final String IF_MODIFIED_SINCE = &quot;If-Modified-Since&quot;;
+
+    private static final String IF_NONE_MATCH = &quot;If-None-Match&quot;;
+
+    private static final String LAST_MODIFIED = &quot;Last-Modified&quot;;
+
+    private static final String LOCATION = &quot;Location&quot;;
+
+    private static final String PRAGMA = &quot;Pragma&quot;;
+
+<span class="fc" id="L77">    private static final String[] DATE_FORMATS = new String[]{</span>
+            &quot;EEE, dd MMM yyyy HH:mm:ss zzz&quot;,
+            &quot;EEE, dd-MMM-yy HH:mm:ss zzz&quot;,
+            &quot;EEE MMM dd HH:mm:ss yyyy&quot;
+    };
+
+<span class="fc" id="L83">    private static TimeZone GMT = TimeZone.getTimeZone(&quot;GMT&quot;);</span>
+
+    private final Map&lt;String, List&lt;String&gt;&gt; headers;
+
+
+    /**
+     * Private constructor that can create read-only {@code HttpHeader} instances.
+     */
+<span class="fc" id="L91">    private HttpHeaders(Map&lt;String, List&lt;String&gt;&gt; headers, boolean readOnly) {</span>
+<span class="fc" id="L92">        Assert.notNull(headers, &quot;'headers' must not be null&quot;);</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (readOnly) {</span>
+<span class="nc" id="L94">            Map&lt;String, List&lt;String&gt;&gt; map =</span>
+<span class="nc" id="L95">                    new LinkedCaseInsensitiveMap&lt;List&lt;String&gt;&gt;(headers.size(), Locale.ENGLISH);</span>
+<span class="nc bnc" id="L96" title="All 2 branches missed.">            for (Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
+<span class="nc" id="L97">                List&lt;String&gt; values = Collections.unmodifiableList(entry.getValue());</span>
+<span class="nc" id="L98">                map.put(entry.getKey(), values);</span>
+<span class="nc" id="L99">            }</span>
+<span class="nc" id="L100">            this.headers = Collections.unmodifiableMap(map);</span>
+<span class="nc" id="L101">        } else {</span>
+<span class="fc" id="L102">            this.headers = headers;</span>
+        }
+<span class="fc" id="L104">    }</span>
+
+    /**
+     * Constructs a new, empty instance of the {@code HttpHeaders} object.
+     */
+    public HttpHeaders() {
+<span class="fc" id="L110">        this(new LinkedCaseInsensitiveMap&lt;List&lt;String&gt;&gt;(8, Locale.ENGLISH), false);</span>
+<span class="fc" id="L111">    }</span>
+
+    /**
+     * Returns {@code HttpHeaders} object that can only be read, not written to.
+     */
+    public static HttpHeaders readOnlyHttpHeaders(HttpHeaders headers) {
+<span class="nc" id="L117">        return new HttpHeaders(headers, true);</span>
+    }
+
+    /**
+     * Set the list of acceptable {@linkplain MediaType media types}, as specified by the {@code Accept} header.
+     *
+     * @param acceptableMediaTypes the acceptable media types
+     */
+    public void setAccept(List&lt;MediaType&gt; acceptableMediaTypes) {
+<span class="fc" id="L126">        set(ACCEPT, MediaType.toString(acceptableMediaTypes));</span>
+<span class="fc" id="L127">    }</span>
+
+    /**
+     * Return the list of acceptable {@linkplain MediaType media types}, as specified by the {@code Accept} header.
+     * &lt;p&gt;Returns an empty list when the acceptable media types are unspecified.
+     *
+     * @return the acceptable media types
+     */
+    public List&lt;MediaType&gt; getAccept() {
+<span class="nc" id="L136">        String value = getFirst(ACCEPT);</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        return (value != null ? MediaType.parseMediaTypes(value) : Collections.&lt;MediaType&gt;emptyList());</span>
+    }
+
+    /**
+     * Set the list of acceptable {@linkplain java.nio.charset.Charset charsets}, as specified by the {@code Accept-Charset} header.
+     *
+     * @param acceptableCharsets the acceptable charsets
+     */
+    public void setAcceptCharset(List&lt;Charset&gt; acceptableCharsets) {
+<span class="nc" id="L146">        StringBuilder builder = new StringBuilder();</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        for (Iterator&lt;Charset&gt; iterator = acceptableCharsets.iterator(); iterator.hasNext(); ) {</span>
+<span class="nc" id="L148">            Charset charset = iterator.next();</span>
+<span class="nc" id="L149">            builder.append(charset.name().toLowerCase(Locale.ENGLISH));</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">            if (iterator.hasNext()) {</span>
+<span class="nc" id="L151">                builder.append(&quot;, &quot;);</span>
+            }
+<span class="nc" id="L153">        }</span>
+<span class="nc" id="L154">        set(ACCEPT_CHARSET, builder.toString());</span>
+<span class="nc" id="L155">    }</span>
+
+    /**
+     * Return the list of acceptable {@linkplain Charset charsets}, as specified by the {@code Accept-Charset}
+     * header.
+     *
+     * @return the acceptable charsets
+     */
+    public List&lt;Charset&gt; getAcceptCharset() {
+<span class="nc" id="L164">        List&lt;Charset&gt; result = new ArrayList&lt;Charset&gt;();</span>
+<span class="nc" id="L165">        String value = getFirst(ACCEPT_CHARSET);</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L167">            String[] tokens = value.split(&quot;,\\s*&quot;);</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">            for (String token : tokens) {</span>
+<span class="nc" id="L169">                int paramIdx = token.indexOf(';');</span>
+                String charsetName;
+<span class="nc bnc" id="L171" title="All 2 branches missed.">                if (paramIdx == -1) {</span>
+<span class="nc" id="L172">                    charsetName = token;</span>
+                } else {
+<span class="nc" id="L174">                    charsetName = token.substring(0, paramIdx);</span>
+                }
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                if (!charsetName.equals(&quot;*&quot;)) {</span>
+<span class="nc" id="L177">                    result.add(Charset.forName(charsetName));</span>
+                }
+            }
+        }
+<span class="nc" id="L181">        return result;</span>
+    }
+
+    /**
+     * Set the set of allowed {@link HttpMethod HTTP methods}, as specified by the {@code Allow} header.
+     *
+     * @param allowedMethods the allowed methods
+     */
+    public void setAllow(Set&lt;HttpMethod&gt; allowedMethods) {
+<span class="nc" id="L190">        set(ALLOW, Strings.collectionToCommaDelimitedString(allowedMethods));</span>
+<span class="nc" id="L191">    }</span>
+
+    /**
+     * Return the set of allowed {@link HttpMethod HTTP methods}, as specified by the {@code Allow} header.
+     * &lt;p&gt;Returns an empty set when the allowed methods are unspecified.
+     *
+     * @return the allowed methods
+     */
+    public Set&lt;HttpMethod&gt; getAllow() {
+<span class="nc" id="L200">        String value = getFirst(ALLOW);</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L202">            List&lt;HttpMethod&gt; allowedMethod = new ArrayList&lt;HttpMethod&gt;(5);</span>
+<span class="nc" id="L203">            String[] tokens = value.split(&quot;,\\s*&quot;);</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">            for (String token : tokens) {</span>
+<span class="nc" id="L205">                allowedMethod.add(HttpMethod.valueOf(token));</span>
+            }
+<span class="nc" id="L207">            return EnumSet.copyOf(allowedMethod);</span>
+        } else {
+<span class="nc" id="L209">            return EnumSet.noneOf(HttpMethod.class);</span>
+        }
+    }
+
+    /**
+     * Sets the (new) value of the {@code Cache-Control} header.
+     *
+     * @param cacheControl the value of the header
+     */
+    public void setCacheControl(String cacheControl) {
+<span class="nc" id="L219">        set(CACHE_CONTROL, cacheControl);</span>
+<span class="nc" id="L220">    }</span>
+
+    /**
+     * Returns the value of the {@code Cache-Control} header.
+     *
+     * @return the value of the header
+     */
+    public String getCacheControl() {
+<span class="nc" id="L228">        return getFirst(CACHE_CONTROL);</span>
+    }
+
+    /**
+     * Sets the (new) value of the {@code Content-Disposition} header for {@code form-data}.
+     *
+     * @param name     the control name
+     * @param filename the filename, may be {@code null}
+     */
+    public void setContentDispositionFormData(String name, String filename) {
+<span class="nc" id="L238">        Assert.notNull(name, &quot;'name' must not be null&quot;);</span>
+<span class="nc" id="L239">        StringBuilder builder = new StringBuilder(&quot;form-data; name=\&quot;&quot;);</span>
+<span class="nc" id="L240">        builder.append(name).append('\&quot;');</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">        if (filename != null) {</span>
+<span class="nc" id="L242">            builder.append(&quot;; filename=\&quot;&quot;);</span>
+<span class="nc" id="L243">            builder.append(filename).append('\&quot;');</span>
+        }
+<span class="nc" id="L245">        set(CONTENT_DISPOSITION, builder.toString());</span>
+<span class="nc" id="L246">    }</span>
+
+    /**
+     * Set the length of the body in bytes, as specified by the {@code Content-Length} header.  If
+     * {@code contentLength} is negative, the {@code Content-Length} header will be removed (not set).
+     *
+     * @param contentLength the content length
+     */
+    public void setContentLength(long contentLength) {
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        if (contentLength &lt; 0) {</span>
+<span class="fc" id="L256">            remove(CONTENT_LENGTH);</span>
+        } else {
+<span class="fc" id="L258">            set(CONTENT_LENGTH, Long.toString(contentLength));</span>
+        }
+<span class="fc" id="L260">    }</span>
+
+    /**
+     * Return the length of the body in bytes, as specified by the {@code Content-Length} header.
+     * &lt;p&gt;Returns -1 when the content-length is unknown.
+     *
+     * @return the content length
+     */
+    public long getContentLength() {
+<span class="fc" id="L269">        String value = getFirst(CONTENT_LENGTH);</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">        return (value != null ? Long.parseLong(value) : -1);</span>
+    }
+
+    /**
+     * Set the {@linkplain MediaType media type} of the body, as specified by the {@code Content-Type} header.
+     *
+     * @param mediaType the media type
+     * @since 0.1
+     * @since 0.4 -&gt; null check
+     */
+    public void setContentType(MediaType mediaType) {
+        //mediaType will be null when a 204 status is returned.
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        if (mediaType != null) {</span>
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">            Assert.isTrue(!mediaType.isWildcardType(), &quot;'Content-Type' cannot contain wildcard type '*'&quot;);</span>
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">            Assert.isTrue(!mediaType.isWildcardSubtype(), &quot;'Content-Type' cannot contain wildcard subtype '*'&quot;);</span>
+<span class="fc" id="L285">            set(CONTENT_TYPE, mediaType.toString());</span>
+        }
+<span class="fc" id="L287">    }</span>
+
+    /**
+     * Return the {@linkplain MediaType media type} of the body, as specified by the {@code Content-Type} header.
+     * &lt;p&gt;Returns {@code null} when the content-type is unknown.
+     *
+     * @return the content type
+     */
+    public MediaType getContentType() {
+<span class="fc" id="L296">        String value = getFirst(CONTENT_TYPE);</span>
+<span class="fc bfc" id="L297" title="All 2 branches covered.">        return (value != null ? MediaType.parseMediaType(value) : null);</span>
+    }
+
+    /**
+     * Sets the date and time at which the message was created, as specified by the {@code Date} header.
+     * &lt;p&gt;The date should be specified as the number of milliseconds since January 1, 1970 GMT.
+     *
+     * @param date the date
+     */
+    public void setDate(long date) {
+<span class="nc" id="L307">        setDate(DATE, date);</span>
+<span class="nc" id="L308">    }</span>
+
+    /**
+     * Returns the date and time at which the message was created, as specified by the {@code Date} header.
+     * &lt;p&gt;The date is returned as the number of milliseconds since January 1, 1970 GMT. Returns -1 when the date is unknown.
+     *
+     * @return the creation date/time
+     * @throws IllegalArgumentException if the value can't be converted to a date
+     */
+    public long getDate() {
+<span class="nc" id="L318">        return getFirstDate(DATE);</span>
+    }
+
+    /**
+     * Sets the (new) entity tag of the body, as specified by the {@code ETag} header.
+     *
+     * @param eTag the new entity tag
+     */
+    public void setETag(String eTag) {
+<span class="nc bnc" id="L327" title="All 2 branches missed.">        if (eTag != null) {</span>
+<span class="nc bnc" id="L328" title="All 4 branches missed.">            Assert.isTrue(eTag.startsWith(&quot;\&quot;&quot;) || eTag.startsWith(&quot;W/&quot;), &quot;Invalid eTag, does not start with W/ or \&quot;&quot;);</span>
+<span class="nc" id="L329">            Assert.isTrue(eTag.endsWith(&quot;\&quot;&quot;), &quot;Invalid eTag, does not end with \&quot;&quot;);</span>
+        }
+<span class="nc" id="L331">        set(ETAG, eTag);</span>
+<span class="nc" id="L332">    }</span>
+
+    /**
+     * Returns the entity tag of the body, as specified by the {@code ETag} header.
+     *
+     * @return the entity tag
+     */
+    public String getETag() {
+<span class="nc" id="L340">        return getFirst(ETAG);</span>
+    }
+
+    /**
+     * Sets the date and time at which the message is no longer valid, as specified by the {@code Expires} header.
+     * &lt;p&gt;The date should be specified as the number of milliseconds since January 1, 1970 GMT.
+     *
+     * @param expires the new expires header value
+     */
+    public void setExpires(long expires) {
+<span class="nc" id="L350">        setDate(EXPIRES, expires);</span>
+<span class="nc" id="L351">    }</span>
+
+    /**
+     * Returns the date and time at which the message is no longer valid, as specified by the {@code Expires} header.
+     * &lt;p&gt;The date is returned as the number of milliseconds since January 1, 1970 GMT. Returns -1 when the date is unknown.
+     *
+     * @return the expires value
+     */
+    public long getExpires() {
+<span class="nc" id="L360">        return getFirstDate(EXPIRES);</span>
+    }
+
+    /**
+     * Sets the (new) value of the {@code If-Modified-Since} header.
+     * &lt;p&gt;The date should be specified as the number of milliseconds since January 1, 1970 GMT.
+     *
+     * @param ifModifiedSince the new value of the header
+     */
+    public void setIfModifiedSince(long ifModifiedSince) {
+<span class="nc" id="L370">        setDate(IF_MODIFIED_SINCE, ifModifiedSince);</span>
+<span class="nc" id="L371">    }</span>
+
+    /**
+     * Returns the value of the {@code IfModifiedSince} header.
+     * &lt;p&gt;The date is returned as the number of milliseconds since January 1, 1970 GMT. Returns -1 when the date is unknown.
+     *
+     * @return the header value
+     */
+    public long getIfNotModifiedSince() {
+<span class="nc" id="L380">        return getFirstDate(IF_MODIFIED_SINCE);</span>
+    }
+
+    /**
+     * Sets the (new) value of the {@code If-None-Match} header.
+     *
+     * @param ifNoneMatch the new value of the header
+     */
+    public void setIfNoneMatch(String ifNoneMatch) {
+<span class="nc" id="L389">        set(IF_NONE_MATCH, ifNoneMatch);</span>
+<span class="nc" id="L390">    }</span>
+
+    /**
+     * Sets the (new) values of the {@code If-None-Match} header.
+     *
+     * @param ifNoneMatchList the new value of the header
+     */
+    public void setIfNoneMatch(List&lt;String&gt; ifNoneMatchList) {
+<span class="nc" id="L398">        StringBuilder builder = new StringBuilder();</span>
+<span class="nc bnc" id="L399" title="All 2 branches missed.">        for (Iterator&lt;String&gt; iterator = ifNoneMatchList.iterator(); iterator.hasNext(); ) {</span>
+<span class="nc" id="L400">            String ifNoneMatch = iterator.next();</span>
+<span class="nc" id="L401">            builder.append(ifNoneMatch);</span>
+<span class="nc bnc" id="L402" title="All 2 branches missed.">            if (iterator.hasNext()) {</span>
+<span class="nc" id="L403">                builder.append(&quot;, &quot;);</span>
+            }
+<span class="nc" id="L405">        }</span>
+<span class="nc" id="L406">        set(IF_NONE_MATCH, builder.toString());</span>
+<span class="nc" id="L407">    }</span>
+
+    /**
+     * Returns the value of the {@code If-None-Match} header.
+     *
+     * @return the header value
+     */
+    public List&lt;String&gt; getIfNoneMatch() {
+<span class="nc" id="L415">        List&lt;String&gt; result = new ArrayList&lt;String&gt;();</span>
+
+<span class="nc" id="L417">        String value = getFirst(IF_NONE_MATCH);</span>
+<span class="nc bnc" id="L418" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L419">            String[] tokens = value.split(&quot;,\\s*&quot;);</span>
+<span class="nc bnc" id="L420" title="All 2 branches missed.">            for (String token : tokens) {</span>
+<span class="nc" id="L421">                result.add(token);</span>
+            }
+        }
+<span class="nc" id="L424">        return result;</span>
+    }
+
+    /**
+     * Sets the time the resource was last changed, as specified by the {@code Last-Modified} header.
+     * &lt;p&gt;The date should be specified as the number of milliseconds since January 1, 1970 GMT.
+     *
+     * @param lastModified the last modified date
+     */
+    public void setLastModified(long lastModified) {
+<span class="nc" id="L434">        setDate(LAST_MODIFIED, lastModified);</span>
+<span class="nc" id="L435">    }</span>
+
+    /**
+     * Returns the time the resource was last changed, as specified by the {@code Last-Modified} header.
+     * &lt;p&gt;The date is returned as the number of milliseconds since January 1, 1970 GMT. Returns -1 when the date is unknown.
+     *
+     * @return the last modified date
+     */
+    public long getLastModified() {
+<span class="nc" id="L444">        return getFirstDate(LAST_MODIFIED);</span>
+    }
+
+    /**
+     * Set the (new) location of a resource, as specified by the {@code Location} header.
+     *
+     * @param location the location
+     */
+    public void setLocation(URI location) {
+<span class="nc" id="L453">        set(LOCATION, location.toASCIIString());</span>
+<span class="nc" id="L454">    }</span>
+
+    /**
+     * Return the (new) location of a resource, as specified by the {@code Location} header.
+     * &lt;p&gt;Returns {@code null} when the location is unknown.
+     *
+     * @return the location
+     */
+    public URI getLocation() {
+<span class="nc" id="L463">        String value = getFirst(LOCATION);</span>
+<span class="nc bnc" id="L464" title="All 2 branches missed.">        return (value != null ? URI.create(value) : null);</span>
+    }
+
+    /**
+     * Sets the (new) value of the {@code Pragma} header.
+     *
+     * @param pragma the value of the header
+     */
+    public void setPragma(String pragma) {
+<span class="nc" id="L473">        set(PRAGMA, pragma);</span>
+<span class="nc" id="L474">    }</span>
+
+    /**
+     * Returns the value of the {@code Pragma} header.
+     *
+     * @return the value of the header
+     */
+    public String getPragma() {
+<span class="nc" id="L482">        return getFirst(PRAGMA);</span>
+    }
+
+    // Utility methods
+
+    private long getFirstDate(String headerName) {
+<span class="nc" id="L488">        String headerValue = getFirst(headerName);</span>
+<span class="nc bnc" id="L489" title="All 2 branches missed.">        if (headerValue == null) {</span>
+<span class="nc" id="L490">            return -1;</span>
+        }
+<span class="nc bnc" id="L492" title="All 2 branches missed.">        for (String dateFormat : DATE_FORMATS) {</span>
+<span class="nc" id="L493">            SimpleDateFormat simpleDateFormat = new SimpleDateFormat(dateFormat, Locale.US);</span>
+<span class="nc" id="L494">            simpleDateFormat.setTimeZone(GMT);</span>
+            try {
+<span class="nc" id="L496">                return simpleDateFormat.parse(headerValue).getTime();</span>
+<span class="nc" id="L497">            } catch (ParseException e) {</span>
+                // ignore
+            }
+        }
+<span class="nc" id="L501">        throw new IllegalArgumentException(&quot;Cannot parse date value \&quot;&quot; + headerValue +</span>
+                &quot;\&quot; for \&quot;&quot; + headerName + &quot;\&quot; header&quot;);
+    }
+
+    private void setDate(String headerName, long date) {
+<span class="nc" id="L506">        SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMATS[0], Locale.US);</span>
+<span class="nc" id="L507">        dateFormat.setTimeZone(GMT);</span>
+<span class="nc" id="L508">        set(headerName, dateFormat.format(new Date(date)));</span>
+<span class="nc" id="L509">    }</span>
+
+    // Single string methods
+
+    /**
+     * Return the first header value for the given header name, if any.
+     *
+     * @param headerName the header name
+     * @return the first header value; or {@code null}
+     */
+    public String getFirst(String headerName) {
+<span class="fc" id="L520">        List&lt;String&gt; headerValues = headers.get(headerName);</span>
+<span class="fc bfc" id="L521" title="All 2 branches covered.">        return headerValues != null ? headerValues.get(0) : null;</span>
+    }
+
+    /**
+     * Add the given, single header value under the given name.
+     *
+     * @param headerName  the header name
+     * @param headerValue the header value
+     * @throws UnsupportedOperationException if adding headers is not supported
+     * @see #put(String, List)
+     * @see #set(String, String)
+     */
+    public void add(String headerName, String headerValue) {
+<span class="fc" id="L534">        List&lt;String&gt; headerValues = headers.get(headerName);</span>
+<span class="fc bfc" id="L535" title="All 2 branches covered.">        if (headerValues == null) {</span>
+<span class="fc" id="L536">            headerValues = new LinkedList&lt;String&gt;();</span>
+<span class="fc" id="L537">            this.headers.put(headerName, headerValues);</span>
+        }
+<span class="fc" id="L539">        headerValues.add(headerValue);</span>
+<span class="fc" id="L540">    }</span>
+
+    /**
+     * Set the given, single header value under the given name.
+     *
+     * @param headerName  the header name
+     * @param headerValue the header value
+     * @throws UnsupportedOperationException if adding headers is not supported
+     * @see #put(String, List)
+     * @see #add(String, String)
+     */
+    public void set(String headerName, String headerValue) {
+<span class="fc" id="L552">        List&lt;String&gt; headerValues = new LinkedList&lt;String&gt;();</span>
+<span class="fc" id="L553">        headerValues.add(headerValue);</span>
+<span class="fc" id="L554">        headers.put(headerName, headerValues);</span>
+<span class="fc" id="L555">    }</span>
+
+    public void setAll(Map&lt;String, String&gt; values) {
+<span class="nc bnc" id="L558" title="All 2 branches missed.">        for (Entry&lt;String, String&gt; entry : values.entrySet()) {</span>
+<span class="nc" id="L559">            set(entry.getKey(), entry.getValue());</span>
+<span class="nc" id="L560">        }</span>
+<span class="nc" id="L561">    }</span>
+
+    public Map&lt;String, String&gt; toSingleValueMap() {
+<span class="nc" id="L564">        LinkedHashMap&lt;String, String&gt; singleValueMap = new LinkedHashMap&lt;String, String&gt;(this.headers.size());</span>
+<span class="nc bnc" id="L565" title="All 2 branches missed.">        for (Entry&lt;String, List&lt;String&gt;&gt; entry : headers.entrySet()) {</span>
+<span class="nc" id="L566">            singleValueMap.put(entry.getKey(), entry.getValue().get(0));</span>
+<span class="nc" id="L567">        }</span>
+<span class="nc" id="L568">        return singleValueMap;</span>
+    }
+
+    // Map implementation
+
+    public int size() {
+<span class="nc" id="L574">        return this.headers.size();</span>
+    }
+
+    public boolean isEmpty() {
+<span class="fc" id="L578">        return this.headers.isEmpty();</span>
+    }
+
+    public boolean containsKey(Object key) {
+<span class="nc" id="L582">        return this.headers.containsKey(key);</span>
+    }
+
+    public boolean containsValue(Object value) {
+<span class="nc" id="L586">        return this.headers.containsValue(value);</span>
+    }
+
+    public List&lt;String&gt; get(Object key) {
+<span class="fc" id="L590">        return this.headers.get(key);</span>
+    }
+
+    public List&lt;String&gt; put(String key, List&lt;String&gt; value) {
+<span class="nc" id="L594">        return this.headers.put(key, value);</span>
+    }
+
+    public List&lt;String&gt; remove(Object key) {
+<span class="fc" id="L598">        return this.headers.remove(key);</span>
+    }
+
+    public void putAll(Map&lt;? extends String, ? extends List&lt;String&gt;&gt; m) {
+<span class="fc" id="L602">        this.headers.putAll(m);</span>
+<span class="fc" id="L603">    }</span>
+
+    public void clear() {
+<span class="fc" id="L606">        this.headers.clear();</span>
+<span class="fc" id="L607">    }</span>
+
+    public Set&lt;String&gt; keySet() {
+<span class="fc" id="L610">        return this.headers.keySet();</span>
+    }
+
+    public Collection&lt;List&lt;String&gt;&gt; values() {
+<span class="nc" id="L614">        return this.headers.values();</span>
+    }
+
+    public Set&lt;Entry&lt;String, List&lt;String&gt;&gt;&gt; entrySet() {
+<span class="fc" id="L618">        return this.headers.entrySet();</span>
+    }
+
+    @Override
+    public boolean equals(Object other) {
+<span class="nc bnc" id="L623" title="All 2 branches missed.">        if (this == other) {</span>
+<span class="nc" id="L624">            return true;</span>
+        }
+<span class="nc bnc" id="L626" title="All 2 branches missed.">        if (!(other instanceof HttpHeaders)) {</span>
+<span class="nc" id="L627">            return false;</span>
+        }
+<span class="nc" id="L629">        HttpHeaders otherHeaders = (HttpHeaders) other;</span>
+<span class="nc" id="L630">        return this.headers.equals(otherHeaders.headers);</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L635">        return this.headers.hashCode();</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L640">        return this.headers.toString();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

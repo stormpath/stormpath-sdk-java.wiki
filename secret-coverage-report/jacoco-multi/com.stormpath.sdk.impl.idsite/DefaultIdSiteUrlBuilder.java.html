@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultIdSiteUrlBuilder.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.idsite</a> &gt; <span class="el_source">DefaultIdSiteUrlBuilder.java</span></div><h1>DefaultIdSiteUrlBuilder.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.idsite;
+
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.idsite.IdSiteUrlBuilder;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.http.QueryString;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import io.jsonwebtoken.JwsHeader;
+import io.jsonwebtoken.JwtBuilder;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+
+import java.util.Date;
+import java.util.UUID;
+
+import static com.stormpath.sdk.impl.idsite.IdSiteClaims.JWT_REQUEST;
+
+/**
+ * @since 1.0.RC
+ */
+public class DefaultIdSiteUrlBuilder implements IdSiteUrlBuilder {
+
+<span class="fc" id="L39">    public static String SSO_LOGOUT_SUFFIX = &quot;/logout&quot;;</span>
+    public final String ssoEndpoint;
+    private final InternalDataStore internalDataStore;
+    private final String applicationHref;
+    private final IdSiteClaims claims;
+
+<span class="fc" id="L45">    private boolean logout = false;</span>
+
+<span class="fc" id="L47">    public DefaultIdSiteUrlBuilder(InternalDataStore internalDataStore, String applicationHref) {</span>
+<span class="fc" id="L48">        Assert.notNull(internalDataStore, &quot;internalDataStore cannot be null.&quot;);</span>
+<span class="fc" id="L49">        Assert.hasText(applicationHref, &quot;applicationHref cannot be null or empty&quot;);</span>
+
+<span class="fc" id="L51">        this.ssoEndpoint = getBaseUrl(applicationHref) + &quot;/sso&quot;;</span>
+<span class="fc" id="L52">        this.internalDataStore = internalDataStore;</span>
+<span class="fc" id="L53">        this.applicationHref = applicationHref;</span>
+<span class="fc" id="L54">        this.claims = new IdSiteClaims();</span>
+<span class="fc" id="L55">    }</span>
+
+    @Override
+    public IdSiteUrlBuilder setCallbackUri(String callbackUri) {
+<span class="fc" id="L59">        claims.setCallbackUri(callbackUri);</span>
+<span class="fc" id="L60">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder setState(String state) {
+<span class="fc" id="L65">        claims.setState(state);</span>
+<span class="fc" id="L66">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder setPath(String path) {
+<span class="fc" id="L71">        claims.setPath(path);</span>
+<span class="fc" id="L72">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder setOrganizationNameKey(String organizationNameKey) {
+<span class="fc" id="L77">        claims.setOrganizationNameKey(organizationNameKey);</span>
+<span class="fc" id="L78">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder setUseSubdomain(boolean useSubdomain) {
+<span class="fc" id="L83">        claims.setUseSubdomain(useSubdomain);</span>
+<span class="fc" id="L84">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder setShowOrganizationField(boolean showOrganizationField) {
+<span class="fc" id="L89">        claims.setShowOrganizationField(showOrganizationField);</span>
+<span class="fc" id="L90">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder setSpToken(String spToken) {
+<span class="fc" id="L95">        claims.setSpToken(spToken);</span>
+<span class="fc" id="L96">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder addProperty(String name, Object value) {
+<span class="fc" id="L101">        claims.put(name, value);</span>
+<span class="fc" id="L102">        return this;</span>
+    }
+
+    @Override
+    public IdSiteUrlBuilder forLogout() {
+<span class="fc" id="L107">        this.logout = true;</span>
+<span class="fc" id="L108">        return this;</span>
+    }
+
+    @Override
+    public String build() {
+<span class="fc" id="L113">        Assert.state(Strings.hasText(claims.getCallbackUri()), &quot;callbackUri cannot be null or empty.&quot;);</span>
+
+<span class="fc" id="L115">        String jti = UUID.randomUUID().toString();</span>
+
+<span class="fc" id="L117">        Date now = new Date();</span>
+
+<span class="fc" id="L119">        final ApiKey apiKey = this.internalDataStore.getApiKey();</span>
+
+<span class="fc" id="L121">        JwtBuilder jwtBuilder = Jwts.builder().setClaims(claims).setId(jti).setIssuedAt(now).setIssuer(apiKey.getId())</span>
+<span class="fc" id="L122">                .setSubject(this.applicationHref);</span>
+
+<span class="fc" id="L124">        byte[] secret = apiKey.getSecret().getBytes(Strings.UTF_8);</span>
+
+<span class="fc" id="L126">        String jwt = jwtBuilder.setHeaderParam(JwsHeader.TYPE, JwsHeader.JWT_TYPE).signWith(SignatureAlgorithm.HS256, secret).compact();</span>
+
+<span class="fc" id="L128">        QueryString queryString = new QueryString();</span>
+<span class="fc" id="L129">        queryString.put(JWT_REQUEST, jwt);</span>
+
+<span class="fc" id="L131">        StringBuilder urlBuilder = new StringBuilder(ssoEndpoint);</span>
+
+<span class="fc bfc" id="L133" title="All 2 branches covered.">        if (logout) {</span>
+<span class="fc" id="L134">            urlBuilder.append(SSO_LOGOUT_SUFFIX);</span>
+        }
+
+<span class="fc" id="L137">        return urlBuilder.append('?').append(queryString.toString()).toString();</span>
+    }
+
+    /**
+     * Fix for https://github.com/stormpath/stormpath-sdk-java/issues/184.
+     * Base URL for IDSite is constructed from the applicationHref received in the constructor.
+     *
+     * @version 1.0.RC4.2
+     */
+    protected String getBaseUrl(String href) {
+
+        String baseUrl;
+        try {
+<span class="fc" id="L150">            final String DOUBLE_SLASH = &quot;//&quot;;</span>
+
+<span class="fc" id="L152">            int doubleSlashIndex = href.indexOf(DOUBLE_SLASH);</span>
+<span class="fc" id="L153">            int singleSlashIndex = href.indexOf(&quot;/&quot;, doubleSlashIndex + DOUBLE_SLASH.length());</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">            singleSlashIndex = singleSlashIndex != -1 ? singleSlashIndex : href.length();</span>
+
+<span class="fc" id="L156">            baseUrl = href.substring(0, singleSlashIndex);</span>
+
+<span class="nc" id="L158">        } catch (Exception e) {</span>
+<span class="nc" id="L159">            throw new IllegalStateException(&quot;IDSite base URL could not be constructed.&quot;);</span>
+<span class="fc" id="L160">        }</span>
+
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (!Strings.hasText(baseUrl)) {</span>
+<span class="nc" id="L163">            throw new IllegalStateException(&quot;IDSite base URL could not be constructed.&quot;);</span>
+        }
+
+<span class="fc" id="L166">        return baseUrl;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

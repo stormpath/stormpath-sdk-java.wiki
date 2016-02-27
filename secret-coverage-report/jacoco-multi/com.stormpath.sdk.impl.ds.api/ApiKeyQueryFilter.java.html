@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>ApiKeyQueryFilter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.ds.api</a> &gt; <span class="el_source">ApiKeyQueryFilter.java</span></div><h1>ApiKeyQueryFilter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.ds.api;
+
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.api.ApiKeyList;
+import com.stormpath.sdk.impl.api.ApiKeyParameter;
+import com.stormpath.sdk.impl.api.DefaultApiKeyCriteria;
+import com.stormpath.sdk.impl.api.DefaultApiKeyList;
+import com.stormpath.sdk.impl.ds.DefaultResourceDataRequest;
+import com.stormpath.sdk.impl.ds.Filter;
+import com.stormpath.sdk.impl.ds.FilterChain;
+import com.stormpath.sdk.impl.ds.ResourceAction;
+import com.stormpath.sdk.impl.ds.ResourceDataRequest;
+import com.stormpath.sdk.impl.ds.ResourceDataResult;
+import com.stormpath.sdk.impl.http.CanonicalUri;
+import com.stormpath.sdk.impl.http.QueryString;
+import com.stormpath.sdk.impl.http.QueryStringFactory;
+import com.stormpath.sdk.impl.http.support.DefaultCanonicalUri;
+import com.stormpath.sdk.impl.query.DefaultEqualsExpressionFactory;
+import com.stormpath.sdk.impl.security.DefaultSaltGenerator;
+import com.stormpath.sdk.impl.security.SaltGenerator;
+import com.stormpath.sdk.lang.Collections;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static com.stormpath.sdk.impl.api.DefaultApiKeyCriteria.DEFAULT_ENCRYPTION_ITERATIONS;
+import static com.stormpath.sdk.impl.api.DefaultApiKeyCriteria.DEFAULT_ENCRYPTION_SIZE;
+
+/**
+ * @since 1.0.RC
+ */
+public class ApiKeyQueryFilter implements Filter {
+
+<span class="fc" id="L50">    private static String ENCRYPT_SECRET = ApiKeyParameter.ENCRYPT_SECRET.getName();</span>
+<span class="fc" id="L51">    private static String ENCRYPTION_KEY_SALT = ApiKeyParameter.ENCRYPTION_KEY_SALT.getName();</span>
+<span class="fc" id="L52">    private static String ENCRYPTION_KEY_SIZE = ApiKeyParameter.ENCRYPTION_KEY_SIZE.getName();</span>
+<span class="fc" id="L53">    private static String ENCRYPTION_KEY_ITERATIONS = ApiKeyParameter.ENCRYPTION_KEY_ITERATIONS.getName();</span>
+<span class="fc" id="L54">    private static String ENCRYPTION_METADATA = ApiKeyParameter.ENCRYPTION_METADATA.getName();</span>
+
+    private final SaltGenerator saltGenerator;
+    private final QueryStringFactory queryStringFactory;
+
+<span class="fc" id="L59">    public ApiKeyQueryFilter(QueryStringFactory queryStringFactory) {</span>
+<span class="fc" id="L60">        saltGenerator = new DefaultSaltGenerator();</span>
+<span class="fc" id="L61">        this.queryStringFactory = queryStringFactory;</span>
+<span class="fc" id="L62">    }</span>
+
+    @Override
+    public ResourceDataResult filter(ResourceDataRequest request, FilterChain chain) {
+
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (request.getAction() == ResourceAction.DELETE) {</span>
+<span class="fc" id="L68">            return chain.filter(request);</span>
+        }
+
+<span class="fc" id="L71">        Class clazz = request.getResourceClass();</span>
+
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        if (!(ApiKey.class.isAssignableFrom(clazz) || ApiKeyList.class.isAssignableFrom(clazz))) {</span>
+<span class="fc" id="L74">            return chain.filter(request);</span>
+        }
+
+<span class="fc" id="L77">        QueryString query = request.getUri().getQuery();</span>
+
+<span class="fc" id="L79">        boolean isQueryEmpty = Collections.isEmpty(query);</span>
+
+<span class="fc bfc" id="L81" title="All 4 branches covered.">        boolean addEncryptionCriteria = isQueryEmpty || !query.containsKey(ENCRYPT_SECRET);</span>
+
+        //If encryptSecret is present, we assume encryptionKeySalt is there as well. If not the request to the server
+        //will error.
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">        boolean addEncryptionMetadata = addEncryptionCriteria || Boolean.parseBoolean(query.get(ENCRYPT_SECRET));</span>
+
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (addEncryptionCriteria) {</span>
+
+<span class="fc" id="L89">            DefaultApiKeyCriteria criteria = new DefaultApiKeyCriteria();</span>
+<span class="fc" id="L90">            criteria.add(new DefaultEqualsExpressionFactory(ENCRYPT_SECRET).eq(Boolean.TRUE));</span>
+<span class="fc" id="L91">            criteria.add(new DefaultEqualsExpressionFactory(ENCRYPTION_KEY_SIZE).eq(DEFAULT_ENCRYPTION_SIZE));</span>
+<span class="fc" id="L92">            criteria.add(new DefaultEqualsExpressionFactory(ENCRYPTION_KEY_ITERATIONS).eq(DEFAULT_ENCRYPTION_ITERATIONS));</span>
+<span class="fc" id="L93">            criteria.add(new DefaultEqualsExpressionFactory(ENCRYPTION_KEY_SALT).eq(saltGenerator.generate()));</span>
+
+<span class="fc" id="L95">            QueryString encryptionQueryParams = queryStringFactory.createQueryString(criteria);</span>
+
+<span class="fc bfc" id="L97" title="All 2 branches covered.">            if (query == null) {</span>
+<span class="fc" id="L98">                CanonicalUri uri = new DefaultCanonicalUri(request.getUri().getAbsolutePath(), encryptionQueryParams);</span>
+<span class="fc" id="L99">                request = new DefaultResourceDataRequest(request.getAction(), uri, request.getResourceClass(), request.getData());</span>
+<span class="fc" id="L100">            } else {</span>
+<span class="fc" id="L101">                query.putAll(encryptionQueryParams);</span>
+            }
+        }
+
+<span class="fc" id="L105">        ResourceDataResult result = chain.filter(request);</span>
+
+<span class="pc bpc" id="L107" title="1 of 2 branches missed.">        if (addEncryptionMetadata) {</span>
+
+<span class="fc" id="L109">            query = request.getUri().getQuery();</span>
+
+<span class="fc" id="L111">            Map&lt;String, Object&gt; encryptionMetadata = new LinkedHashMap&lt;String, Object&gt;();</span>
+
+<span class="fc" id="L113">            String salt = query.get(ENCRYPTION_KEY_SALT);</span>
+
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">            Integer size = query.containsKey(ENCRYPTION_KEY_SIZE) ? Integer.valueOf(query.get(ENCRYPTION_KEY_SIZE)) : DEFAULT_ENCRYPTION_SIZE;</span>
+
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">            Integer iterations = query.containsKey(ENCRYPTION_KEY_ITERATIONS) ? Integer.valueOf(query.get(ENCRYPTION_KEY_ITERATIONS)) : DEFAULT_ENCRYPTION_ITERATIONS;</span>
+
+<span class="fc" id="L119">            encryptionMetadata.put(ENCRYPTION_KEY_SALT, salt);</span>
+<span class="fc" id="L120">            encryptionMetadata.put(ENCRYPTION_KEY_SIZE, size);</span>
+<span class="fc" id="L121">            encryptionMetadata.put(ENCRYPTION_KEY_ITERATIONS, iterations);</span>
+
+<span class="fc" id="L123">            Map&lt;String, Object&gt; data = result.getData();</span>
+
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            if (DefaultApiKeyList.isCollectionResource(data)) {</span>
+
+                @SuppressWarnings(&quot;unchecked&quot;)
+<span class="fc" id="L128">                Collection&lt;Map&lt;String, Object&gt;&gt; items = (Collection&lt;Map&lt;String, Object&gt;&gt;) data.get(DefaultApiKeyList.ITEMS_PROPERTY_NAME);</span>
+
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                for (Map&lt;String, Object&gt; item : items) {</span>
+<span class="fc" id="L131">                    item.put(ENCRYPTION_METADATA, encryptionMetadata);</span>
+<span class="fc" id="L132">                }</span>
+<span class="fc" id="L133">            } else {</span>
+<span class="fc" id="L134">                data.put(ENCRYPTION_METADATA, encryptionMetadata);</span>
+            }
+        }
+<span class="fc" id="L137">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

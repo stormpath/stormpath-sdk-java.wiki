@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>ControllerFilter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.filter.mvc</a> &gt; <span class="el_source">ControllerFilter.java</span></div><h1>ControllerFilter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.filter.mvc;
+
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Collections;
+import com.stormpath.sdk.servlet.filter.HttpFilter;
+import com.stormpath.sdk.servlet.mvc.Controller;
+import com.stormpath.sdk.servlet.mvc.ViewModel;
+import com.stormpath.sdk.servlet.util.ServletUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Map;
+
+/**
+ * A Servlet Filter that acts as an MVC {@link com.stormpath.sdk.servlet.mvc.Controller Controller} by delegating to an
+ * internal Controller instance.  Because it acts as a controller and not a filter, requests will never proceed past
+ * this one in the filter chain - it always handles the response directly.  This implies that when configured as part of
+ * a filter chain, it must always be the last filter in the chain.
+ *
+ * @since 1.0.RC4
+ */
+<span class="nc" id="L42">public class ControllerFilter extends HttpFilter {</span>
+
+<span class="nc" id="L44">    private static final Logger log = LoggerFactory.getLogger(ControllerFilter.class);</span>
+
+    private Controller controller;
+
+<span class="nc" id="L48">    private String prefix = &quot;/WEB-INF/jsp/&quot;;</span>
+<span class="nc" id="L49">    private String suffix = &quot;.jsp&quot;;</span>
+
+    public Controller getController() {
+<span class="nc" id="L52">        return controller;</span>
+    }
+
+    public void setController(Controller controller) {
+<span class="nc" id="L56">        this.controller = controller;</span>
+<span class="nc" id="L57">    }</span>
+
+    public String getPrefix() {
+<span class="nc" id="L60">        return prefix;</span>
+    }
+
+    public void setPrefix(String prefix) {
+<span class="nc" id="L64">        this.prefix = prefix;</span>
+<span class="nc" id="L65">    }</span>
+
+    public String getSuffix() {
+<span class="nc" id="L68">        return suffix;</span>
+    }
+
+    public void setSuffix(String suffix) {
+<span class="nc" id="L72">        this.suffix = suffix;</span>
+<span class="nc" id="L73">    }</span>
+
+    @Override
+    protected void onInit() throws ServletException {
+<span class="nc" id="L77">        Assert.notNull(controller, &quot;Controller instance must be configured.&quot;);</span>
+<span class="nc" id="L78">    }</span>
+
+    @Override
+    protected void filter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+        throws Exception {
+
+        ViewModel vm;
+        try {
+<span class="nc" id="L86">            vm = controller.handleRequest(request, response);</span>
+<span class="nc" id="L87">        } catch (Exception e) {</span>
+<span class="nc" id="L88">            throw new RuntimeException(&quot;Unable to invoke Stormpath controller: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L89">        }</span>
+
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (vm == null) { //controller rendered the response directly, so just return</span>
+<span class="nc" id="L92">            return;</span>
+        }
+
+<span class="nc" id="L95">        String viewName = vm.getViewName();</span>
+<span class="nc" id="L96">        Assert.hasText(viewName, &quot;ViewModel must contain a viewName.&quot;);</span>
+
+<span class="nc" id="L98">        log.debug(&quot;Returning view name '{}' for request URI [{}]&quot;, viewName, request.getRequestURI());</span>
+
+<span class="nc" id="L100">        boolean redirect = vm.isRedirect();</span>
+
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (redirect) {</span>
+<span class="nc" id="L103">            redirect(request, response, vm);</span>
+        } else {
+<span class="nc" id="L105">            render(request, response, vm);</span>
+        }
+<span class="nc" id="L107">    }</span>
+
+    protected void redirect(HttpServletRequest request, HttpServletResponse response, ViewModel vm) throws IOException {
+<span class="nc" id="L110">        String redirectUri = vm.getViewName();</span>
+<span class="nc" id="L111">        ServletUtils.issueRedirect(request, response, redirectUri, null, true, true);</span>
+<span class="nc" id="L112">    }</span>
+
+    protected void render(HttpServletRequest request, HttpServletResponse response, ViewModel vm)
+        throws ServletException, IOException {
+
+<span class="nc" id="L117">        Map&lt;String, ?&gt; model = vm.getModel();</span>
+<span class="nc" id="L118">        setAttributes(request, model);</span>
+
+<span class="nc" id="L120">        String viewName = vm.getViewName();</span>
+
+<span class="nc" id="L122">        String filePath = toFilePath(viewName);</span>
+
+<span class="nc" id="L124">        request.getRequestDispatcher(filePath).forward(request, response);</span>
+<span class="nc" id="L125">    }</span>
+
+    protected String toFilePath(String viewName) {
+<span class="nc" id="L128">        return getPrefix() + viewName + getSuffix();</span>
+    }
+
+    protected void setAttributes(HttpServletRequest request, Map&lt;String, ?&gt; model) {
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (Collections.isEmpty(model)) {</span>
+<span class="nc" id="L133">            return;</span>
+        }
+
+<span class="nc bnc" id="L136" title="All 2 branches missed.">        for (String key : model.keySet()) {</span>
+<span class="nc" id="L137">            Object value = model.get(key);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">            if (value != null) {</span>
+<span class="nc" id="L139">                request.setAttribute(key, value);</span>
+            }
+<span class="nc" id="L141">        }</span>
+<span class="nc" id="L142">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>ImmutableAccount.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.filter.account</a> &gt; <span class="el_source">ImmutableAccount.java</span></div><h1>ImmutableAccount.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.filter.account;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.account.AccountOptions;
+import com.stormpath.sdk.account.AccountStatus;
+import com.stormpath.sdk.account.EmailVerificationToken;
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.api.ApiKeyCriteria;
+import com.stormpath.sdk.api.ApiKeyList;
+import com.stormpath.sdk.api.ApiKeyOptions;
+import com.stormpath.sdk.application.ApplicationCriteria;
+import com.stormpath.sdk.application.ApplicationList;
+import com.stormpath.sdk.directory.CustomData;
+import com.stormpath.sdk.directory.Directory;
+import com.stormpath.sdk.group.Group;
+import com.stormpath.sdk.group.GroupCriteria;
+import com.stormpath.sdk.group.GroupList;
+import com.stormpath.sdk.group.GroupMembership;
+import com.stormpath.sdk.group.GroupMembershipList;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.oauth.AccessTokenList;
+import com.stormpath.sdk.oauth.RefreshTokenList;
+import com.stormpath.sdk.provider.ProviderData;
+import com.stormpath.sdk.tenant.Tenant;
+
+import java.util.Date;
+import java.util.Map;
+
+/**
+ * Internal implementation class, not to be used by SDK users.
+ *
+ * @since 1.0.RC3
+ */
+public class ImmutableAccount implements Account {
+
+    private static final String IMMUTABLE_MSG = &quot;Immutable account references cannot be modified.&quot;;
+
+    private final Account account;
+
+<span class="nc" id="L55">    public ImmutableAccount(Account account) {</span>
+<span class="nc" id="L56">        Assert.notNull(account, &quot;Account argument cannot be null.&quot;);</span>
+<span class="nc" id="L57">        this.account = account;</span>
+<span class="nc" id="L58">    }</span>
+
+    private static void immutable() throws UnsupportedOperationException {
+<span class="nc" id="L61">        throw new UnsupportedOperationException(IMMUTABLE_MSG);</span>
+    }
+
+    @Override
+    public String getUsername() {
+<span class="nc" id="L66">        return account.getUsername();</span>
+    }
+
+    @Override
+    public Account setUsername(String username) {
+<span class="nc" id="L71">        immutable();</span>
+<span class="nc" id="L72">        return null;</span>
+    }
+
+    @Override
+    public String getEmail() {
+<span class="nc" id="L77">        return account.getEmail();</span>
+    }
+
+    @Override
+    public Account setEmail(String email) {
+<span class="nc" id="L82">        immutable();</span>
+<span class="nc" id="L83">        return null;</span>
+    }
+
+    @Override
+    public Account setPassword(String password) {
+<span class="nc" id="L88">        immutable();</span>
+<span class="nc" id="L89">        return null;</span>
+    }
+
+    @Override
+    public String getGivenName() {
+<span class="nc" id="L94">        return account.getGivenName();</span>
+    }
+
+    @Override
+    public Account setGivenName(String givenName) {
+<span class="nc" id="L99">        immutable();</span>
+<span class="nc" id="L100">        return null;</span>
+    }
+
+    @Override
+    public String getMiddleName() {
+<span class="nc" id="L105">        return account.getMiddleName();</span>
+    }
+
+    @Override
+    public Account setMiddleName(String middleName) {
+<span class="nc" id="L110">        immutable();</span>
+<span class="nc" id="L111">        return null;</span>
+    }
+
+    @Override
+    public String getSurname() {
+<span class="nc" id="L116">        return account.getSurname();</span>
+    }
+
+    @Override
+    public Account setSurname(String surname) {
+<span class="nc" id="L121">        immutable();</span>
+<span class="nc" id="L122">        return null;</span>
+    }
+
+    @Override
+    public String getFullName() {
+<span class="nc" id="L127">        return account.getFullName();</span>
+    }
+
+    @Override
+    public AccountStatus getStatus() {
+<span class="nc" id="L132">        return account.getStatus();</span>
+    }
+
+    @Override
+    public Account setStatus(AccountStatus status) {
+<span class="nc" id="L137">        immutable();</span>
+<span class="nc" id="L138">        return null;</span>
+    }
+
+    @Override
+    public GroupList getGroups() {
+<span class="nc" id="L143">        return account.getGroups();</span>
+    }
+
+    @Override
+    public GroupList getGroups(Map&lt;String, Object&gt; queryParams) {
+<span class="nc" id="L148">        return account.getGroups(queryParams);</span>
+    }
+
+    @Override
+    public GroupList getGroups(GroupCriteria criteria) {
+<span class="nc" id="L153">        return account.getGroups(criteria);</span>
+    }
+
+    @Override
+    public Directory getDirectory() {
+<span class="nc" id="L158">        return account.getDirectory();</span>
+    }
+
+    @Override
+    public Tenant getTenant() {
+<span class="nc" id="L163">        return account.getTenant();</span>
+    }
+
+    @Override
+    public GroupMembershipList getGroupMemberships() {
+<span class="nc" id="L168">        return account.getGroupMemberships();</span>
+    }
+
+    @Override
+    public GroupMembership addGroup(Group group) {
+<span class="nc" id="L173">        immutable();</span>
+<span class="nc" id="L174">        return null;</span>
+    }
+
+    @Override
+    public GroupMembership addGroup(String hrefOrName) {
+<span class="nc" id="L179">        immutable();</span>
+<span class="nc" id="L180">        return null;</span>
+    }
+
+    @Override
+    public Account removeGroup(Group group) {
+<span class="nc" id="L185">        immutable();</span>
+<span class="nc" id="L186">        return null;</span>
+    }
+
+    @Override
+    public Account removeGroup(String hrefOrName) {
+<span class="nc" id="L191">        immutable();</span>
+<span class="nc" id="L192">        return null;</span>
+    }
+
+    @Override
+    public EmailVerificationToken getEmailVerificationToken() {
+<span class="nc" id="L197">        return account.getEmailVerificationToken();</span>
+    }
+
+    @Override
+    public CustomData getCustomData() {
+<span class="nc" id="L202">        return account.getCustomData();</span>
+    }
+
+    @Override
+    public Account saveWithResponseOptions(AccountOptions responseOptions) {
+<span class="nc" id="L207">        immutable();</span>
+<span class="nc" id="L208">        return null;</span>
+    }
+
+    @Override
+    public boolean isMemberOfGroup(String hrefOrName) {
+<span class="nc" id="L213">        return account.isMemberOfGroup(hrefOrName);</span>
+    }
+
+    @Override
+    public ProviderData getProviderData() {
+<span class="nc" id="L218">        return account.getProviderData();</span>
+    }
+
+    @Override
+    public ApiKeyList getApiKeys() {
+<span class="nc" id="L223">        return account.getApiKeys();</span>
+    }
+
+    @Override
+    public ApiKeyList getApiKeys(Map&lt;String, Object&gt; queryParams) {
+<span class="nc" id="L228">        return account.getApiKeys(queryParams);</span>
+    }
+
+    @Override
+    public ApiKeyList getApiKeys(ApiKeyCriteria criteria) {
+<span class="nc" id="L233">        return account.getApiKeys(criteria);</span>
+    }
+
+    @Override
+    public ApiKey createApiKey() {
+<span class="nc" id="L238">        immutable();</span>
+<span class="nc" id="L239">        return null;</span>
+    }
+
+    @Override
+    public ApiKey createApiKey(ApiKeyOptions options) {
+<span class="nc" id="L244">        immutable();</span>
+<span class="nc" id="L245">        return null;</span>
+    }
+
+    /** @version 1.0.RC4 */
+    @Override
+    public ApplicationList getApplications() {
+<span class="nc" id="L251">        return account.getApplications();</span>
+    }
+
+    /** @version 1.0.RC4 */
+    @Override
+    public ApplicationList getApplications(Map&lt;String, Object&gt; queryParams) {
+<span class="nc" id="L257">        return account.getApplications(queryParams);</span>
+    }
+
+    /** @version 1.0.RC4 */
+    @Override
+    public ApplicationList getApplications(ApplicationCriteria criteria) {
+<span class="nc" id="L263">        return account.getApplications(criteria);</span>
+    }
+
+    @Override
+    public void delete() {
+<span class="nc" id="L268">        immutable();</span>
+<span class="nc" id="L269">    }</span>
+
+    @Override
+    public String getHref() {
+<span class="nc" id="L273">        return account.getHref();</span>
+    }
+
+    @Override
+    public void save() {
+<span class="nc" id="L278">        immutable();</span>
+<span class="nc" id="L279">    }</span>
+
+    /**
+     * @since 1.0.RC4.6
+     */
+    @Override
+    public Date getCreatedAt() {
+<span class="nc" id="L286">        return account.getCreatedAt();</span>
+    }
+
+    /**
+     * @since 1.0.RC4.6
+     */
+    @Override
+    public Date getModifiedAt() {
+<span class="nc" id="L294">        return account.getModifiedAt();</span>
+    }
+
+    /**
+     * @since 1.0.RC7
+     */
+    @Override
+    public AccessTokenList getAccessTokens() {
+<span class="nc" id="L302">        return account.getAccessTokens();</span>
+    }
+
+    /**
+     * @since 1.0.RC7
+     */
+    @Override
+    public RefreshTokenList getRefreshTokens() {
+<span class="nc" id="L310">        return account.getRefreshTokens();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

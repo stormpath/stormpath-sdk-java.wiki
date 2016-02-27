@@ -1,0 +1,615 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>StormpathWebMvcConfiguration.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.spring.config</a> &gt; <span class="el_source">StormpathWebMvcConfiguration.java</span></div><h1>StormpathWebMvcConfiguration.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.spring.config;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.cache.Cache;
+import com.stormpath.sdk.servlet.application.ApplicationLoader;
+import com.stormpath.sdk.servlet.authz.RequestAuthorizer;
+import com.stormpath.sdk.servlet.client.ClientLoader;
+import com.stormpath.sdk.servlet.config.Config;
+import com.stormpath.sdk.servlet.config.ConfigLoader;
+import com.stormpath.sdk.servlet.config.CookieConfig;
+import com.stormpath.sdk.servlet.csrf.CsrfTokenManager;
+import com.stormpath.sdk.servlet.event.RequestEvent;
+import com.stormpath.sdk.servlet.event.RequestEventListener;
+import com.stormpath.sdk.servlet.event.impl.Publisher;
+import com.stormpath.sdk.servlet.filter.DefaultFilterBuilder;
+import com.stormpath.sdk.servlet.filter.FilterBuilder;
+import com.stormpath.sdk.servlet.filter.FilterChainResolver;
+import com.stormpath.sdk.servlet.filter.ServerUriResolver;
+import com.stormpath.sdk.servlet.filter.StormpathFilter;
+import com.stormpath.sdk.servlet.filter.UsernamePasswordRequestFactory;
+import com.stormpath.sdk.servlet.filter.WrappedServletRequestFactory;
+import com.stormpath.sdk.servlet.filter.account.AuthenticationJwtFactory;
+import com.stormpath.sdk.servlet.filter.account.AuthenticationResultSaver;
+import com.stormpath.sdk.servlet.filter.account.JwtAccountResolver;
+import com.stormpath.sdk.servlet.filter.account.JwtSigningKeyResolver;
+import com.stormpath.sdk.servlet.filter.oauth.AccessTokenAuthenticationRequestFactory;
+import com.stormpath.sdk.servlet.filter.oauth.AccessTokenResultFactory;
+import com.stormpath.sdk.servlet.form.Field;
+import com.stormpath.sdk.servlet.http.Resolver;
+import com.stormpath.sdk.servlet.http.Saver;
+import com.stormpath.sdk.servlet.http.authc.AccountStoreResolver;
+import com.stormpath.sdk.servlet.http.authc.HeaderAuthenticator;
+import com.stormpath.sdk.servlet.http.authc.HttpAuthenticationScheme;
+import com.stormpath.sdk.servlet.i18n.MessageTag;
+import com.stormpath.sdk.servlet.idsite.IdSiteOrganizationContext;
+import com.stormpath.sdk.servlet.mvc.FormFieldParser;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.MessageSource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.ServletContextAware;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+import org.springframework.web.servlet.mvc.Controller;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
+import org.springframework.web.servlet.view.JstlView;
+
+import javax.servlet.Filter;
+import javax.servlet.ServletContext;
+import javax.servlet.ServletException;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * @since 1.0.RC4
+ */
+@Configuration
+<span class="fc" id="L84">public class StormpathWebMvcConfiguration extends AbstractStormpathWebMvcConfiguration</span>
+    implements ServletContextAware, InitializingBean {
+
+    private ServletContext servletContext;
+
+    @Autowired(required = false)
+    @Qualifier(&quot;requestEventListener&quot;)
+    RequestEventListener requestEventListener;
+
+    @Override
+    public void setServletContext(ServletContext servletContext) {
+<span class="fc" id="L95">        this.servletContext = servletContext;</span>
+<span class="fc" id="L96">    }</span>
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+<span class="fc" id="L100">        servletContext.setAttribute(ClientLoader.CLIENT_ATTRIBUTE_KEY, client);</span>
+<span class="fc" id="L101">        servletContext.setAttribute(ApplicationLoader.APP_ATTRIBUTE_NAME, application);</span>
+<span class="fc" id="L102">        servletContext.setAttribute(ConfigLoader.CONFIG_ATTRIBUTE_NAME, stormpathInternalConfig());</span>
+<span class="fc" id="L103">    }</span>
+
+<span class="fc" id="L105">    @SuppressWarnings(&quot;SpringFacetCodeInspection&quot;)</span>
+    @Configuration
+<span class="fc" id="L107">    public static class StormpathWebMvcStaticResourceConfigurer extends WebMvcConfigurerAdapter {</span>
+
+        @Override
+        public void addResourceHandlers(ResourceHandlerRegistry registry) {
+<span class="fc" id="L111">            registry.addResourceHandler(&quot;/assets/css/*stormpath.css&quot;)</span>
+                    //reference the actual files in the stormpath-sdk-servlet .jar:
+<span class="fc" id="L113">                    .addResourceLocations(&quot;classpath:/META-INF/resources/assets/css/&quot;);</span>
+<span class="fc" id="L114">        }</span>
+    }
+
+    @Bean
+    public InternalResourceViewResolver stormpathJspViewResolver() {
+<span class="fc" id="L119">        InternalResourceViewResolver bean = new InternalResourceViewResolver();</span>
+<span class="fc" id="L120">        bean.setViewClass(JstlView.class);</span>
+<span class="fc" id="L121">        bean.setPrefix(&quot;/WEB-INF/jsp/&quot;);</span>
+<span class="fc" id="L122">        bean.setSuffix(&quot;.jsp&quot;);</span>
+<span class="fc" id="L123">        return bean;</span>
+    }
+
+    //this isn't needed in a Spring environment, but we have to have it because the
+    //default .jsp views reference it (MessageTag uses a Config instance:
+    @Bean
+    public Config stormpathInternalConfig() {
+
+<span class="fc" id="L131">        final com.stormpath.sdk.servlet.i18n.MessageSource messageSource = stormpathMessageSource();</span>
+<span class="fc" id="L132">        final Resolver&lt;Locale&gt; localeResolver = stormpathLocaleResolver();</span>
+
+<span class="fc" id="L134">        return new Config() {</span>
+            @Override
+            public String getLoginUrl() {
+<span class="nc" id="L137">                return loginUri;</span>
+            }
+
+            @Override
+            public String getLoginNextUrl() {
+<span class="nc" id="L142">                return loginNextUri;</span>
+            }
+
+            @Override
+            public String getLogoutUrl() {
+<span class="nc" id="L147">                return logoutUri;</span>
+            }
+
+            @Override
+            public String getForgotPasswordUrl() {
+<span class="nc" id="L152">                return forgotUri;</span>
+            }
+
+            @Override
+            public String getForgotPasswordNextUrl() {
+<span class="nc" id="L157">                return forgotNextUri;</span>
+            }
+
+            @Override
+            public String getChangePasswordUrl() {
+<span class="nc" id="L162">                return changePasswordUri;</span>
+            }
+
+            @Override
+            public String getChangePasswordNextUrl() {
+<span class="nc" id="L167">                return changePasswordNextUri;</span>
+            }
+
+            @Override
+            public String getLogoutNextUrl() {
+<span class="nc" id="L172">                return logoutNextUri;</span>
+            }
+
+            @Override
+            public boolean isLogoutInvalidateHttpSession() {
+<span class="nc" id="L177">                return logoutInvalidateHttpSession;</span>
+            }
+
+            @Override
+            public String getAccessTokenUrl() {
+<span class="nc" id="L182">                return accessTokenUri;</span>
+            }
+
+            @Override
+            public String getRegisterUrl() {
+<span class="nc" id="L187">                return registerUri;</span>
+            }
+
+            @Override
+            public String getRegisterNextUrl() {
+<span class="nc" id="L192">                return registerNextUri;</span>
+            }
+
+            @Override
+            public String getVerifyUrl() {
+<span class="nc" id="L197">                return verifyUri;</span>
+            }
+
+            @Override
+            public String getVerifyNextUrl() {
+<span class="nc" id="L202">                return verifyNextUri;</span>
+            }
+
+            /* @since 1.0.RC8.3 */
+            @Override
+            public String getSendVerificationEmailUrl() {
+<span class="nc" id="L208">                return sendVerificationEmailUri;</span>
+            }
+
+            @Override
+            public boolean isVerifyEnabled() {
+<span class="nc" id="L213">                return verifyEnabled;</span>
+            }
+
+            @Override
+            public String getUnauthorizedUrl() {
+<span class="nc" id="L218">                return &quot;/unauthorized&quot;;</span>
+            }
+
+            @Override
+            public CookieConfig getAccountCookieConfig() {
+<span class="nc" id="L223">                return stormpathAccountCookieConfig();</span>
+            }
+
+            @Override
+            public long getAccountJwtTtl() {
+<span class="nc" id="L228">                return accountJwtTtl;</span>
+            }
+
+            @Override
+            public String getAccessTokenValidationStrategy() {
+<span class="nc" id="L233">                return accessTokenValidationStrategy;</span>
+            }
+
+            @Override
+            public &lt;T&gt; T getInstance(String classPropertyName) throws ServletException {
+<span class="nc bnc" id="L238" title="All 2 branches missed.">                if (MessageTag.LOCALE_RESOLVER_CONFIG_KEY.equals(classPropertyName)) {</span>
+<span class="nc" id="L239">                    return (T)localeResolver;</span>
+<span class="nc bnc" id="L240" title="All 2 branches missed.">                } else if (MessageTag.MESSAGE_SOURCE_CONFIG_KEY.equals(classPropertyName)) {</span>
+<span class="nc" id="L241">                    return (T)messageSource;</span>
+                } else {
+<span class="nc" id="L243">                    String msg = &quot;The config key '&quot; + classPropertyName + &quot;' is not supported in Spring environments &quot; +</span>
+                                 &quot;- inject the required dependency via Spring config (e.g. @Autowired) instead.&quot;;
+<span class="nc" id="L245">                    throw new UnsupportedOperationException(msg);</span>
+                }
+            }
+
+            @Override
+            public &lt;T&gt; Map&lt;String, T&gt; getInstances(String propertyNamePrefix, Class&lt;T&gt; expectedType)
+                throws ServletException {
+<span class="nc" id="L252">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public int size() {
+<span class="nc" id="L257">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public boolean isEmpty() {
+<span class="nc" id="L262">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public boolean containsKey(Object o) {
+<span class="nc" id="L267">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public boolean containsValue(Object o) {
+<span class="nc" id="L272">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public String get(Object o) {
+<span class="nc" id="L277">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public String put(String s, String s2) {
+<span class="nc" id="L282">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public String remove(Object o) {
+<span class="nc" id="L287">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public void putAll(Map&lt;? extends String, ? extends String&gt; map) {
+<span class="nc" id="L292">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public void clear() {
+<span class="nc" id="L297">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public Set&lt;String&gt; keySet() {
+                //The Spring Boot WebMVC + Spring Security Example causes this method to be invoked. Thus, we cannot throw an exception here.
+<span class="nc" id="L303">                return Collections.EMPTY_SET;</span>
+            }
+
+            @Override
+            public Collection&lt;String&gt; values() {
+<span class="nc" id="L308">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+
+            @Override
+            public Set&lt;Entry&lt;String, String&gt;&gt; entrySet() {
+<span class="nc" id="L313">                throw new UnsupportedOperationException(&quot;Not supported for spring environments.&quot;);</span>
+            }
+        };
+    }
+
+    @Bean
+    public HandlerMapping stormpathHandlerMapping() throws Exception {
+<span class="fc" id="L320">        return super.stormpathHandlerMapping();</span>
+    }
+
+    @Bean
+    public HandlerInterceptor stormpathLayoutInterceptor() throws Exception {
+<span class="fc" id="L325">        return super.stormpathLayoutInterceptor();</span>
+    }
+
+    @Bean
+    public AccountStoreResolver stormpathAccountStoreResolver() {
+<span class="fc" id="L330">        return super.stormpathAccountStoreResolver();</span>
+    }
+
+    @Bean
+    public UsernamePasswordRequestFactory stormpathUsernamePasswordRequestFactory() {
+<span class="fc" id="L335">        return super.stormpathUsernamePasswordRequestFactory();</span>
+    }
+
+    @Bean
+    public CookieConfig stormpathAccountCookieConfig() {
+<span class="fc" id="L340">        return super.stormpathAccountCookieConfig();</span>
+    }
+
+    @Bean
+    public Resolver&lt;String&gt; stormpathRemoteAddrResolver() {
+<span class="fc" id="L345">        return super.stormpathRemoteAddrResolver();</span>
+    }
+
+    @Bean
+    public Resolver&lt;Boolean&gt; stormpathLocalhostResolver() {
+<span class="fc" id="L350">        return super.stormpathLocalhostResolver();</span>
+    }
+
+    @Bean
+    public Resolver&lt;Boolean&gt; stormpathSecureResolver() {
+<span class="fc" id="L355">        return super.stormpathSecureResolver();</span>
+    }
+
+    @Bean
+    public Saver&lt;AuthenticationResult&gt; stormpathCookieAuthenticationResultSaver() {
+<span class="fc" id="L360">        return super.stormpathCookieAuthenticationResultSaver();</span>
+    }
+
+    @Bean
+    public Saver&lt;AuthenticationResult&gt; stormpathSessionAuthenticationResultSaver() {
+<span class="fc" id="L365">        return super.stormpathSessionAuthenticationResultSaver();</span>
+    }
+
+    @Bean
+    public List&lt;Saver&lt;AuthenticationResult&gt;&gt; stormpathAuthenticationResultSavers() {
+<span class="fc" id="L370">        return super.stormpathAuthenticationResultSavers();</span>
+    }
+
+    @Bean
+    public AuthenticationResultSaver stormpathAuthenticationResultSaver() {
+<span class="fc" id="L375">        return super.stormpathAuthenticationResultSaver();</span>
+    }
+
+    @Bean
+    public AuthenticationJwtFactory stormpathAuthenticationJwtFactory() {
+<span class="fc" id="L380">        return super.stormpathAuthenticationJwtFactory();</span>
+    }
+
+    @Bean
+    public JwtSigningKeyResolver stormpathJwtSigningKeyResolver() {
+<span class="fc" id="L385">        return super.stormpathJwtSigningKeyResolver();</span>
+    }
+
+    @Bean
+    public RequestEventListener stormpathRequestEventListener() {
+<span class="pc bpc" id="L390" title="1 of 2 branches missed.">        if (this.requestEventListener == null) {</span>
+<span class="fc" id="L391">            return super.stormpathRequestEventListener();</span>
+        }
+<span class="nc" id="L393">        return this.requestEventListener;</span>
+    }
+
+    @Bean
+    public Publisher&lt;RequestEvent&gt; stormpathRequestEventPublisher() {
+<span class="fc" id="L398">        return super.stormpathRequestEventPublisher();</span>
+    }
+
+    @Bean
+    public String stormpathCsrfTokenSigningKey() {
+<span class="fc" id="L403">        return super.stormpathCsrfTokenSigningKey();</span>
+    }
+
+    @Bean
+    public JwtAccountResolver stormpathJwtAccountResolver() {
+<span class="fc" id="L408">        return super.stormpathJwtAccountResolver();</span>
+    }
+
+    @Bean
+    public Cache&lt;String, String&gt; stormpathNonceCache() {
+<span class="fc" id="L413">        return super.stormpathNonceCache();</span>
+    }
+
+    @Bean
+    public CsrfTokenManager stormpathCsrfTokenManager() {
+<span class="fc" id="L418">        return super.stormpathCsrfTokenManager();</span>
+    }
+
+    @Bean
+    public AccessTokenResultFactory stormpathAccessTokenResultFactory() {
+<span class="fc" id="L423">        return super.stormpathAccessTokenResultFactory();</span>
+    }
+
+    @Bean
+    public WrappedServletRequestFactory stormpathWrappedServletRequestFactory() {
+<span class="fc" id="L428">        return super.stormpathWrappedServletRequestFactory();</span>
+    }
+
+    @Bean
+    public HttpAuthenticationScheme stormpathBasicAuthenticationScheme() {
+<span class="fc" id="L433">        return super.stormpathBasicAuthenticationScheme();</span>
+    }
+
+    @Bean
+    public HttpAuthenticationScheme stormpathBearerAuthenticationScheme() {
+<span class="fc" id="L438">        return super.stormpathBearerAuthenticationScheme();</span>
+    }
+
+    @Bean
+    public List&lt;HttpAuthenticationScheme&gt; stormpathHttpAuthenticationSchemes() {
+<span class="fc" id="L443">        return super.stormpathHttpAuthenticationSchemes();</span>
+    }
+
+    @Bean
+    public HeaderAuthenticator stormpathAuthorizationHeaderAuthenticator() {
+<span class="fc" id="L448">        return super.stormpathAuthorizationHeaderAuthenticator();</span>
+    }
+
+    @Bean
+    public Resolver&lt;Account&gt; stormpathAuthorizationHeaderAccountResolver() {
+<span class="fc" id="L453">        return super.stormpathAuthorizationHeaderAccountResolver();</span>
+    }
+
+    @Bean
+    public Resolver&lt;Account&gt; stormpathCookieAccountResolver() {
+<span class="fc" id="L458">        return super.stormpathCookieAccountResolver();</span>
+    }
+
+    @Bean
+    public Resolver&lt;Account&gt; stormpathSessionAccountResolver() {
+<span class="fc" id="L463">        return super.stormpathSessionAccountResolver();</span>
+    }
+
+    @Bean
+    public List&lt;Resolver&lt;Account&gt;&gt; stormpathAccountResolvers() {
+<span class="fc" id="L468">        return super.stormpathAccountResolvers();</span>
+    }
+
+    @Bean
+    public Resolver&lt;List&lt;String&gt;&gt; stormpathSubdomainResolver() {
+<span class="fc" id="L473">        return super.stormpathSubdomainResolver();</span>
+    }
+
+    @Bean
+    public Resolver&lt;String&gt; stormpathOrganizationNameKeyResolver() {
+<span class="fc" id="L478">        return super.stormpathOrganizationNameKeyResolver();</span>
+    }
+
+    @Bean
+    public Resolver&lt;IdSiteOrganizationContext&gt; stormpathIdSiteOrganizationResolver() {
+<span class="fc" id="L483">        return super.stormpathIdSiteOrganizationResolver();</span>
+    }
+
+    @Bean
+    public Controller stormpathLoginController() {
+<span class="fc" id="L488">        return super.stormpathLoginController();</span>
+    }
+
+    @Bean
+    public Controller stormpathForgotPasswordController() {
+<span class="fc" id="L493">        return super.stormpathForgotPasswordController();</span>
+    }
+
+    @Bean
+    public List&lt;Field&gt; stormpathRegisterFormFields() {
+<span class="fc" id="L498">        return super.stormpathRegisterFormFields();</span>
+    }
+
+    @Bean
+    public FormFieldParser stormpathRegisterFormFieldParser() {
+<span class="fc" id="L503">        return super.stormpathRegisterFormFieldParser();</span>
+    }
+
+    @Bean
+    public LocaleResolver stormpathSpringLocaleResolver() {
+<span class="fc" id="L508">        return super.stormpathSpringLocaleResolver();</span>
+    }
+
+    @Bean
+    public LocaleChangeInterceptor stormpathLocaleChangeInterceptor() {
+<span class="fc" id="L513">        return super.stormpathLocaleChangeInterceptor();</span>
+    }
+
+    @Bean
+    public Resolver&lt;Locale&gt; stormpathLocaleResolver() {
+<span class="fc" id="L518">        return super.stormpathLocaleResolver();</span>
+    }
+
+    @Bean
+    public MessageSource stormpathSpringMessageSource() {
+<span class="fc" id="L523">        return super.stormpathSpringMessageSource();</span>
+    }
+
+    @Bean
+    public com.stormpath.sdk.servlet.i18n.MessageSource stormpathMessageSource() {
+<span class="fc" id="L528">        return super.stormpathMessageSource();</span>
+    }
+
+    @Bean
+    public Controller stormpathRegisterController() {
+<span class="fc" id="L533">        return super.stormpathRegisterController();</span>
+    }
+
+    @Bean
+    public Controller stormpathVerifyController() {
+<span class="fc" id="L538">        return super.stormpathVerifyController();</span>
+    }
+
+    @Bean
+    public Controller stormpathChangePasswordController() {
+<span class="fc" id="L543">        return super.stormpathChangePasswordController();</span>
+    }
+
+    @Bean
+    public Controller stormpathAccessTokenController() {
+<span class="fc" id="L548">        return super.stormpathAccessTokenController();</span>
+    }
+
+    @Bean
+    public Controller stormpathIdSiteResultController() {
+<span class="fc" id="L553">        return super.stormpathIdSiteResultController();</span>
+    }
+
+    @Bean
+    public AccessTokenAuthenticationRequestFactory stormpathAccessTokenAuthenticationRequestFactory() {
+<span class="fc" id="L558">        return super.stormpathAccessTokenAuthenticationRequestFactory();</span>
+    }
+
+    @Bean
+    public RequestAuthorizer stormpathAccessTokenRequestAuthorizer() {
+<span class="fc" id="L563">        return super.stormpathAccessTokenRequestAuthorizer();</span>
+    }
+
+    @Bean
+    public RequestAuthorizer stormpathOriginAccessTokenRequestAuthorizer() {
+<span class="fc" id="L568">        return super.stormpathOriginAccessTokenRequestAuthorizer();</span>
+    }
+
+    @Bean
+    public ServerUriResolver stormpathServerUriResolver() {
+<span class="fc" id="L573">        return super.stormpathServerUriResolver();</span>
+    }
+
+    @Bean
+    public com.stormpath.sdk.servlet.mvc.Controller stormpathMvcLogoutController() {
+<span class="fc" id="L578">        return super.stormpathMvcLogoutController();</span>
+    }
+
+    @Bean
+    public Controller stormpathLogoutController() {
+<span class="fc" id="L583">        return super.stormpathLogoutController();</span>
+    }
+
+    @Bean
+    public FilterChainResolver stormpathFilterChainResolver() {
+<span class="fc" id="L588">        return super.stormpathFilterChainResolver();</span>
+    }
+
+    @Bean
+    public Filter stormpathFilter() throws ServletException {
+
+<span class="fc" id="L594">        FilterBuilder builder = new DefaultFilterBuilder().setFilterClass(</span>
+            SpringStormpathFilter.class) //suppress config logic since Spring is used for config here
+<span class="fc" id="L596">            .setServletContext(servletContext).setName(&quot;stormpathFilter&quot;);</span>
+
+<span class="fc" id="L598">        StormpathFilter filter = (StormpathFilter) builder.build();</span>
+
+<span class="fc" id="L600">        filter.setEnabled(stormpathFilterEnabled);</span>
+<span class="fc" id="L601">        filter.setClientRequestAttributeNames(stormpathRequestClientAttributeNames());</span>
+<span class="fc" id="L602">        filter.setApplicationRequestAttributeNames(stormpathRequestApplicationAttributeNames());</span>
+<span class="fc" id="L603">        filter.setFilterChainResolver(stormpathFilterChainResolver());</span>
+<span class="fc" id="L604">        filter.setWrappedServletRequestFactory(stormpathWrappedServletRequestFactory());</span>
+
+<span class="fc" id="L606">        return filter;</span>
+    }
+
+    @Bean
+    public Filter stormpathAccountResolverFilter() {
+<span class="fc" id="L611">        return super.stormpathAccountResolverFilter();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

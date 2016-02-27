@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>HttpClientRequestExecutor.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.http.httpclient</a> &gt; <span class="el_source">HttpClientRequestExecutor.java</span></div><h1>HttpClientRequestExecutor.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.http.httpclient;
+
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.client.AuthenticationScheme;
+import com.stormpath.sdk.client.Proxy;
+import com.stormpath.sdk.impl.http.HttpHeaders;
+import com.stormpath.sdk.impl.http.MediaType;
+import com.stormpath.sdk.impl.http.QueryString;
+import com.stormpath.sdk.impl.http.Request;
+import com.stormpath.sdk.impl.http.RequestExecutor;
+import com.stormpath.sdk.impl.http.Response;
+import com.stormpath.sdk.impl.http.RestException;
+import com.stormpath.sdk.impl.http.authc.DefaultRequestAuthenticatorFactory;
+import com.stormpath.sdk.impl.http.authc.RequestAuthenticator;
+import com.stormpath.sdk.impl.http.authc.RequestAuthenticatorFactory;
+import com.stormpath.sdk.impl.http.support.BackoffStrategy;
+import com.stormpath.sdk.impl.http.support.DefaultRequest;
+import com.stormpath.sdk.impl.http.support.DefaultResponse;
+import com.stormpath.sdk.lang.Assert;
+import org.apache.http.Header;
+import org.apache.http.HeaderElement;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpEntityEnclosingRequest;
+import org.apache.http.HttpHost;
+import org.apache.http.HttpResponse;
+import org.apache.http.HttpStatus;
+import org.apache.http.HttpVersion;
+import org.apache.http.NoHttpResponseException;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.entity.GzipDecompressingEntity;
+import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.http.client.params.AllClientPNames;
+import org.apache.http.client.params.ClientPNames;
+import org.apache.http.conn.ConnectTimeoutException;
+import org.apache.http.conn.params.ConnRoutePNames;
+import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.impl.conn.PoolingClientConnectionManager;
+import org.apache.http.util.EntityUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.URI;
+import java.util.Random;
+
+/**
+ * {@code RequestExecutor} implementation that uses the
+ * &lt;a href=&quot;http://hc.apache.org/httpcomponents-client-ga&quot;&gt;Apache HttpClient&lt;/a&gt; implementation to
+ * execute http requests.
+ *
+ * @since 0.1
+ */
+public class HttpClientRequestExecutor implements RequestExecutor {
+
+<span class="fc" id="L75">    private static final Logger log = LoggerFactory.getLogger(HttpClientRequestExecutor.class);</span>
+
+    /**
+     * Maximum exponential back-off time before retrying a request
+     */
+    private static final int MAX_BACKOFF_IN_MILLISECONDS = 20 * 1000;
+
+    private static final int DEFAULT_MAX_RETRIES = 4;
+
+    private static final int DEFAULT_MAX_CONNECTIONS_PER_ROUTE = 10;
+    private static final String MAX_CONNECTIONS_PER_ROUTE_PROPERTY_KEY = &quot;com.stormpath.sdk.impl.http.httpclient.HttpClientRequestExecutor.connPoolControl.maxPerRoute&quot;;
+
+    private static final int DEFAULT_MAX_CONNECTIONS_TOTAL = 20;
+    private static final String MAX_CONNECTIONS_TOTAL_PROPERTY_KEY = &quot;com.stormpath.sdk.impl.http.httpclient.HttpClientRequestExecutor.connPoolControl.maxTotal&quot;;
+
+<span class="fc" id="L90">    private int numRetries = DEFAULT_MAX_RETRIES;</span>
+
+    private final ApiKey apiKey;
+
+    private final RequestAuthenticator requestAuthenticator;
+
+    private DefaultHttpClient httpClient;
+
+    private BackoffStrategy backoffStrategy;
+
+    private HttpClientRequestFactory httpClientRequestFactory;
+
+<span class="fc" id="L102">    private final RequestAuthenticatorFactory requestAuthenticatorFactory = new DefaultRequestAuthenticatorFactory();</span>
+
+    //doesn't need to be SecureRandom: only used in backoff strategy, not for crypto:
+<span class="fc" id="L105">    private final Random random = new Random();</span>
+
+    /**
+     * Creates a new {@code HttpClientRequestExecutor} using the specified {@code ApiKey} and optional {@code Proxy}
+     * configuration.
+     * @param apiKey the Stormpath account API Key that will be used to authenticate the client with Stormpath's API sever
+     * @param proxy the HTTP proxy to be used when communicating with the Stormpath API server (can be null)
+     * @param authenticationScheme the HTTP authentication scheme to be used when communicating with the Stormpath API server.
+     *                             If null, then Sauthc1 will be used.
+     */
+<span class="fc" id="L115">    public HttpClientRequestExecutor(ApiKey apiKey, Proxy proxy, AuthenticationScheme authenticationScheme, Integer connectionTimeout) {</span>
+<span class="fc" id="L116">        Assert.notNull(apiKey, &quot;apiKey argument is required.&quot;);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        Assert.isTrue(connectionTimeout &gt;= 0, &quot;Timeout cannot be a negative number.&quot;);</span>
+
+<span class="fc" id="L119">        this.apiKey = apiKey;</span>
+
+<span class="fc" id="L121">        this.requestAuthenticator = requestAuthenticatorFactory.create(authenticationScheme);</span>
+
+<span class="fc" id="L123">        this.httpClientRequestFactory = new HttpClientRequestFactory();</span>
+
+<span class="fc" id="L125">        int connectionMaxPerRoute = DEFAULT_MAX_CONNECTIONS_PER_ROUTE;</span>
+        try {
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">            if (System.getProperty(MAX_CONNECTIONS_PER_ROUTE_PROPERTY_KEY) != null) {</span>
+<span class="nc" id="L128">                connectionMaxPerRoute = Integer.parseInt(System.getProperty(MAX_CONNECTIONS_PER_ROUTE_PROPERTY_KEY));</span>
+            }
+<span class="nc" id="L130">        } catch (NumberFormatException nfe) {</span>
+<span class="nc" id="L131">            log.error(</span>
+<span class="nc" id="L132">                &quot;Bad max connection per route value: &quot; + System.getProperty(MAX_CONNECTIONS_PER_ROUTE_PROPERTY_KEY) +</span>
+                &quot;. Using default: &quot; + DEFAULT_MAX_CONNECTIONS_PER_ROUTE
+            );
+<span class="fc" id="L135">        }</span>
+
+<span class="fc" id="L137">        int connectionMaxTotal = DEFAULT_MAX_CONNECTIONS_TOTAL;</span>
+        try {
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (System.getProperty(MAX_CONNECTIONS_TOTAL_PROPERTY_KEY) != null) {</span>
+<span class="nc" id="L140">                connectionMaxTotal = Integer.parseInt(System.getProperty(MAX_CONNECTIONS_TOTAL_PROPERTY_KEY));</span>
+            }
+<span class="nc" id="L142">        } catch (NumberFormatException nfe) {</span>
+<span class="nc" id="L143">            log.error(</span>
+<span class="nc" id="L144">                &quot;Bad max connection total value: &quot; + System.getProperty(MAX_CONNECTIONS_TOTAL_PROPERTY_KEY) +</span>
+                &quot;. Using default: &quot; + DEFAULT_MAX_CONNECTIONS_TOTAL
+            );
+<span class="fc" id="L147">        }</span>
+
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">        if (connectionMaxTotal &lt; connectionMaxPerRoute) {</span>
+<span class="nc" id="L150">            log.error(</span>
+                &quot;connectionMaxTotal (&quot; + connectionMaxTotal + &quot;) is less than connectionMaxPerRoute (&quot; + connectionMaxPerRoute + &quot;). &quot; +
+                &quot;Reverting to defaults: connectionMaxTotal (&quot; + DEFAULT_MAX_CONNECTIONS_TOTAL + &quot;) and connectionMaxPerRoute (&quot; + DEFAULT_MAX_CONNECTIONS_TOTAL + &quot;).&quot;
+            );
+<span class="nc" id="L154">            connectionMaxPerRoute = DEFAULT_MAX_CONNECTIONS_PER_ROUTE;</span>
+<span class="nc" id="L155">            connectionMaxTotal = DEFAULT_MAX_CONNECTIONS_TOTAL;</span>
+        }
+
+<span class="fc" id="L158">        PoolingClientConnectionManager connMgr = new PoolingClientConnectionManager();</span>
+<span class="fc" id="L159">        connMgr.setDefaultMaxPerRoute(connectionMaxPerRoute);</span>
+<span class="fc" id="L160">        connMgr.setMaxTotal(connectionMaxTotal);</span>
+
+<span class="fc" id="L162">        this.httpClient = new DefaultHttpClient(connMgr);</span>
+<span class="fc" id="L163">        httpClient.getParams().setParameter(AllClientPNames.PROTOCOL_VERSION, HttpVersion.HTTP_1_1);</span>
+<span class="fc" id="L164">        httpClient.getParams().setParameter(AllClientPNames.SO_TIMEOUT, connectionTimeout);</span>
+<span class="fc" id="L165">        httpClient.getParams().setParameter(AllClientPNames.CONNECTION_TIMEOUT, connectionTimeout);</span>
+<span class="fc" id="L166">        httpClient.getParams().setParameter(ClientPNames.HANDLE_REDIRECTS, false);</span>
+<span class="fc" id="L167">        httpClient.getParams().setParameter(&quot;http.protocol.content-charset&quot;, &quot;UTF-8&quot;);</span>
+
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (proxy != null) {</span>
+            //We have some proxy setting to use!
+<span class="fc" id="L171">            HttpHost httpProxyHost = new HttpHost(proxy.getHost(), proxy.getPort());</span>
+<span class="fc" id="L172">            httpClient.getParams().setParameter(ConnRoutePNames.DEFAULT_PROXY, httpProxyHost);</span>
+
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">            if (proxy.isAuthenticationRequired()) {</span>
+<span class="nc" id="L175">                httpClient.getCredentialsProvider().setCredentials(</span>
+<span class="nc" id="L176">                        new AuthScope(proxy.getHost(), proxy.getPort()),</span>
+<span class="nc" id="L177">                        new UsernamePasswordCredentials(proxy.getUsername(), proxy.getPassword()));</span>
+            }
+
+        }
+<span class="fc" id="L181">    }</span>
+
+    public int getNumRetries() {
+<span class="nc" id="L184">        return numRetries;</span>
+    }
+
+    public void setNumRetries(int numRetries) {
+<span class="nc" id="L188">        this.numRetries = numRetries;</span>
+<span class="nc" id="L189">    }</span>
+
+    /**
+     * @since 0.3
+     */
+    public BackoffStrategy getBackoffStrategy() {
+<span class="nc" id="L195">        return this.backoffStrategy;</span>
+    }
+
+    public void setBackoffStrategy(BackoffStrategy backoffStrategy) {
+<span class="nc" id="L199">        this.backoffStrategy = backoffStrategy;</span>
+<span class="nc" id="L200">    }</span>
+
+    public void setHttpClient(DefaultHttpClient httpClient) {
+<span class="nc" id="L203">        this.httpClient = httpClient;</span>
+<span class="nc" id="L204">    }</span>
+
+    @Override
+    public Response executeRequest(Request request) throws RestException {
+
+<span class="fc" id="L209">        Assert.notNull(request, &quot;Request argument cannot be null.&quot;);</span>
+
+        /*if (requestLog.isDebugEnabled()) {
+            requestLog.debug(&quot;Sending Request: &quot; + request.toString());
+        }*/
+
+<span class="fc" id="L215">        int retryCount = 0;</span>
+<span class="fc" id="L216">        URI redirectUri = null;</span>
+<span class="fc" id="L217">        HttpEntity entity = null;</span>
+<span class="fc" id="L218">        RestException exception = null;</span>
+
+        // Make a copy of the original request params and headers so that we can
+        // permute them in the loop and start over with the original every time.
+<span class="fc" id="L222">        QueryString originalQuery = new QueryString();</span>
+<span class="fc" id="L223">        originalQuery.putAll(request.getQueryString());</span>
+
+<span class="fc" id="L225">        HttpHeaders originalHeaders = new HttpHeaders();</span>
+<span class="fc" id="L226">        originalHeaders.putAll(request.getHeaders());</span>
+
+        while (true) {
+
+<span class="fc bfc" id="L230" title="All 2 branches covered.">            if (redirectUri != null) {</span>
+<span class="fc" id="L231">                request = new DefaultRequest(</span>
+<span class="fc" id="L232">                        request.getMethod(),</span>
+<span class="fc" id="L233">                        redirectUri.toString(),</span>
+                        null,
+                        null,
+<span class="fc" id="L236">                        request.getBody(),</span>
+<span class="fc" id="L237">                        request.getHeaders().getContentLength()</span>
+                );
+            }
+
+<span class="fc bfc" id="L241" title="All 2 branches covered.">            if (retryCount &gt; 0) {</span>
+<span class="fc" id="L242">                request.setQueryString(originalQuery);</span>
+<span class="fc" id="L243">                request.setHeaders(originalHeaders);</span>
+            }
+
+            // Sign the request
+<span class="pc bpc" id="L247" title="1 of 2 branches missed.">            if (this.apiKey != null) {</span>
+<span class="fc" id="L248">                this.requestAuthenticator.authenticate(request, this.apiKey);</span>
+            }
+
+<span class="fc" id="L251">            HttpRequestBase httpRequest = this.httpClientRequestFactory.createHttpClientRequest(request, entity);</span>
+
+<span class="fc bfc" id="L253" title="All 2 branches covered.">            if (httpRequest instanceof HttpEntityEnclosingRequest) {</span>
+<span class="fc" id="L254">                entity = ((HttpEntityEnclosingRequest) httpRequest).getEntity();</span>
+            }
+
+
+<span class="fc" id="L258">            HttpResponse httpResponse = null;</span>
+            try {
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                if (retryCount &gt; 0) {</span>
+<span class="fc" id="L261">                    pauseExponentially(retryCount, exception);</span>
+<span class="pc bpc" id="L262" title="1 of 2 branches missed.">                    if (entity != null) {</span>
+<span class="nc" id="L263">                        InputStream content = entity.getContent();</span>
+<span class="nc bnc" id="L264" title="All 2 branches missed.">                        if (content.markSupported()) {</span>
+<span class="nc" id="L265">                            content.reset();</span>
+                        }
+                    }
+                }
+
+<span class="fc" id="L270">                exception = null;</span>
+<span class="fc" id="L271">                retryCount++;</span>
+
+                //long start = System.currentTimeMillis();
+<span class="fc" id="L274">                httpResponse = httpClient.execute(httpRequest);</span>
+                //long end = System.currentTimeMillis();
+                //executionContext.getTimingInfo().addSubMeasurement(HTTP_REQUEST_TIME, new TimingInfo(start, end));
+
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                if (isRedirect(httpResponse)) {</span>
+<span class="fc" id="L279">                    Header[] locationHeaders = httpResponse.getHeaders(&quot;Location&quot;);</span>
+<span class="fc" id="L280">                    String location = locationHeaders[0].getValue();</span>
+<span class="fc" id="L281">                    log.debug(&quot;Redirecting to: &quot; + location);</span>
+<span class="fc" id="L282">                    redirectUri = URI.create(location);</span>
+<span class="fc" id="L283">                    httpRequest.setURI(redirectUri);</span>
+<span class="fc" id="L284">                } else {</span>
+
+<span class="fc" id="L286">                    Response response = toSdkResponse(httpResponse);</span>
+
+<span class="fc" id="L288">                    int httpStatus = response.getHttpStatus();</span>
+
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">                    if (httpStatus == 429) {</span>
+<span class="nc" id="L291">                        throw new RestException(&quot;HTTP 429: Too Many Requests.  Exceeded request rate limit in the allotted amount of time.&quot;);</span>
+                    }
+<span class="pc bpc" id="L293" title="4 of 6 branches missed.">                    if ((httpStatus == 503 || httpStatus == 504) &amp;&amp; retryCount &lt;= this.numRetries) {</span>
+                        //allow the loop to continue to execute a retry request
+                        continue;
+                    }
+
+<span class="fc" id="L298">                    return response;</span>
+                }
+<span class="nc" id="L300">            } catch (Throwable t) {</span>
+<span class="nc" id="L301">                log.warn(&quot;Unable to execute HTTP request: &quot; + t.getMessage());</span>
+
+<span class="nc bnc" id="L303" title="All 2 branches missed.">                if (t instanceof RestException) {</span>
+<span class="nc" id="L304">                    exception = (RestException)t;</span>
+                }
+
+<span class="nc bnc" id="L307" title="All 2 branches missed.">                if (!shouldRetry(httpRequest, t, retryCount)) {</span>
+<span class="nc" id="L308">                    throw new RestException(&quot;Unable to execute HTTP request: &quot; + t.getMessage(), t);</span>
+                }
+            } finally {
+<span class="nc" id="L311">                try {</span>
+<span class="pc" id="L312">                    httpResponse.getEntity().getContent().close();</span>
+<span class="pc" id="L313">                } catch (Throwable ignored) {</span>
+<span class="pc" id="L314">                }</span>
+<span class="nc" id="L315">            }</span>
+<span class="fc" id="L316">        }</span>
+    }
+
+    private boolean isRedirect(org.apache.http.HttpResponse response) {
+<span class="fc" id="L320">        int status = response.getStatusLine().getStatusCode();</span>
+<span class="pc bpc" id="L321" title="2 of 6 branches missed.">        return (status == HttpStatus.SC_MOVED_PERMANENTLY ||</span>
+                status == HttpStatus.SC_MOVED_TEMPORARILY ||
+                status == HttpStatus.SC_TEMPORARY_REDIRECT) &amp;&amp;
+<span class="pc bpc" id="L324" title="1 of 2 branches missed.">                response.getHeaders(&quot;Location&quot;) != null &amp;&amp;</span>
+<span class="pc bpc" id="L325" title="1 of 2 branches missed.">                response.getHeaders(&quot;Location&quot;).length &gt; 0;</span>
+    }
+
+    /*private boolean isRequestSuccessful(org.apache.http.HttpResponse response) {
+        int status = response.getStatusLine().getStatusCode();
+        return status &gt;= 200 &amp;&amp; status &lt; 300;
+    }*/
+
+    /**
+     * Exponential sleep on failed request to avoid flooding a service with
+     * retries.
+     *
+     * @param retries           Current retry count.
+     * @param previousException Exception information for the previous attempt, if any.
+     */
+    private void pauseExponentially(int retries, RestException previousException) {
+        long delay;
+<span class="pc bpc" id="L342" title="1 of 2 branches missed.">        if (backoffStrategy != null) {</span>
+<span class="nc" id="L343">            delay = this.backoffStrategy.getDelayMillis(retries);</span>
+        } else {
+<span class="fc" id="L345">            long scaleFactor = 300;</span>
+<span class="pc bpc" id="L346" title="3 of 4 branches missed.">            if (previousException != null &amp;&amp; isThrottlingException(previousException)) {</span>
+<span class="nc" id="L347">                scaleFactor = 500 + random.nextInt(100);</span>
+            }
+<span class="fc" id="L349">            delay = (long) (Math.pow(2, retries) * scaleFactor);</span>
+        }
+
+<span class="fc" id="L352">        delay = Math.min(delay, MAX_BACKOFF_IN_MILLISECONDS);</span>
+<span class="pc bpc" id="L353" title="1 of 2 branches missed.">        if (log.isDebugEnabled()) {</span>
+<span class="nc" id="L354">            log.debug(&quot;Retryable condition detected, will retry in &quot; + delay + &quot;ms, attempt number: &quot; + retries);</span>
+        }
+
+        try {
+<span class="fc" id="L358">            Thread.sleep(delay);</span>
+<span class="nc" id="L359">        } catch (InterruptedException e) {</span>
+<span class="nc" id="L360">            Thread.currentThread().interrupt();</span>
+<span class="nc" id="L361">            throw new RestException(e.getMessage(), e);</span>
+<span class="fc" id="L362">        }</span>
+<span class="fc" id="L363">    }</span>
+
+    /**
+     * Returns true if a failed request should be retried.
+     *
+     * @param method  The current HTTP method being executed.
+     * @param t       The throwable from the failed request.
+     * @param retries The number of times the current request has been attempted.
+     * @return True if the failed request should be retried.
+     */
+    private boolean shouldRetry(HttpRequestBase method, Throwable t, int retries) {
+<span class="nc bnc" id="L374" title="All 2 branches missed.">        if (retries &gt; this.numRetries) {</span>
+<span class="nc" id="L375">            return false;</span>
+        }
+
+<span class="nc bnc" id="L378" title="All 2 branches missed.">        if (method instanceof HttpEntityEnclosingRequest) {</span>
+<span class="nc" id="L379">            HttpEntity entity = ((HttpEntityEnclosingRequest) method).getEntity();</span>
+<span class="nc bnc" id="L380" title="All 4 branches missed.">            if (entity != null &amp;&amp; !entity.isRepeatable()) {</span>
+<span class="nc" id="L381">                return false;</span>
+            }
+        }
+
+<span class="nc bnc" id="L385" title="All 8 branches missed.">        if (t instanceof NoHttpResponseException ||</span>
+                t instanceof SocketException ||
+                t instanceof SocketTimeoutException ||
+                t instanceof ConnectTimeoutException) {
+<span class="nc bnc" id="L389" title="All 2 branches missed.">            if (log.isDebugEnabled()) {</span>
+<span class="nc" id="L390">                log.debug(&quot;Retrying on &quot; + t.getClass().getName()</span>
+<span class="nc" id="L391">                        + &quot;: &quot; + t.getMessage());</span>
+            }
+<span class="nc" id="L393">            return true;</span>
+        }
+
+<span class="nc bnc" id="L396" title="All 2 branches missed.">        if (t instanceof RestException) {</span>
+<span class="nc" id="L397">            RestException re = (RestException) t;</span>
+
+            /*
+             * Throttling is reported as a 429 error. To try
+             * and smooth out an occasional throttling error, we'll pause and
+             * retry, hoping that the pause is long enough for the request to
+             * get through the next time.
+             */
+<span class="nc bnc" id="L405" title="All 2 branches missed.">            if (isThrottlingException(re)) return true;</span>
+        }
+
+<span class="nc" id="L408">        return false;</span>
+    }
+
+    /**
+     * Returns {@code true} if the exception resulted from a throttling error, {@code false} otherwise.
+     *
+     * @param re The exception to test.
+     * @return {@code true} if the exception resulted from a throttling error, {@code false} otherwise.
+     */
+    private boolean isThrottlingException(RestException re) {
+<span class="nc" id="L418">        String msg = re.getMessage();</span>
+<span class="nc bnc" id="L419" title="All 4 branches missed.">        return msg != null &amp;&amp; msg.contains(&quot;HTTP 429&quot;);</span>
+    }
+
+    protected byte[] toBytes(HttpEntity entity) throws IOException {
+<span class="fc" id="L423">        return EntityUtils.toByteArray(entity);</span>
+    }
+
+    protected Response toSdkResponse(HttpResponse httpResponse) throws IOException {
+
+<span class="fc" id="L428">        int httpStatus = httpResponse.getStatusLine().getStatusCode();</span>
+
+<span class="fc" id="L430">        HttpHeaders headers = getHeaders(httpResponse);</span>
+<span class="fc" id="L431">        MediaType mediaType = headers.getContentType();</span>
+
+<span class="fc" id="L433">        HttpEntity entity = getHttpEntity(httpResponse);</span>
+
+<span class="fc bfc" id="L435" title="All 2 branches covered.">        InputStream body = entity != null ? entity.getContent() : null;</span>
+<span class="fc bfc" id="L436" title="All 2 branches covered.">        long contentLength = entity != null ? entity.getContentLength() : -1;</span>
+
+        //ensure that the content has been fully acquired before closing the http stream
+<span class="fc bfc" id="L439" title="All 2 branches covered.">        if (body != null) {</span>
+<span class="fc" id="L440">            byte[] bytes = toBytes(entity);</span>
+
+<span class="fc bfc" id="L442" title="All 2 branches covered.">            if(bytes != null) {</span>
+<span class="fc" id="L443">                body = new ByteArrayInputStream(bytes);</span>
+            }  else {
+<span class="fc" id="L445">                body = null;</span>
+            }
+        }
+
+<span class="fc" id="L449">        return new DefaultResponse(httpStatus, mediaType, body, contentLength);</span>
+    }
+
+    private HttpEntity getHttpEntity(HttpResponse response) {
+
+<span class="fc" id="L454">        HttpEntity entity = response.getEntity();</span>
+<span class="fc bfc" id="L455" title="All 2 branches covered.">        if (entity != null) {</span>
+<span class="fc" id="L456">            Header contentEncodingHeader = entity.getContentEncoding();</span>
+<span class="fc bfc" id="L457" title="All 2 branches covered.">            if (contentEncodingHeader != null) {</span>
+<span class="pc bpc" id="L458" title="1 of 2 branches missed.">                for (HeaderElement element : contentEncodingHeader.getElements()) {</span>
+<span class="pc bpc" id="L459" title="1 of 2 branches missed.">                    if (element.getName().equalsIgnoreCase(&quot;gzip&quot;)) {</span>
+<span class="fc" id="L460">                        return new GzipDecompressingEntity(response.getEntity());</span>
+                    }
+                }
+            }
+        }
+<span class="fc" id="L465">        return entity;</span>
+    }
+
+    private HttpHeaders getHeaders(HttpResponse response) {
+
+<span class="fc" id="L470">        HttpHeaders headers = new HttpHeaders();</span>
+
+<span class="fc" id="L472">        Header[] httpHeaders = response.getAllHeaders();</span>
+
+<span class="fc bfc" id="L474" title="All 2 branches covered.">        if (httpHeaders != null) {</span>
+<span class="fc bfc" id="L475" title="All 2 branches covered.">            for (Header httpHeader : httpHeaders) {</span>
+<span class="fc" id="L476">                headers.add(httpHeader.getName(), httpHeader.getValue());</span>
+            }
+        }
+
+<span class="fc" id="L480">        return headers;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

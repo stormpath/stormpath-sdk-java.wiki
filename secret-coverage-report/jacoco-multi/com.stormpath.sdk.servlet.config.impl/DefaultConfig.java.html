@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultConfig.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.config.impl</a> &gt; <span class="el_source">DefaultConfig.java</span></div><h1>DefaultConfig.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.config.impl;
+
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Classes;
+import com.stormpath.sdk.servlet.config.Config;
+import com.stormpath.sdk.servlet.config.CookieConfig;
+import com.stormpath.sdk.servlet.config.Factory;
+import com.stormpath.sdk.servlet.config.ImplementationClassResolver;
+import com.stormpath.sdk.servlet.util.ServletContextInitializable;
+
+import javax.servlet.ServletContext;
+import javax.servlet.ServletException;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * @since 1.0.RC3
+ */
+public class DefaultConfig implements Config {
+
+    public static final String LOGIN_URL = &quot;stormpath.web.login.uri&quot;;
+    public static final String LOGIN_NEXT_URL = &quot;stormpath.web.login.nextUri&quot;;
+    public static final String LOGOUT_URL = &quot;stormpath.web.logout.uri&quot;;
+    public static final String LOGOUT_NEXT_URL = &quot;stormpath.web.logout.nextUri&quot;;
+    public static final String LOGOUT_INVALIDATE_HTTP_SESSION = &quot;stormpath.web.logout.invalidateHttpSession&quot;;
+    public static final String FORGOT_PASSWORD_URL = &quot;stormpath.web.forgot.uri&quot;;
+    public static final String FORGOT_PASSWORD_NEXT_URL = &quot;stormpath.web.forgot.nextUri&quot;;
+    public static final String CHANGE_PASSWORD_URL = &quot;stormpath.web.change.uri&quot;;
+    public static final String CHANGE_PASSWORD_NEXT_URL = &quot;stormpath.web.change.nextUri&quot;;
+    public static final String REGISTER_URL = &quot;stormpath.web.register.uri&quot;;
+    public static final String REGISTER_NEXT_URL = &quot;stormpath.web.register.nextUri&quot;;
+    public static final String VERIFY_URL = &quot;stormpath.web.verify.uri&quot;;
+    public static final String VERIFY_NEXT_URL = &quot;stormpath.web.verify.nextUri&quot;;
+    public static final String SEND_VERIFICATION_EMAIL_URL = &quot;stormpath.web.sendVerificationEmail.uri&quot;;
+    public static final String VERIFY_ENABLED = &quot;stormpath.web.verify.enabled&quot;;
+
+    public static final String UNAUTHORIZED_URL = &quot;stormpath.web.unauthorized.uri&quot;;
+
+    public static final String ACCESS_TOKEN_URL = &quot;stormpath.web.accessToken.uri&quot;;
+    public static final String ACCESS_TOKEN_VALIDATION_STRATEGY = &quot;stormpath.web.accessToken.validationStrategy&quot;;
+    public static final String ACCOUNT_COOKIE_NAME = &quot;stormpath.web.account.cookie.name&quot;;
+    public static final String ACCOUNT_COOKIE_COMMENT = &quot;stormpath.web.account.cookie.comment&quot;;
+    public static final String ACCOUNT_COOKIE_DOMAIN = &quot;stormpath.web.account.cookie.domain&quot;;
+    public static final String ACCOUNT_COOKIE_MAX_AGE = &quot;stormpath.web.account.cookie.maxAge&quot;;
+    public static final String ACCOUNT_COOKIE_PATH = &quot;stormpath.web.account.cookie.path&quot;;
+    public static final String ACCOUNT_COOKIE_HTTP_ONLY = &quot;stormpath.web.account.cookie.httpOnly&quot;;
+    public static final String ACCOUNT_JWT_TTL = &quot;stormpath.web.account.jwt.ttl&quot;;
+
+    private final ServletContext servletContext;
+    private final ConfigReader CFG;
+    private final Map&lt;String, String&gt; props;
+
+    private final CookieConfig ACCOUNT_COOKIE_CONFIG;
+    private final long _ACCOUNT_JWT_TTL;
+
+    private final Map&lt;String, Object&gt; SINGLETONS;
+
+<span class="nc" id="L76">    public DefaultConfig(final ServletContext servletContext, Map&lt;String, String&gt; configProps) {</span>
+<span class="nc" id="L77">        Assert.notNull(servletContext, &quot;servletContext argument cannot be null.&quot;);</span>
+<span class="nc" id="L78">        Assert.notNull(configProps, &quot;Properties argument cannot be null.&quot;);</span>
+<span class="nc" id="L79">        this.servletContext = servletContext;</span>
+<span class="nc" id="L80">        this.props = Collections.unmodifiableMap(configProps);</span>
+<span class="nc" id="L81">        this.CFG = new ExpressionConfigReader(servletContext, this.props);</span>
+<span class="nc" id="L82">        this.SINGLETONS = new LinkedHashMap&lt;String, Object&gt;();</span>
+
+<span class="nc" id="L84">        this.ACCOUNT_COOKIE_CONFIG = new AccountCookieConfig(CFG);</span>
+
+<span class="nc" id="L86">        long accountJwtTtl = CFG.getLong(ACCOUNT_JWT_TTL);</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        Assert.isTrue(accountJwtTtl &gt; 0, ACCOUNT_JWT_TTL + &quot; value must be a positive long.&quot;);</span>
+
+<span class="nc" id="L89">        int accountCookieMaxAge = this.ACCOUNT_COOKIE_CONFIG.getMaxAge();</span>
+
+<span class="nc bnc" id="L91" title="All 4 branches missed.">        if (accountCookieMaxAge &gt; 0 &amp;&amp; accountCookieMaxAge &gt; accountJwtTtl) {</span>
+<span class="nc" id="L92">            String msg = ACCOUNT_JWT_TTL + &quot; must be greater than or equal to &quot; + ACCOUNT_COOKIE_MAX_AGE;</span>
+<span class="nc" id="L93">            throw new IllegalArgumentException(msg);</span>
+        }
+
+<span class="nc" id="L96">        this._ACCOUNT_JWT_TTL = accountJwtTtl;</span>
+<span class="nc" id="L97">    }</span>
+
+    @Override
+    public String getLoginUrl() {
+<span class="nc" id="L101">        return CFG.getString(LOGIN_URL);</span>
+    }
+
+    @Override
+    public String getLoginNextUrl() {
+<span class="nc" id="L106">        return CFG.getString(LOGIN_NEXT_URL);</span>
+    }
+
+    @Override
+    public String getLogoutUrl() {
+<span class="nc" id="L111">        return CFG.getString(LOGOUT_URL);</span>
+    }
+
+    @Override
+    public String getLogoutNextUrl() {
+<span class="nc" id="L116">        return CFG.getString(LOGOUT_NEXT_URL);</span>
+    }
+
+    @Override
+    public boolean isLogoutInvalidateHttpSession() {
+<span class="nc" id="L121">        return CFG.getBoolean(LOGOUT_INVALIDATE_HTTP_SESSION);</span>
+    }
+
+    @Override
+    public String getForgotPasswordUrl() {
+<span class="nc" id="L126">        return CFG.getString(FORGOT_PASSWORD_URL);</span>
+    }
+
+    @Override
+    public String getForgotPasswordNextUrl() {
+<span class="nc" id="L131">        return CFG.getString(FORGOT_PASSWORD_NEXT_URL);</span>
+    }
+
+    @Override
+    public String getChangePasswordUrl() {
+<span class="nc" id="L136">        return CFG.getString(CHANGE_PASSWORD_URL);</span>
+    }
+
+    @Override
+    public String getChangePasswordNextUrl() {
+<span class="nc" id="L141">        return CFG.getString(CHANGE_PASSWORD_NEXT_URL);</span>
+    }
+
+    @Override
+    public String getRegisterUrl() {
+<span class="nc" id="L146">        return CFG.getString(REGISTER_URL);</span>
+    }
+
+    @Override
+    public String getRegisterNextUrl() {
+<span class="nc" id="L151">        return CFG.getString(REGISTER_NEXT_URL);</span>
+    }
+
+    @Override
+    public String getVerifyUrl() {
+<span class="nc" id="L156">        return CFG.getString(VERIFY_URL);</span>
+    }
+
+    @Override
+    public String getVerifyNextUrl() {
+<span class="nc" id="L161">        return CFG.getString(VERIFY_NEXT_URL);</span>
+    }
+
+    @Override
+    public String getSendVerificationEmailUrl() {
+<span class="nc" id="L166">        return CFG.getString(SEND_VERIFICATION_EMAIL_URL);</span>
+    }
+
+    @Override
+    public boolean isVerifyEnabled() {
+<span class="nc" id="L171">        return CFG.getBoolean(VERIFY_ENABLED);</span>
+    }
+
+    @Override
+    public String getAccessTokenUrl() {
+<span class="nc" id="L176">        return CFG.getString(ACCESS_TOKEN_URL);</span>
+    }
+
+    @Override
+    public String getUnauthorizedUrl() {
+<span class="nc" id="L181">        return CFG.getString(UNAUTHORIZED_URL);</span>
+    }
+
+    @Override
+    public CookieConfig getAccountCookieConfig() {
+<span class="nc" id="L186">        return this.ACCOUNT_COOKIE_CONFIG;</span>
+    }
+
+    @Override
+    public long getAccountJwtTtl() {
+<span class="nc" id="L191">        return _ACCOUNT_JWT_TTL;</span>
+    }
+
+    @Override
+    public String getAccessTokenValidationStrategy() {
+<span class="nc" id="L196">        return CFG.getString(ACCESS_TOKEN_VALIDATION_STRATEGY);</span>
+    }
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    @Override
+    public &lt;T&gt; T getInstance(String classPropertyName) throws ServletException {
+<span class="nc" id="L202">        T instance = (T) SINGLETONS.get(classPropertyName);</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L204">            instance = newInstance(classPropertyName);</span>
+<span class="nc" id="L205">            SINGLETONS.put(classPropertyName, instance);</span>
+        }
+
+<span class="nc" id="L208">        return instance;</span>
+    }
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public &lt;T&gt; T getInstance(String classPropertyName, Class&lt;T&gt; expectedType) throws ServletException {
+<span class="nc" id="L213">        Assert.notNull(expectedType, &quot;expectedType argument cannot be null.&quot;);</span>
+
+<span class="nc" id="L215">        T instance = (T) SINGLETONS.get(classPropertyName);</span>
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L217">            instance = newInstance(classPropertyName);</span>
+<span class="nc" id="L218">            SINGLETONS.put(classPropertyName, instance);</span>
+        }
+
+<span class="nc bnc" id="L221" title="All 2 branches missed.">        if (!expectedType.isInstance(instance)) {</span>
+<span class="nc" id="L222">            String msg = &quot;Configured &quot; + classPropertyName + &quot; class name must be an instance of &quot; +</span>
+<span class="nc" id="L223">                         expectedType.getName();</span>
+<span class="nc" id="L224">            throw new ServletException(msg);</span>
+        }
+
+<span class="nc" id="L227">        return instance;</span>
+    }
+
+    @Override
+    public &lt;T&gt; Map&lt;String, T&gt; getInstances(String propertyNamePrefix, Class&lt;T&gt; expectedType) throws ServletException {
+<span class="nc" id="L232">        Map&lt;String,Class&lt;T&gt;&gt; classes =</span>
+<span class="nc" id="L233">            new ImplementationClassResolver&lt;T&gt;(this, propertyNamePrefix, expectedType).findImplementationClasses();</span>
+
+<span class="nc" id="L235">        Map&lt;String,T&gt; instances = new LinkedHashMap&lt;String, T&gt;(classes.size());</span>
+
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        for(Map.Entry&lt;String,Class&lt;T&gt;&gt; entry : classes.entrySet()) {</span>
+
+<span class="nc" id="L239">            String name = entry.getKey();</span>
+
+<span class="nc" id="L241">            T instance = getInstance(propertyNamePrefix + name);</span>
+<span class="nc" id="L242">            Assert.isInstanceOf(expectedType, instance);</span>
+
+<span class="nc" id="L244">            instances.put(name, instance);</span>
+<span class="nc" id="L245">        }</span>
+
+<span class="nc" id="L247">        return instances;</span>
+    }
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    protected &lt;T&gt; T newInstance(String classPropertyName) throws ServletException {
+
+<span class="nc bnc" id="L253" title="All 2 branches missed.">        if (!containsKey(classPropertyName)) {</span>
+<span class="nc" id="L254">            String msg = &quot;Unable to instantiate class: there is no configuration property named &quot; + classPropertyName;</span>
+<span class="nc" id="L255">            throw new ServletException(msg);</span>
+        }
+
+<span class="nc" id="L258">        String val = get(classPropertyName);</span>
+
+<span class="nc" id="L260">        Assert.hasText(val, classPropertyName + &quot; class name value is required.&quot;);</span>
+
+        T instance;
+        try {
+<span class="nc" id="L264">            instance = Classes.newInstance(val);</span>
+<span class="nc" id="L265">        } catch (Exception e) {</span>
+<span class="nc" id="L266">            String msg = &quot;Unable to instantiate &quot; + classPropertyName + &quot; class name &quot; +</span>
+<span class="nc" id="L267">                         val + &quot;: &quot; + e.getMessage();</span>
+<span class="nc" id="L268">            throw new ServletException(msg, e);</span>
+<span class="nc" id="L269">        }</span>
+
+<span class="nc bnc" id="L271" title="All 2 branches missed.">        if (instance instanceof ServletContextInitializable) {</span>
+            try {
+<span class="nc" id="L273">                ((ServletContextInitializable) instance).init(this.servletContext);</span>
+<span class="nc" id="L274">            } catch (Exception e) {</span>
+<span class="nc" id="L275">                String msg = &quot;Unable to initialize &quot; + classPropertyName + &quot; instance of type &quot; +</span>
+<span class="nc" id="L276">                             val + &quot;: &quot; + e.getMessage();</span>
+<span class="nc" id="L277">                throw new ServletException(msg, e);</span>
+<span class="nc" id="L278">            }</span>
+        }
+
+        try {
+<span class="nc bnc" id="L282" title="All 2 branches missed.">            if (instance instanceof Factory) {</span>
+<span class="nc" id="L283">                instance = ((Factory&lt;T&gt;)instance).getInstance();</span>
+            }
+<span class="nc" id="L285">        } catch (Exception e) {</span>
+<span class="nc" id="L286">            String msg = &quot;Unable to obtain factory instance from factory &quot; + instance + &quot;: &quot; + e.getMessage();</span>
+<span class="nc" id="L287">            throw new ServletException(msg);</span>
+<span class="nc" id="L288">        }</span>
+
+<span class="nc" id="L290">        return instance;</span>
+    }
+
+    @Override
+    public int size() {
+<span class="nc" id="L295">        return props.size();</span>
+    }
+
+    @Override
+    public boolean isEmpty() {
+<span class="nc" id="L300">        return props.isEmpty();</span>
+    }
+
+    @Override
+    public boolean containsKey(Object o) {
+<span class="nc" id="L305">        return props.containsKey(o);</span>
+    }
+
+    @Override
+    public boolean containsValue(Object o) {
+<span class="nc" id="L310">        return props.containsValue(o);</span>
+    }
+
+    @Override
+    public String get(Object o) {
+<span class="nc" id="L315">        return props.get(o);</span>
+    }
+
+    @Override
+    public String put(String s, String s2) {
+<span class="nc" id="L320">        return props.put(s, s2);</span>
+    }
+
+    @Override
+    public String remove(Object o) {
+<span class="nc" id="L325">        return props.remove(o);</span>
+    }
+
+    @Override
+    public void putAll(Map&lt;? extends String, ? extends String&gt; map) {
+<span class="nc" id="L330">        props.putAll(map);</span>
+<span class="nc" id="L331">    }</span>
+
+    @Override
+    public void clear() {
+<span class="nc" id="L335">        props.clear();</span>
+<span class="nc" id="L336">    }</span>
+
+    @Override
+    public Set&lt;String&gt; keySet() {
+<span class="nc" id="L340">        return props.keySet();</span>
+    }
+
+    @Override
+    public Collection&lt;String&gt; values() {
+<span class="nc" id="L345">        return props.values();</span>
+    }
+
+    @Override
+    public Set&lt;Entry&lt;String, String&gt;&gt; entrySet() {
+<span class="nc" id="L350">        return props.entrySet();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>SamlResultController.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.mvc</a> &gt; <span class="el_source">SamlResultController.java</span></div><h1>SamlResultController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.mvc;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.account.AccountStatus;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.idsite.IdSiteCallbackHandler;
+import com.stormpath.sdk.idsite.IdSiteResultListener;
+import com.stormpath.sdk.idsite.LogoutResult;
+import com.stormpath.sdk.idsite.RegistrationResult;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.saml.SamlCallbackHandler;
+import com.stormpath.sdk.saml.SamlResultListener;
+import com.stormpath.sdk.servlet.account.event.RegisteredAccountRequestEvent;
+import com.stormpath.sdk.servlet.account.event.impl.DefaultRegisteredAccountRequestEvent;
+import com.stormpath.sdk.servlet.application.ApplicationResolver;
+import com.stormpath.sdk.servlet.authc.impl.TransientAuthenticationResult;
+import com.stormpath.sdk.servlet.event.RequestEvent;
+import com.stormpath.sdk.servlet.event.impl.Publisher;
+import com.stormpath.sdk.servlet.http.Saver;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @since 1.0.RC8
+ */
+<span class="nc" id="L45">public class SamlResultController extends AbstractController {</span>
+
+    private String loginNextUri;
+
+    private Controller logoutController;
+    private Saver&lt;AuthenticationResult&gt; authenticationResultSaver;
+    private Publisher&lt;RequestEvent&gt; eventPublisher;
+
+<span class="nc" id="L53">    private List&lt;SamlResultListener&gt; samlResultListeners = new ArrayList&lt;SamlResultListener&gt;();</span>
+
+    public void setLoginNextUri(String loginNextUri) {
+<span class="nc" id="L56">        this.loginNextUri = loginNextUri;</span>
+<span class="nc" id="L57">    }</span>
+
+    public void setLogoutController(Controller logoutController) {
+<span class="nc" id="L60">        this.logoutController = logoutController;</span>
+<span class="nc" id="L61">    }</span>
+
+    public Publisher&lt;RequestEvent&gt; getEventPublisher() {
+<span class="nc" id="L64">        return eventPublisher;</span>
+    }
+
+    public void setEventPublisher(Publisher&lt;RequestEvent&gt; eventPublisher) {
+<span class="nc" id="L68">        this.eventPublisher = eventPublisher;</span>
+<span class="nc" id="L69">    }</span>
+
+    public Saver&lt;AuthenticationResult&gt; getAuthenticationResultSaver() {
+<span class="nc" id="L72">        return authenticationResultSaver;</span>
+    }
+
+    public void setAuthenticationResultSaver(Saver&lt;AuthenticationResult&gt; authenticationResultSaver) {
+<span class="nc" id="L76">        this.authenticationResultSaver = authenticationResultSaver;</span>
+<span class="nc" id="L77">    }</span>
+
+    public void addSamlResultListener(SamlResultListener resultListener) {
+<span class="nc" id="L80">        Assert.notNull(resultListener, &quot;resultListener cannot be null&quot;);</span>
+<span class="nc" id="L81">        samlResultListeners.add(resultListener);</span>
+<span class="nc" id="L82">    }</span>
+
+    public void init() {
+<span class="nc" id="L85">        Assert.hasText(loginNextUri, &quot;loginNextUri must be configured.&quot;);</span>
+<span class="nc" id="L86">        Assert.notNull(logoutController, &quot;logoutController must be configured.&quot;);</span>
+<span class="nc" id="L87">        Assert.notNull(authenticationResultSaver, &quot;authenticationResultSaver must be configured.&quot;);</span>
+<span class="nc" id="L88">        Assert.notNull(eventPublisher, &quot;request event publisher must be configured.&quot;);</span>
+<span class="nc" id="L89">    }</span>
+
+    protected Application getApplication(HttpServletRequest request) {
+<span class="nc" id="L92">        return ApplicationResolver.INSTANCE.getApplication(request);</span>
+    }
+
+    @Override
+    protected ViewModel doGet(final HttpServletRequest request, final HttpServletResponse response) throws Exception {
+
+<span class="nc" id="L98">        final Application app = getApplication(request);</span>
+
+<span class="nc" id="L100">        final ViewModel[] viewModel = new ViewModel[1];</span>
+
+<span class="nc" id="L102">        SamlCallbackHandler samlCallbackHandler = app.newSamlCallbackHandler(request).setResultListener(new SamlResultListener() {</span>
+            @Override
+            public void onAuthenticated(com.stormpath.sdk.idsite.AuthenticationResult result) {
+<span class="nc" id="L105">                viewModel[0] = SamlResultController.this.onAuthentication(request, response, app, result);</span>
+<span class="nc" id="L106">            }</span>
+
+            @Override
+            public void onLogout(LogoutResult result) {
+<span class="nc" id="L110">                viewModel[0] = SamlResultController.this.onLogout(request, response, app, result);</span>
+
+<span class="nc" id="L112">            }</span>
+        });
+
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        for (SamlResultListener resultListener : samlResultListeners) {</span>
+<span class="nc" id="L116">            samlCallbackHandler.addResultListener(resultListener);</span>
+<span class="nc" id="L117">        }</span>
+
+<span class="nc" id="L119">        samlCallbackHandler.getAccountResult();</span>
+
+<span class="nc" id="L121">        return viewModel[0];</span>
+    }
+
+    protected ViewModel onAuthentication(HttpServletRequest request, HttpServletResponse response,
+                                         Application application,
+                                         com.stormpath.sdk.idsite.AuthenticationResult result) {
+
+        //simulate a result for the benefit of the 'saveResult' method signature:
+<span class="nc" id="L129">        AuthenticationResult authcResult = new TransientAuthenticationResult(result.getAccount());</span>
+<span class="nc" id="L130">        saveResult(request, response, authcResult);</span>
+
+<span class="nc" id="L132">        return new DefaultViewModel(loginNextUri).setRedirect(true);</span>
+    }
+
+    protected ViewModel onLogout(HttpServletRequest request, HttpServletResponse response, Application application,
+                                 LogoutResult result) {
+
+        //let the IdSiteLogoutController know this is a reply from ID site and to not redirect to ID site again:
+<span class="nc" id="L139">        request.setAttribute(LogoutResult.class.getName(), result);</span>
+
+        try {
+<span class="nc" id="L142">            return logoutController.handleRequest(request, response);</span>
+<span class="nc" id="L143">        } catch (Exception e) {</span>
+<span class="nc" id="L144">            String msg = &quot;Unable to successfully handle logout: &quot; + e.getMessage();</span>
+<span class="nc" id="L145">            throw new RuntimeException(msg, e);</span>
+        }
+    }
+
+    protected RegisteredAccountRequestEvent createRegisteredEvent(HttpServletRequest request,
+                                                                  HttpServletResponse response, Account account) {
+<span class="nc" id="L151">        return new DefaultRegisteredAccountRequestEvent(request, response, account);</span>
+    }
+
+    protected void publish(RequestEvent e) {
+        try {
+<span class="nc" id="L156">            getEventPublisher().publish(e);</span>
+<span class="nc" id="L157">        } catch (Exception ex) {</span>
+<span class="nc" id="L158">            String msg = &quot;Unable to publish registered account request event: &quot; + ex.getMessage();</span>
+<span class="nc" id="L159">            throw new RuntimeException(msg, ex);</span>
+<span class="nc" id="L160">        }</span>
+<span class="nc" id="L161">    }</span>
+
+    protected void saveResult(HttpServletRequest request, HttpServletResponse response, AuthenticationResult result) {
+<span class="nc" id="L164">        getAuthenticationResultSaver().set(request, response, result);</span>
+<span class="nc" id="L165">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

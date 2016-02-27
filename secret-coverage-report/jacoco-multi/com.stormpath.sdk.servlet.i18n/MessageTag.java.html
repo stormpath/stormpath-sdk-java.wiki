@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>MessageTag.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.i18n</a> &gt; <span class="el_source">MessageTag.java</span></div><h1>MessageTag.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.i18n;
+
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.config.Config;
+import com.stormpath.sdk.servlet.config.ConfigResolver;
+import com.stormpath.sdk.servlet.http.Resolver;
+
+import javax.servlet.ServletException;
+import javax.servlet.ServletRequest;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.jsp.JspException;
+import javax.servlet.jsp.JspTagException;
+import javax.servlet.jsp.PageContext;
+import javax.servlet.jsp.tagext.TagSupport;
+import java.io.IOException;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * @since 1.0.RC3
+ */
+<span class="nc" id="L40">public class MessageTag extends TagSupport {</span>
+
+    public static final String MESSAGE_SOURCE_CONFIG_KEY = &quot;stormpath.web.message.source&quot;;
+    public static final String LOCALE_RESOLVER_CONFIG_KEY = &quot;stormpath.web.locale.resolver&quot;;
+
+    private String key;
+    private String var;
+<span class="nc" id="L47">    private String scope = &quot;page&quot;;</span>
+    private List&lt;Object&gt; nestedArguments;
+
+    /**
+     * Sets the i18n message key for this tag.
+     *
+     * @param key the i18n message key for this tag.
+     */
+    public void setKey(String key) {
+<span class="nc" id="L56">        this.key = key;</span>
+<span class="nc" id="L57">    }</span>
+
+    /**
+     * Set PageContext attribute name under which to expose a variable that contains the resolved message.
+     * @see #setScope
+     * @see javax.servlet.jsp.PageContext#setAttribute
+     */
+    public void setVar(String var) {
+<span class="nc" id="L65">        this.var = var;</span>
+<span class="nc" id="L66">    }</span>
+
+    /**
+     * Set the scope to export the variable to.  Default is &lt;code&gt;page&lt;/code&gt;.
+     * @see #setVar
+     * @see javax.servlet.jsp.PageContext#setAttribute
+     */
+    public void setScope(String scope) {
+<span class="nc" id="L74">        this.scope = scope;</span>
+<span class="nc" id="L75">    }</span>
+
+    protected Config getConfig() throws JspException {
+<span class="nc" id="L78">        ServletRequest request = pageContext.getRequest();</span>
+<span class="nc" id="L79">        return ConfigResolver.INSTANCE.getConfig(request.getServletContext());</span>
+    }
+
+    protected MessageSource getMessageSource() throws JspException {
+<span class="nc" id="L83">        Config config = getConfig();</span>
+        try {
+<span class="nc" id="L85">            return config.getInstance(MESSAGE_SOURCE_CONFIG_KEY);</span>
+<span class="nc" id="L86">        } catch (ServletException e) {</span>
+<span class="nc" id="L87">            throw new JspException(e.getMessage(), e);</span>
+        }
+    }
+
+    protected Resolver&lt;Locale&gt; getLocaleResolver() throws JspException {
+<span class="nc" id="L92">        Config config = getConfig();</span>
+        try {
+<span class="nc" id="L94">            return config.getInstance(LOCALE_RESOLVER_CONFIG_KEY);</span>
+<span class="nc" id="L95">        } catch (ServletException e) {</span>
+<span class="nc" id="L96">            throw new JspException(e.getMessage(), e);</span>
+        }
+    }
+
+    public int doStartTag() throws JspException {
+<span class="nc" id="L101">        this.nestedArguments = new LinkedList&lt;Object&gt;();</span>
+<span class="nc" id="L102">        return EVAL_BODY_INCLUDE;</span>
+    }
+
+    public int getScopeCode() {
+
+<span class="nc" id="L107">        Assert.hasText(this.scope, &quot;Scope cannot be null or empty.&quot;);</span>
+
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (&quot;request&quot;.equals(this.scope)) {</span>
+<span class="nc" id="L110">            return PageContext.REQUEST_SCOPE;</span>
+        }
+<span class="nc bnc" id="L112" title="All 2 branches missed.">        if (&quot;session&quot;.equals(this.scope)) {</span>
+<span class="nc" id="L113">            return PageContext.SESSION_SCOPE;</span>
+        }
+<span class="nc bnc" id="L115" title="All 2 branches missed.">        if (&quot;application&quot;.equals(this.scope)) {</span>
+<span class="nc" id="L116">            return PageContext.APPLICATION_SCOPE;</span>
+        }
+
+        //default:
+<span class="nc" id="L120">        return PageContext.PAGE_SCOPE;</span>
+    }
+
+    @Override
+    public int doEndTag() throws JspException {
+
+        try {
+
+<span class="nc" id="L128">            String msg = resolveMessage();</span>
+
+            // Expose as variable if requested:
+<span class="nc bnc" id="L131" title="All 2 branches missed.">            if (this.var != null) {</span>
+<span class="nc" id="L132">                pageContext.setAttribute(this.var, msg, getScopeCode());</span>
+            } else {
+<span class="nc" id="L134">                writeMessage(msg);</span>
+            }
+
+<span class="nc" id="L137">            return EVAL_PAGE;</span>
+
+<span class="nc" id="L139">        } catch (IOException ex) {</span>
+<span class="nc" id="L140">            throw new JspTagException(ex.getMessage(), ex);</span>
+        }
+    }
+
+    public void addArgument(Object argument) throws JspTagException {
+<span class="nc" id="L145">        this.nestedArguments.add(argument);</span>
+<span class="nc" id="L146">    }</span>
+
+    private String resolveMessage() throws JspException {
+
+<span class="nc" id="L150">        MessageSource msgSrc = getMessageSource();</span>
+<span class="nc" id="L151">        Resolver&lt;Locale&gt; localeResolver = getLocaleResolver();</span>
+
+<span class="nc" id="L153">        HttpServletRequest request = (HttpServletRequest) this.pageContext.getRequest();</span>
+<span class="nc" id="L154">        HttpServletResponse response = (HttpServletResponse) this.pageContext.getResponse();</span>
+
+<span class="nc" id="L156">        Locale locale = localeResolver.get(request, response);</span>
+
+<span class="nc" id="L158">        String key = this.key;</span>
+
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (!Strings.hasText(key)) {</span>
+<span class="nc" id="L161">            String msg = &quot;Message tag 'key' attribute is required.&quot;;</span>
+<span class="nc" id="L162">            throw new JspException(msg);</span>
+        }
+
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (this.nestedArguments == null) {</span>
+<span class="nc" id="L166">            return msgSrc.getMessage(key, locale);</span>
+        } else {
+<span class="nc" id="L168">            return msgSrc.getMessage(key, locale, this.nestedArguments.toArray());</span>
+        }
+    }
+
+    /**
+     * Write the message to the page. &lt;p&gt;Can be overridden in subclasses, e.g. for testing purposes.
+     *
+     * @param msg the message to write
+     * @throws java.io.IOException if writing failed
+     */
+    protected void writeMessage(String msg) throws IOException {
+<span class="nc" id="L179">        pageContext.getOut().write(msg);</span>
+<span class="nc" id="L180">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

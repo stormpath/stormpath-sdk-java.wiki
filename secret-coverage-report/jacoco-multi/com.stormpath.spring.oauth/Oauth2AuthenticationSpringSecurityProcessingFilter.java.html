@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Oauth2AuthenticationSpringSecurityProcessingFilter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.spring.oauth</a> &gt; <span class="el_source">Oauth2AuthenticationSpringSecurityProcessingFilter.java</span></div><h1>Oauth2AuthenticationSpringSecurityProcessingFilter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2016 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.spring.oauth;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.servlet.account.AccountResolver;
+import com.stormpath.sdk.servlet.filter.HttpFilter;
+import com.stormpath.spring.security.token.ProviderAuthenticationToken;
+import org.apache.oltu.oauth2.rs.extractor.BearerHeaderTokenExtractor;
+import org.apache.oltu.oauth2.rs.extractor.TokenExtractor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+/**
+ * A pre-authentication filter for OAuth2 protected resources. Extracts an access token token from the incoming request and
+ * uses it to populate the Spring Security context with an {@link com.stormpath.spring.security.token.ProviderAuthenticationToken ProviderAuthenticationToken}.
+ * &lt;p&gt;
+ * Most of this code was taken from &lt;a href=&quot;https://github.com/spring-projects/spring-security-oauth/blob/master/spring-security-oauth2/src/main/java/org/springframework/security/oauth2/provider/authentication/OAuth2AuthenticationProcessingFilter.java&quot;&gt;spring-security-oauth&lt;/a&gt;.&lt;/p&gt;
+ *
+ * @since 1.0.RC8.3
+ */
+<span class="fc" id="L47">public class Oauth2AuthenticationSpringSecurityProcessingFilter extends HttpFilter implements InitializingBean {</span>
+
+<span class="fc" id="L49">    private final static Logger logger = LoggerFactory.getLogger(Oauth2AuthenticationSpringSecurityProcessingFilter.class);</span>
+
+    @Autowired
+    private AuthenticationProvider authenticationProvider;
+
+<span class="fc" id="L54">    private boolean stateless = false;</span>
+
+<span class="fc" id="L56">    private TokenExtractor tokenExtractor = new BearerHeaderTokenExtractor();</span>
+
+    /**
+     * Flag to say that this filter guards stateless resources (default false). Set this to true if the only way the
+     * resource can be accessed is with a token. If false then an incoming cookie can populate the security context and
+     * allow access to a caller that isn't an OAuth2 client.
+     *
+     * @param stateless the flag to set (default true)
+     */
+    public void setStateless(boolean stateless) {
+<span class="nc" id="L66">        this.stateless = stateless;</span>
+<span class="nc" id="L67">    }</span>
+
+    public void afterPropertiesSet() {
+<span class="fc" id="L70">    }</span>
+
+    public void filter(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException,
+            ServletException {
+
+<span class="nc" id="L75">        final boolean debug = logger.isDebugEnabled();</span>
+
+<span class="nc" id="L77">        String accessToken = tokenExtractor.getAccessToken(request);</span>
+
+<span class="nc bnc" id="L79" title="All 2 branches missed.">        if (accessToken == null) {</span>
+<span class="nc bnc" id="L80" title="All 4 branches missed.">            if (stateless &amp;&amp; isAuthenticated()) {</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                if (debug) {</span>
+<span class="nc" id="L82">                    logger.debug(&quot;Clearing security context.&quot;);</span>
+                }
+<span class="nc" id="L84">                SecurityContextHolder.clearContext();</span>
+            }
+<span class="nc bnc" id="L86" title="All 2 branches missed.">            if (debug) {</span>
+<span class="nc" id="L87">                logger.debug(&quot;No token in request, will continue chain.&quot;);</span>
+            }
+        } else {
+<span class="nc" id="L90">            Account account = AccountResolver.INSTANCE.getAccount(request);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">            if (account != null) {</span>
+<span class="nc" id="L92">                Authentication authentication = new ProviderAuthenticationToken(account);</span>
+<span class="nc" id="L93">                authentication = authenticationProvider.authenticate(authentication);</span>
+<span class="nc" id="L94">                SecurityContextHolder.clearContext();</span>
+<span class="nc" id="L95">                SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+            }
+        }
+
+<span class="nc" id="L99">        chain.doFilter(request, response);</span>
+<span class="nc" id="L100">    }</span>
+
+    private boolean isAuthenticated() {
+<span class="nc" id="L103">        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();</span>
+<span class="nc bnc" id="L104" title="All 4 branches missed.">        if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {</span>
+<span class="nc" id="L105">            return false;</span>
+        }
+<span class="nc" id="L107">        return true;</span>
+    }
+
+    public void destroy() {
+<span class="nc" id="L111">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

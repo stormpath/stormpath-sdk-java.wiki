@@ -1,0 +1,840 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>MediaType.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.http</a> &gt; <span class="el_source">MediaType.java</span></div><h1>MediaType.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2013 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.http;
+
+import com.stormpath.sdk.impl.util.LinkedCaseInsensitiveMap;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Collections;
+import com.stormpath.sdk.lang.Strings;
+
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeSet;
+
+/**
+ * @since 0.1, borrowed from the Spring Framework.
+ */
+public class MediaType implements Comparable&lt;MediaType&gt; {
+
+    /**
+     * Public constant media type that includes all media ranges (i.e. &lt;code&gt;&amp;#42;/&amp;#42;&lt;/code&gt;).
+     */
+    public static final MediaType ALL;
+
+    /**
+     * A String equivalent of {@link MediaType#ALL}.
+     */
+    public static final String ALL_VALUE = &quot;*/*&quot;;
+
+    /**
+     *  Public constant media type for {@code application/atom+xml}.
+     */
+    public final static MediaType APPLICATION_ATOM_XML;
+
+    /**
+     * A String equivalent of {@link MediaType#APPLICATION_ATOM_XML}.
+     */
+    public final static String APPLICATION_ATOM_XML_VALUE = &quot;application/atom+xml&quot;;
+
+    /**
+     * Public constant media type for {@code application/x-www-form-urlencoded}.
+     *  */
+    public final static MediaType APPLICATION_FORM_URLENCODED;
+
+    /**
+     * A String equivalent of {@link MediaType#APPLICATION_FORM_URLENCODED}.
+     */
+    public final static String APPLICATION_FORM_URLENCODED_VALUE = &quot;application/x-www-form-urlencoded&quot;;
+
+    /**
+     * Public constant media type for {@code application/json}.
+     * */
+    public final static MediaType APPLICATION_JSON;
+
+    /**
+     * A String equivalent of {@link MediaType#APPLICATION_JSON}.
+     */
+    public final static String APPLICATION_JSON_VALUE = &quot;application/json&quot;;
+
+    /**
+     * Public constant media type for {@code application/octet-stream}.
+     *  */
+    public final static MediaType APPLICATION_OCTET_STREAM;
+
+    /**
+     * A String equivalent of {@link MediaType#APPLICATION_OCTET_STREAM}.
+     */
+    public final static String APPLICATION_OCTET_STREAM_VALUE = &quot;application/octet-stream&quot;;
+
+    /**
+     * Public constant media type for {@code application/xhtml+xml}.
+     *  */
+    public final static MediaType APPLICATION_XHTML_XML;
+
+    /**
+     * A String equivalent of {@link MediaType#APPLICATION_XHTML_XML}.
+     */
+    public final static String APPLICATION_XHTML_XML_VALUE = &quot;application/xhtml+xml&quot;;
+
+    /**
+     * Public constant media type for {@code application/xml}.
+     */
+    public final static MediaType APPLICATION_XML;
+
+    /**
+     * A String equivalent of {@link MediaType#APPLICATION_XML}.
+     */
+    public final static String APPLICATION_XML_VALUE = &quot;application/xml&quot;;
+
+    /**
+     * Public constant media type for {@code image/gif}.
+     */
+    public final static MediaType IMAGE_GIF;
+
+    /**
+     * A String equivalent of {@link MediaType#IMAGE_GIF}.
+     */
+    public final static String IMAGE_GIF_VALUE = &quot;image/gif&quot;;
+
+    /**
+     * Public constant media type for {@code image/jpeg}.
+     */
+    public final static MediaType IMAGE_JPEG;
+
+    /**
+     * A String equivalent of {@link MediaType#IMAGE_JPEG}.
+     */
+    public final static String IMAGE_JPEG_VALUE = &quot;image/jpeg&quot;;
+
+    /**
+     * Public constant media type for {@code image/png}.
+     */
+    public final static MediaType IMAGE_PNG;
+
+    /**
+     * A String equivalent of {@link MediaType#IMAGE_PNG}.
+     */
+    public final static String IMAGE_PNG_VALUE = &quot;image/png&quot;;
+
+    /**
+     * Public constant media type for {@code multipart/form-data}.
+     *  */
+    public final static MediaType MULTIPART_FORM_DATA;
+
+    /**
+     * A String equivalent of {@link MediaType#MULTIPART_FORM_DATA}.
+     */
+    public final static String MULTIPART_FORM_DATA_VALUE = &quot;multipart/form-data&quot;;
+
+    /**
+     * Public constant media type for {@code text/html}.
+     *  */
+    public final static MediaType TEXT_HTML;
+
+    /**
+     * A String equivalent of {@link MediaType#TEXT_HTML}.
+     */
+    public final static String TEXT_HTML_VALUE = &quot;text/html&quot;;
+
+    /**
+     * Public constant media type for {@code text/plain}.
+     *  */
+    public final static MediaType TEXT_PLAIN;
+
+    /**
+     * A String equivalent of {@link MediaType#TEXT_PLAIN}.
+     */
+    public final static String TEXT_PLAIN_VALUE = &quot;text/plain&quot;;
+
+    /**
+     * Public constant media type for {@code text/xml}.
+     *  */
+    public final static MediaType TEXT_XML;
+
+    /**
+     * A String equivalent of {@link MediaType#TEXT_XML}.
+     */
+    public final static String TEXT_XML_VALUE = &quot;text/xml&quot;;
+
+
+    private static final BitSet TOKEN;
+
+    private static final String WILDCARD_TYPE = &quot;*&quot;;
+
+    private static final String PARAM_QUALITY_FACTOR = &quot;q&quot;;
+
+    private static final String PARAM_CHARSET = &quot;charset&quot;;
+
+
+    private final String type;
+
+    private final String subtype;
+
+    private final Map&lt;String, String&gt; parameters;
+
+
+    static {
+        // variable names refer to RFC 2616, section 2.2
+<span class="fc" id="L199">        BitSet ctl = new BitSet(128);</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">        for (int i=0; i &lt;= 31; i++) {</span>
+<span class="fc" id="L201">            ctl.set(i);</span>
+        }
+<span class="fc" id="L203">        ctl.set(127);</span>
+
+<span class="fc" id="L205">        BitSet separators = new BitSet(128);</span>
+<span class="fc" id="L206">        separators.set('(');</span>
+<span class="fc" id="L207">        separators.set(')');</span>
+<span class="fc" id="L208">        separators.set('&lt;');</span>
+<span class="fc" id="L209">        separators.set('&gt;');</span>
+<span class="fc" id="L210">        separators.set('@');</span>
+<span class="fc" id="L211">        separators.set(',');</span>
+<span class="fc" id="L212">        separators.set(';');</span>
+<span class="fc" id="L213">        separators.set(':');</span>
+<span class="fc" id="L214">        separators.set('\\');</span>
+<span class="fc" id="L215">        separators.set('\&quot;');</span>
+<span class="fc" id="L216">        separators.set('/');</span>
+<span class="fc" id="L217">        separators.set('[');</span>
+<span class="fc" id="L218">        separators.set(']');</span>
+<span class="fc" id="L219">        separators.set('?');</span>
+<span class="fc" id="L220">        separators.set('=');</span>
+<span class="fc" id="L221">        separators.set('{');</span>
+<span class="fc" id="L222">        separators.set('}');</span>
+<span class="fc" id="L223">        separators.set(' ');</span>
+<span class="fc" id="L224">        separators.set('\t');</span>
+
+<span class="fc" id="L226">        TOKEN = new BitSet(128);</span>
+<span class="fc" id="L227">        TOKEN.set(0, 128);</span>
+<span class="fc" id="L228">        TOKEN.andNot(ctl);</span>
+<span class="fc" id="L229">        TOKEN.andNot(separators);</span>
+
+<span class="fc" id="L231">        ALL = MediaType.valueOf(ALL_VALUE);</span>
+<span class="fc" id="L232">        APPLICATION_ATOM_XML = MediaType.valueOf(APPLICATION_ATOM_XML_VALUE);</span>
+<span class="fc" id="L233">        APPLICATION_FORM_URLENCODED = MediaType.valueOf(APPLICATION_FORM_URLENCODED_VALUE);</span>
+<span class="fc" id="L234">        APPLICATION_JSON = MediaType.valueOf(APPLICATION_JSON_VALUE);</span>
+<span class="fc" id="L235">        APPLICATION_OCTET_STREAM = MediaType.valueOf(APPLICATION_OCTET_STREAM_VALUE);</span>
+<span class="fc" id="L236">        APPLICATION_XHTML_XML = MediaType.valueOf(APPLICATION_XHTML_XML_VALUE);</span>
+<span class="fc" id="L237">        APPLICATION_XML = MediaType.valueOf(APPLICATION_XML_VALUE);</span>
+<span class="fc" id="L238">        IMAGE_GIF = MediaType.valueOf(IMAGE_GIF_VALUE);</span>
+<span class="fc" id="L239">        IMAGE_JPEG = MediaType.valueOf(IMAGE_JPEG_VALUE);</span>
+<span class="fc" id="L240">        IMAGE_PNG = MediaType.valueOf(IMAGE_PNG_VALUE);</span>
+<span class="fc" id="L241">        MULTIPART_FORM_DATA = MediaType.valueOf(MULTIPART_FORM_DATA_VALUE);</span>
+<span class="fc" id="L242">        TEXT_HTML = MediaType.valueOf(TEXT_HTML_VALUE);</span>
+<span class="fc" id="L243">        TEXT_PLAIN = MediaType.valueOf(TEXT_PLAIN_VALUE);</span>
+<span class="fc" id="L244">        TEXT_XML = MediaType.valueOf(TEXT_XML_VALUE);</span>
+    }
+
+
+    /**
+     * Create a new {@code MediaType} for the given primary type.
+     * &lt;p&gt;The {@linkplain #getSubtype() subtype} is set to &lt;code&gt;&amp;#42;&lt;/code&gt;, parameters empty.
+     * @param type the primary type
+     * @throws IllegalArgumentException if any of the parameters contain illegal characters
+     */
+    public MediaType(String type) {
+<span class="nc" id="L255">        this(type, WILDCARD_TYPE);</span>
+<span class="nc" id="L256">    }</span>
+
+    /**
+     * Create a new {@code MediaType} for the given primary type and subtype.
+     * &lt;p&gt;The parameters are empty.
+     * @param type the primary type
+     * @param subtype the subtype
+     * @throws IllegalArgumentException if any of the parameters contain illegal characters
+     */
+    public MediaType(String type, String subtype) {
+<span class="nc" id="L266">        this(type, subtype, java.util.Collections.&lt;String, String&gt;emptyMap());</span>
+<span class="nc" id="L267">    }</span>
+
+    /**
+     * Create a new {@code MediaType} for the given type, subtype, and character set.
+     * @param type the primary type
+     * @param subtype the subtype
+     * @param charSet the character set
+     * @throws IllegalArgumentException if any of the parameters contain illegal characters
+     */
+    public MediaType(String type, String subtype, Charset charSet) {
+<span class="nc" id="L277">        this(type, subtype, java.util.Collections.singletonMap(PARAM_CHARSET, charSet.name()));</span>
+<span class="nc" id="L278">    }</span>
+
+    /**
+     * Create a new {@code MediaType} for the given type, subtype, and quality value.
+     *
+     * @param type the primary type
+     * @param subtype the subtype
+     * @param qualityValue the quality value
+     * @throws IllegalArgumentException if any of the parameters contain illegal characters
+     */
+    public MediaType(String type, String subtype, double qualityValue) {
+<span class="nc" id="L289">        this(type, subtype, java.util.Collections.singletonMap(PARAM_QUALITY_FACTOR, Double.toString(qualityValue)));</span>
+<span class="nc" id="L290">    }</span>
+
+    /**
+     * Copy-constructor that copies the type and subtype of the given {@code MediaType},
+     * and allows for different parameter.
+     * @param other the other media type
+     * @param parameters the parameters, may be &lt;code&gt;null&lt;/code&gt;
+     * @throws IllegalArgumentException if any of the parameters contain illegal characters
+     */
+    public MediaType(MediaType other, Map&lt;String, String&gt; parameters) {
+<span class="nc" id="L300">        this(other.getType(), other.getSubtype(), parameters);</span>
+<span class="nc" id="L301">    }</span>
+
+    /**
+     * Create a new {@code MediaType} for the given type, subtype, and parameters.
+     * @param type the primary type
+     * @param subtype the subtype
+     * @param parameters the parameters, may be &lt;code&gt;null&lt;/code&gt;
+     * @throws IllegalArgumentException if any of the parameters contain illegal characters
+     */
+<span class="fc" id="L310">    public MediaType(String type, String subtype, Map&lt;String, String&gt; parameters) {</span>
+<span class="fc" id="L311">        Assert.hasLength(type, &quot;'type' must not be empty&quot;);</span>
+<span class="fc" id="L312">        Assert.hasLength(subtype, &quot;'subtype' must not be empty&quot;);</span>
+<span class="fc" id="L313">        checkToken(type);</span>
+<span class="fc" id="L314">        checkToken(subtype);</span>
+<span class="fc" id="L315">        this.type = type.toLowerCase(Locale.ENGLISH);</span>
+<span class="fc" id="L316">        this.subtype = subtype.toLowerCase(Locale.ENGLISH);</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        if (!Collections.isEmpty(parameters)) {</span>
+<span class="fc" id="L318">            Map&lt;String, String&gt; m = new LinkedCaseInsensitiveMap&lt;String&gt;(parameters.size(), Locale.ENGLISH);</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">            for (Map.Entry&lt;String, String&gt; entry : parameters.entrySet()) {</span>
+<span class="fc" id="L320">                String attribute = entry.getKey();</span>
+<span class="fc" id="L321">                String value = entry.getValue();</span>
+<span class="fc" id="L322">                checkParameters(attribute, value);</span>
+<span class="fc" id="L323">                m.put(attribute, unquote(value));</span>
+<span class="fc" id="L324">            }</span>
+<span class="fc" id="L325">            this.parameters = java.util.Collections.unmodifiableMap(m);</span>
+<span class="fc" id="L326">        }</span>
+        else {
+<span class="fc" id="L328">            this.parameters = java.util.Collections.emptyMap();</span>
+        }
+<span class="fc" id="L330">    }</span>
+
+    /**
+     * Checks the given token string for illegal characters, as defined in RFC 2616, section 2.2.
+     * @throws IllegalArgumentException in case of illegal characters
+     * @see &lt;a href=&quot;http://tools.ietf.org/html/rfc2616#section-2.2&quot;&gt;HTTP 1.1, section 2.2&lt;/a&gt;
+     */
+    private void checkToken(String s) {
+<span class="fc bfc" id="L338" title="All 2 branches covered.">        for (int i=0; i &lt; s.length(); i++ ) {</span>
+<span class="fc" id="L339">            char ch = s.charAt(i);</span>
+<span class="pc bpc" id="L340" title="1 of 2 branches missed.">            if (!TOKEN.get(ch)) {</span>
+<span class="nc" id="L341">                throw new IllegalArgumentException(&quot;Invalid token character '&quot; + ch + &quot;' in token \&quot;&quot; + s + &quot;\&quot;&quot;);</span>
+            }
+        }
+<span class="fc" id="L344">    }</span>
+
+    private void checkParameters(String attribute, String value) {
+<span class="fc" id="L347">        Assert.hasLength(attribute, &quot;parameter attribute must not be empty&quot;);</span>
+<span class="fc" id="L348">        Assert.hasLength(value, &quot;parameter value must not be empty&quot;);</span>
+<span class="fc" id="L349">        checkToken(attribute);</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        if (PARAM_QUALITY_FACTOR.equals(attribute)) {</span>
+<span class="nc" id="L351">            value = unquote(value);</span>
+<span class="nc" id="L352">            double d = Double.parseDouble(value);</span>
+<span class="nc bnc" id="L353" title="All 4 branches missed.">            Assert.isTrue(d &gt;= 0D &amp;&amp; d &lt;= 1D,</span>
+                    &quot;Invalid quality value \&quot;&quot; + value + &quot;\&quot;: should be between 0.0 and 1.0&quot;);
+<span class="nc" id="L355">        }</span>
+<span class="pc bpc" id="L356" title="1 of 2 branches missed.">        else if (PARAM_CHARSET.equals(attribute)) {</span>
+<span class="fc" id="L357">            value = unquote(value);</span>
+<span class="fc" id="L358">            Charset.forName(value);</span>
+        }
+<span class="nc bnc" id="L360" title="All 2 branches missed.">        else if (!isQuotedString(value)) {</span>
+<span class="nc" id="L361">            checkToken(value);</span>
+        }
+<span class="fc" id="L363">    }</span>
+
+    private boolean isQuotedString(String s) {
+<span class="pc bpc" id="L366" title="4 of 6 branches missed.">        return s.length() &gt; 1 &amp;&amp; s.startsWith(&quot;\&quot;&quot;) &amp;&amp; s.endsWith(&quot;\&quot;&quot;) ;</span>
+    }
+
+    private String unquote(String s) {
+<span class="pc bpc" id="L370" title="1 of 2 branches missed.">        if (s == null) {</span>
+<span class="nc" id="L371">            return null;</span>
+        }
+<span class="pc bpc" id="L373" title="1 of 2 branches missed.">        return isQuotedString(s) ? s.substring(1, s.length() - 1) : s;</span>
+    }
+
+    /**
+     * Return the primary type.
+     */
+    public String getType() {
+<span class="fc" id="L380">        return this.type;</span>
+    }
+
+    /**
+     * Indicates whether the {@linkplain #getType() type} is the wildcard character &lt;code&gt;&amp;#42;&lt;/code&gt; or not.
+     */
+    public boolean isWildcardType() {
+<span class="fc" id="L387">        return WILDCARD_TYPE.equals(type);</span>
+    }
+
+    /**
+     * Return the subtype.
+     */
+    public String getSubtype() {
+<span class="nc" id="L394">        return this.subtype;</span>
+    }
+
+    /**
+     * Indicates whether the {@linkplain #getSubtype() subtype} is the wildcard character &lt;code&gt;&amp;#42;&lt;/code&gt; or not.
+     * @return whether the subtype is &lt;code&gt;&amp;#42;&lt;/code&gt;
+     */
+    public boolean isWildcardSubtype() {
+<span class="fc" id="L402">        return WILDCARD_TYPE.equals(subtype);</span>
+    }
+
+    /**
+     * Indicates whether this media type is concrete, i.e. whether neither the type or subtype is a wildcard
+     * character &lt;code&gt;&amp;#42;&lt;/code&gt;.
+     * @return whether this media type is concrete
+     */
+    public boolean isConcrete() {
+<span class="nc bnc" id="L411" title="All 4 branches missed.">        return !isWildcardType() &amp;&amp; !isWildcardSubtype();</span>
+    }
+
+    /**
+     * Return the character set, as indicated by a &lt;code&gt;charset&lt;/code&gt; parameter, if any.
+     * @return the character set; or &lt;code&gt;null&lt;/code&gt; if not available
+     */
+    public Charset getCharSet() {
+<span class="nc" id="L419">        String charSet = getParameter(PARAM_CHARSET);</span>
+<span class="nc bnc" id="L420" title="All 2 branches missed.">        return (charSet != null ? Charset.forName(charSet) : null);</span>
+    }
+
+    /**
+     * Return the quality value, as indicated by a &lt;code&gt;q&lt;/code&gt; parameter, if any.
+     * Defaults to &lt;code&gt;1.0&lt;/code&gt;.
+     * @return the quality factory
+     */
+    public double getQualityValue() {
+<span class="nc" id="L429">        String qualityFactory = getParameter(PARAM_QUALITY_FACTOR);</span>
+<span class="nc bnc" id="L430" title="All 2 branches missed.">        return (qualityFactory != null ? Double.parseDouble(qualityFactory) : 1D);</span>
+    }
+
+    /**
+     * Return a generic parameter value, given a parameter name.
+     * @param name the parameter name
+     * @return the parameter value; or &lt;code&gt;null&lt;/code&gt; if not present
+     */
+    public String getParameter(String name) {
+<span class="nc" id="L439">        return this.parameters.get(name);</span>
+    }
+
+    /**
+     * Indicate whether this {@code MediaType} includes the given media type.
+     * &lt;p&gt;For instance, {@code text/*} includes {@code text/plain} and {@code text/html}, and {@code application/*+xml}
+     * includes {@code application/soap+xml}, etc. This method is &lt;b&gt;not&lt;/b&gt; symmetric.
+     * @param other the reference media type with which to compare
+     * @return &lt;code&gt;true&lt;/code&gt; if this media type includes the given media type; &lt;code&gt;false&lt;/code&gt; otherwise
+     */
+    public boolean includes(MediaType other) {
+<span class="nc bnc" id="L450" title="All 2 branches missed.">        if (other == null) {</span>
+<span class="nc" id="L451">            return false;</span>
+        }
+<span class="nc bnc" id="L453" title="All 2 branches missed.">        if (this.isWildcardType()) {</span>
+            // */* includes anything
+<span class="nc" id="L455">            return true;</span>
+        }
+<span class="nc bnc" id="L457" title="All 2 branches missed.">        else if (this.type.equals(other.type)) {</span>
+<span class="nc bnc" id="L458" title="All 4 branches missed.">            if (this.subtype.equals(other.subtype) || this.isWildcardSubtype()) {</span>
+<span class="nc" id="L459">                return true;</span>
+            }
+            // application/*+xml includes application/soap+xml
+<span class="nc" id="L462">            int thisPlusIdx = this.subtype.indexOf('+');</span>
+<span class="nc" id="L463">            int otherPlusIdx = other.subtype.indexOf('+');</span>
+<span class="nc bnc" id="L464" title="All 4 branches missed.">            if (thisPlusIdx != -1 &amp;&amp; otherPlusIdx != -1) {</span>
+<span class="nc" id="L465">                String thisSubtypeNoSuffix = this.subtype.substring(0, thisPlusIdx);</span>
+<span class="nc" id="L466">                String thisSubtypeSuffix = this.subtype.substring(thisPlusIdx + 1);</span>
+<span class="nc" id="L467">                String otherSubtypeSuffix = other.subtype.substring(otherPlusIdx + 1);</span>
+<span class="nc bnc" id="L468" title="All 4 branches missed.">                if (thisSubtypeSuffix.equals(otherSubtypeSuffix) &amp;&amp; WILDCARD_TYPE.equals(thisSubtypeNoSuffix)) {</span>
+<span class="nc" id="L469">                    return true;</span>
+                }
+            }
+        }
+<span class="nc" id="L473">        return false;</span>
+    }
+
+    /**
+     * Indicate whether this {@code MediaType} is compatible with the given media type.
+     * &lt;p&gt;For instance, {@code text/*} is compatible with {@code text/plain}, {@code text/html}, and vice versa.
+     * In effect, this method is similar to {@link #includes(MediaType)}, except that it &lt;b&gt;is&lt;/b&gt; symmetric.
+     * @param other the reference media type with which to compare
+     * @return &lt;code&gt;true&lt;/code&gt; if this media type is compatible with the given media type; &lt;code&gt;false&lt;/code&gt; otherwise
+     */
+    public boolean isCompatibleWith(MediaType other) {
+<span class="nc bnc" id="L484" title="All 2 branches missed.">        if (other == null) {</span>
+<span class="nc" id="L485">            return false;</span>
+        }
+<span class="nc bnc" id="L487" title="All 4 branches missed.">        if (isWildcardType() || other.isWildcardType()) {</span>
+<span class="nc" id="L488">            return true;</span>
+        }
+<span class="nc bnc" id="L490" title="All 2 branches missed.">        else if (this.type.equals(other.type)) {</span>
+<span class="nc bnc" id="L491" title="All 6 branches missed.">            if (this.subtype.equals(other.subtype) || this.isWildcardSubtype() || other.isWildcardSubtype()) {</span>
+<span class="nc" id="L492">                return true;</span>
+            }
+            // application/*+xml is compatible with application/soap+xml, and vice-versa
+<span class="nc" id="L495">            int thisPlusIdx = this.subtype.indexOf('+');</span>
+<span class="nc" id="L496">            int otherPlusIdx = other.subtype.indexOf('+');</span>
+<span class="nc bnc" id="L497" title="All 4 branches missed.">            if (thisPlusIdx != -1 &amp;&amp; otherPlusIdx != -1) {</span>
+<span class="nc" id="L498">                String thisSubtypeNoSuffix = this.subtype.substring(0, thisPlusIdx);</span>
+<span class="nc" id="L499">                String otherSubtypeNoSuffix = other.subtype.substring(0, otherPlusIdx);</span>
+
+<span class="nc" id="L501">                String thisSubtypeSuffix = this.subtype.substring(thisPlusIdx + 1);</span>
+<span class="nc" id="L502">                String otherSubtypeSuffix = other.subtype.substring(otherPlusIdx + 1);</span>
+
+<span class="nc bnc" id="L504" title="All 2 branches missed.">                if (thisSubtypeSuffix.equals(otherSubtypeSuffix) &amp;&amp;</span>
+<span class="nc bnc" id="L505" title="All 4 branches missed.">                        (WILDCARD_TYPE.equals(thisSubtypeNoSuffix) || WILDCARD_TYPE.equals(otherSubtypeNoSuffix))) {</span>
+<span class="nc" id="L506">                    return true;</span>
+                }
+            }
+        }
+<span class="nc" id="L510">        return false;</span>
+    }
+
+    /**
+     * Compares this {@code MediaType} to another alphabetically.
+     * @param other media type to compare to
+     * @see #sortBySpecificity(java.util.List)
+     */
+    public int compareTo(MediaType other) {
+<span class="nc" id="L519">        int comp = this.type.compareToIgnoreCase(other.type);</span>
+<span class="nc bnc" id="L520" title="All 2 branches missed.">        if (comp != 0) {</span>
+<span class="nc" id="L521">            return comp;</span>
+        }
+<span class="nc" id="L523">        comp = this.subtype.compareToIgnoreCase(other.subtype);</span>
+<span class="nc bnc" id="L524" title="All 2 branches missed.">        if (comp != 0) {</span>
+<span class="nc" id="L525">            return comp;</span>
+        }
+<span class="nc" id="L527">        comp = this.parameters.size() - other.parameters.size();</span>
+<span class="nc bnc" id="L528" title="All 2 branches missed.">        if (comp != 0) {</span>
+<span class="nc" id="L529">            return comp;</span>
+        }
+<span class="nc" id="L531">        TreeSet&lt;String&gt; thisAttributes = new TreeSet&lt;String&gt;(String.CASE_INSENSITIVE_ORDER);</span>
+<span class="nc" id="L532">        thisAttributes.addAll(this.parameters.keySet());</span>
+<span class="nc" id="L533">        TreeSet&lt;String&gt; otherAttributes = new TreeSet&lt;String&gt;(String.CASE_INSENSITIVE_ORDER);</span>
+<span class="nc" id="L534">        otherAttributes.addAll(other.parameters.keySet());</span>
+<span class="nc" id="L535">        Iterator&lt;String&gt; thisAttributesIterator = thisAttributes.iterator();</span>
+<span class="nc" id="L536">        Iterator&lt;String&gt; otherAttributesIterator = otherAttributes.iterator();</span>
+<span class="nc bnc" id="L537" title="All 2 branches missed.">        while (thisAttributesIterator.hasNext()) {</span>
+<span class="nc" id="L538">            String thisAttribute = thisAttributesIterator.next();</span>
+<span class="nc" id="L539">            String otherAttribute = otherAttributesIterator.next();</span>
+<span class="nc" id="L540">            comp = thisAttribute.compareToIgnoreCase(otherAttribute);</span>
+<span class="nc bnc" id="L541" title="All 2 branches missed.">            if (comp != 0) {</span>
+<span class="nc" id="L542">                return comp;</span>
+            }
+<span class="nc" id="L544">            String thisValue = this.parameters.get(thisAttribute);</span>
+<span class="nc" id="L545">            String otherValue = other.parameters.get(otherAttribute);</span>
+<span class="nc bnc" id="L546" title="All 2 branches missed.">            if (otherValue == null) {</span>
+<span class="nc" id="L547">                otherValue = &quot;&quot;;</span>
+            }
+<span class="nc" id="L549">            comp = thisValue.compareTo(otherValue);</span>
+<span class="nc bnc" id="L550" title="All 2 branches missed.">            if (comp != 0) {</span>
+<span class="nc" id="L551">                return comp;</span>
+            }
+<span class="nc" id="L553">        }</span>
+<span class="nc" id="L554">        return 0;</span>
+    }
+
+    @Override
+    public boolean equals(Object other) {
+<span class="pc bpc" id="L559" title="1 of 2 branches missed.">        if (this == other) {</span>
+<span class="nc" id="L560">            return true;</span>
+        }
+<span class="pc bpc" id="L562" title="1 of 2 branches missed.">        if (!(other instanceof MediaType)) {</span>
+<span class="nc" id="L563">            return false;</span>
+        }
+<span class="fc" id="L565">        MediaType otherType = (MediaType) other;</span>
+<span class="pc bpc" id="L566" title="2 of 4 branches missed.">        return (this.type.equalsIgnoreCase(otherType.type) &amp;&amp; this.subtype.equalsIgnoreCase(otherType.subtype) &amp;&amp;</span>
+<span class="pc bpc" id="L567" title="1 of 2 branches missed.">                this.parameters.equals(otherType.parameters));</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L572">        int result = this.type.hashCode();</span>
+<span class="nc" id="L573">        result = 31 * result + this.subtype.hashCode();</span>
+<span class="nc" id="L574">        result = 31 * result + this.parameters.hashCode();</span>
+<span class="nc" id="L575">        return result;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L580">        StringBuilder builder = new StringBuilder();</span>
+<span class="fc" id="L581">        appendTo(builder);</span>
+<span class="fc" id="L582">        return builder.toString();</span>
+    }
+
+    private void appendTo(StringBuilder builder) {
+<span class="fc" id="L586">        builder.append(this.type);</span>
+<span class="fc" id="L587">        builder.append('/');</span>
+<span class="fc" id="L588">        builder.append(this.subtype);</span>
+<span class="fc" id="L589">        appendTo(this.parameters, builder);</span>
+<span class="fc" id="L590">    }</span>
+
+    private void appendTo(Map&lt;String, String&gt; map, StringBuilder builder) {
+<span class="fc bfc" id="L593" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; entry : map.entrySet()) {</span>
+<span class="fc" id="L594">            builder.append(';');</span>
+<span class="fc" id="L595">            builder.append(entry.getKey());</span>
+<span class="fc" id="L596">            builder.append('=');</span>
+<span class="fc" id="L597">            builder.append(entry.getValue());</span>
+<span class="fc" id="L598">        }</span>
+<span class="fc" id="L599">    }</span>
+
+
+    /**
+     * Parse the given String value into a {@code MediaType} object,
+     * with this method name following the 'valueOf' naming convention
+     *
+     * @see #parseMediaType(String)
+     */
+    public static MediaType valueOf(String value) {
+<span class="fc" id="L609">        return parseMediaType(value);</span>
+    }
+
+    /**
+     * Parse the given String into a single {@code MediaType}.
+     * @param mediaType the string to parse
+     * @return the media type
+     * @throws IllegalArgumentException if the string cannot be parsed
+     */
+    public static MediaType parseMediaType(String mediaType) {
+<span class="fc" id="L619">        Assert.hasLength(mediaType, &quot;'mediaType' must not be empty&quot;);</span>
+<span class="fc" id="L620">        String[] parts = Strings.tokenizeToStringArray(mediaType, &quot;;&quot;);</span>
+
+<span class="fc" id="L622">        String fullType = parts[0].trim();</span>
+        // java.net.HttpURLConnection returns a *; q=.2 Accept header
+<span class="pc bpc" id="L624" title="1 of 2 branches missed.">        if (WILDCARD_TYPE.equals(fullType)) {</span>
+<span class="nc" id="L625">            fullType = &quot;*/*&quot;;</span>
+        }
+<span class="fc" id="L627">        int subIndex = fullType.indexOf('/');</span>
+<span class="pc bpc" id="L628" title="1 of 2 branches missed.">        if (subIndex == -1) {</span>
+<span class="nc" id="L629">            throw new IllegalArgumentException(&quot;\&quot;&quot; + mediaType + &quot;\&quot; does not contain '/'&quot;);</span>
+        }
+<span class="pc bpc" id="L631" title="1 of 2 branches missed.">        if (subIndex == fullType.length() - 1) {</span>
+<span class="nc" id="L632">            throw new IllegalArgumentException(&quot;\&quot;&quot; + mediaType + &quot;\&quot; does not contain subtype after '/'&quot;);</span>
+        }
+<span class="fc" id="L634">        String type = fullType.substring(0, subIndex);</span>
+<span class="fc" id="L635">        String subtype = fullType.substring(subIndex + 1, fullType.length());</span>
+<span class="pc bpc" id="L636" title="1 of 4 branches missed.">        if (WILDCARD_TYPE.equals(type) &amp;&amp; !WILDCARD_TYPE.equals(subtype)) {</span>
+<span class="nc" id="L637">            throw new IllegalArgumentException(&quot;A wildcard type is legal only in '*/*' (all media types).&quot;);</span>
+        }
+
+<span class="fc" id="L640">        Map&lt;String, String&gt; parameters = null;</span>
+<span class="fc bfc" id="L641" title="All 2 branches covered.">        if (parts.length &gt; 1) {</span>
+<span class="fc" id="L642">            parameters = new LinkedHashMap&lt;String, String&gt;(parts.length - 1);</span>
+<span class="fc bfc" id="L643" title="All 2 branches covered.">            for (int i = 1; i &lt; parts.length; i++) {</span>
+<span class="fc" id="L644">                String parameter = parts[i];</span>
+<span class="fc" id="L645">                int eqIndex = parameter.indexOf('=');</span>
+<span class="pc bpc" id="L646" title="1 of 2 branches missed.">                if (eqIndex != -1) {</span>
+<span class="fc" id="L647">                    String attribute = parameter.substring(0, eqIndex);</span>
+<span class="fc" id="L648">                    String value = parameter.substring(eqIndex + 1, parameter.length());</span>
+<span class="fc" id="L649">                    parameters.put(attribute, value);</span>
+                }
+            }
+        }
+
+<span class="fc" id="L654">        return new MediaType(type, subtype, parameters);</span>
+    }
+
+
+    /**
+     * Parse the given, comma-separated string into a list of {@code MediaType} objects.
+     * &lt;p&gt;This method can be used to parse an Accept or Content-Type header.
+     * @param mediaTypes the string to parse
+     * @return the list of media types
+     * @throws IllegalArgumentException if the string cannot be parsed
+     */
+    public static List&lt;MediaType&gt; parseMediaTypes(String mediaTypes) {
+<span class="nc bnc" id="L666" title="All 2 branches missed.">        if (!Strings.hasLength(mediaTypes)) {</span>
+<span class="nc" id="L667">            return java.util.Collections.emptyList();</span>
+        }
+<span class="nc" id="L669">        String[] tokens = mediaTypes.split(&quot;,\\s*&quot;);</span>
+<span class="nc" id="L670">        List&lt;MediaType&gt; result = new ArrayList&lt;MediaType&gt;(tokens.length);</span>
+<span class="nc bnc" id="L671" title="All 2 branches missed.">        for (String token : tokens) {</span>
+<span class="nc" id="L672">            result.add(parseMediaType(token));</span>
+        }
+<span class="nc" id="L674">        return result;</span>
+    }
+
+    /**
+     * Return a string representation of the given list of {@code MediaType} objects.
+     * &lt;p&gt;This method can be used to for an {@code Accept} or {@code Content-Type} header.
+     * @param mediaTypes the string to parse
+     * @return the list of media types
+     * @throws IllegalArgumentException if the String cannot be parsed
+     */
+    public static String toString(Collection&lt;MediaType&gt; mediaTypes) {
+<span class="fc" id="L685">        StringBuilder builder = new StringBuilder();</span>
+<span class="fc bfc" id="L686" title="All 2 branches covered.">        for (Iterator&lt;MediaType&gt; iterator = mediaTypes.iterator(); iterator.hasNext();) {</span>
+<span class="fc" id="L687">            MediaType mediaType = iterator.next();</span>
+<span class="fc" id="L688">            mediaType.appendTo(builder);</span>
+<span class="pc bpc" id="L689" title="1 of 2 branches missed.">            if (iterator.hasNext()) {</span>
+<span class="nc" id="L690">                builder.append(&quot;, &quot;);</span>
+            }
+<span class="fc" id="L692">        }</span>
+<span class="fc" id="L693">        return builder.toString();</span>
+    }
+
+    /**
+     * Sorts the given list of {@code MediaType} objects by specificity.
+     * &lt;p&gt;Given two media types:
+     * &lt;ol&gt;
+     *   &lt;li&gt;if either media type has a {@linkplain #isWildcardType() wildcard type}, then the media type without the
+     *   wildcard is ordered before the other.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have different {@linkplain #getType() types}, then they are considered equal and
+     *   remain their current order.&lt;/li&gt;
+     *   &lt;li&gt;if either media type has a {@linkplain #isWildcardSubtype() wildcard subtype}, then the media type without
+     *   the wildcard is sorted before the other.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have different {@linkplain #getSubtype() subtypes}, then they are considered equal
+     *   and remain their current order.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have different {@linkplain #getQualityValue() quality value}, then the media type
+     *   with the highest quality value is ordered before the other.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have a different amount of {@linkplain #getParameter(String) parameters}, then the
+     *   media type with the most parameters is ordered before the other.&lt;/li&gt;
+     * &lt;/ol&gt;
+     * &lt;p&gt;For example:
+     * &lt;blockquote&gt;audio/basic &amp;lt; audio/* &amp;lt; *&amp;#047;*&lt;/blockquote&gt;
+     * &lt;blockquote&gt;audio/* &amp;lt; audio/*;q=0.7; audio/*;q=0.3&lt;/blockquote&gt;
+     * &lt;blockquote&gt;audio/basic;level=1 &amp;lt; audio/basic&lt;/blockquote&gt;
+     * &lt;blockquote&gt;audio/basic == text/html&lt;/blockquote&gt;
+     * &lt;blockquote&gt;audio/basic == audio/wave&lt;/blockquote&gt;
+     * @param mediaTypes the list of media types to be sorted
+     * @see &lt;a href=&quot;http://tools.ietf.org/html/rfc2616#section-14.1&quot;&gt;HTTP 1.1, section 14.1&lt;/a&gt;
+     */
+    public static void sortBySpecificity(List&lt;MediaType&gt; mediaTypes) {
+<span class="nc" id="L723">        Assert.notNull(mediaTypes, &quot;'mediaTypes' must not be null&quot;);</span>
+<span class="nc bnc" id="L724" title="All 2 branches missed.">        if (mediaTypes.size() &gt; 1) {</span>
+<span class="nc" id="L725">            java.util.Collections.sort(mediaTypes, SPECIFICITY_COMPARATOR);</span>
+        }
+<span class="nc" id="L727">    }</span>
+
+    /**
+     * Sorts the given list of {@code MediaType} objects by quality value.
+     * &lt;p&gt;Given two media types:
+     * &lt;ol&gt;
+     *   &lt;li&gt;if the two media types have different {@linkplain #getQualityValue() quality value}, then the media type
+     *   with the highest quality value is ordered before the other.&lt;/li&gt;
+     *   &lt;li&gt;if either media type has a {@linkplain #isWildcardType() wildcard type}, then the media type without the
+     *   wildcard is ordered before the other.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have different {@linkplain #getType() types}, then they are considered equal and
+     *   remain their current order.&lt;/li&gt;
+     *   &lt;li&gt;if either media type has a {@linkplain #isWildcardSubtype() wildcard subtype}, then the media type without
+     *   the wildcard is sorted before the other.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have different {@linkplain #getSubtype() subtypes}, then they are considered equal
+     *   and remain their current order.&lt;/li&gt;
+     *   &lt;li&gt;if the two media types have a different amount of {@linkplain #getParameter(String) parameters}, then the
+     *   media type with the most parameters is ordered before the other.&lt;/li&gt;
+     * &lt;/ol&gt;
+     * @param mediaTypes the list of media types to be sorted
+     * @see #getQualityValue()
+     */
+    public static void sortByQualityValue(List&lt;MediaType&gt; mediaTypes) {
+<span class="nc" id="L750">        Assert.notNull(mediaTypes, &quot;'mediaTypes' must not be null&quot;);</span>
+<span class="nc bnc" id="L751" title="All 2 branches missed.">        if (mediaTypes.size() &gt; 1) {</span>
+<span class="nc" id="L752">            java.util.Collections.sort(mediaTypes, QUALITY_VALUE_COMPARATOR);</span>
+        }
+<span class="nc" id="L754">    }</span>
+
+
+    /**
+     * Comparator used by {@link #sortBySpecificity(List)}.
+     */
+<span class="fc" id="L760">    public static final Comparator&lt;MediaType&gt; SPECIFICITY_COMPARATOR = new Comparator&lt;MediaType&gt;() {</span>
+
+        public int compare(MediaType mediaType1, MediaType mediaType2) {
+<span class="nc bnc" id="L763" title="All 4 branches missed.">            if (mediaType1.isWildcardType() &amp;&amp; !mediaType2.isWildcardType()) { // */* &lt; audio/*</span>
+<span class="nc" id="L764">                return 1;</span>
+            }
+<span class="nc bnc" id="L766" title="All 4 branches missed.">            else if (mediaType2.isWildcardType() &amp;&amp; !mediaType1.isWildcardType()) { // audio/* &gt; */*</span>
+<span class="nc" id="L767">                return -1;</span>
+            }
+<span class="nc bnc" id="L769" title="All 2 branches missed.">            else if (!mediaType1.getType().equals(mediaType2.getType())) { // audio/basic == text/html</span>
+<span class="nc" id="L770">                return 0;</span>
+            }
+            else { // mediaType1.getType().equals(mediaType2.getType())
+<span class="nc bnc" id="L773" title="All 4 branches missed.">                if (mediaType1.isWildcardSubtype() &amp;&amp; !mediaType2.isWildcardSubtype()) { // audio/* &lt; audio/basic</span>
+<span class="nc" id="L774">                    return 1;</span>
+                }
+<span class="nc bnc" id="L776" title="All 4 branches missed.">                else if (mediaType2.isWildcardSubtype() &amp;&amp; !mediaType1.isWildcardSubtype()) { // audio/basic &gt; audio/*</span>
+<span class="nc" id="L777">                    return -1;</span>
+                }
+<span class="nc bnc" id="L779" title="All 2 branches missed.">                else if (!mediaType1.getSubtype().equals(mediaType2.getSubtype())) { // audio/basic == audio/wave</span>
+<span class="nc" id="L780">                    return 0;</span>
+                }
+                else { // mediaType2.getSubtype().equals(mediaType2.getSubtype())
+<span class="nc" id="L783">                    double quality1 = mediaType1.getQualityValue();</span>
+<span class="nc" id="L784">                    double quality2 = mediaType2.getQualityValue();</span>
+<span class="nc" id="L785">                    int qualityComparison = Double.compare(quality2, quality1);</span>
+<span class="nc bnc" id="L786" title="All 2 branches missed.">                    if (qualityComparison != 0) {</span>
+<span class="nc" id="L787">                        return qualityComparison;  // audio/*;q=0.7 &lt; audio/*;q=0.3</span>
+                    }
+                    else {
+<span class="nc" id="L790">                        int paramsSize1 = mediaType1.parameters.size();</span>
+<span class="nc" id="L791">                        int paramsSize2 = mediaType2.parameters.size();</span>
+<span class="nc bnc" id="L792" title="All 4 branches missed.">                        return (paramsSize2 &lt; paramsSize1 ? -1 : (paramsSize2 == paramsSize1 ? 0 : 1)); // audio/basic;level=1 &lt; audio/basic</span>
+                    }
+                }
+            }
+        }
+    };
+
+
+    /**
+     * Comparator used by {@link #sortByQualityValue(List)}.
+     */
+<span class="fc" id="L803">    public static final Comparator&lt;MediaType&gt; QUALITY_VALUE_COMPARATOR = new Comparator&lt;MediaType&gt;() {</span>
+
+        public int compare(MediaType mediaType1, MediaType mediaType2) {
+<span class="nc" id="L806">            double quality1 = mediaType1.getQualityValue();</span>
+<span class="nc" id="L807">            double quality2 = mediaType2.getQualityValue();</span>
+<span class="nc" id="L808">            int qualityComparison = Double.compare(quality2, quality1);</span>
+<span class="nc bnc" id="L809" title="All 2 branches missed.">            if (qualityComparison != 0) {</span>
+<span class="nc" id="L810">                return qualityComparison;  // audio/*;q=0.7 &lt; audio/*;q=0.3</span>
+            }
+<span class="nc bnc" id="L812" title="All 4 branches missed.">            else if (mediaType1.isWildcardType() &amp;&amp; !mediaType2.isWildcardType()) { // */* &lt; audio/*</span>
+<span class="nc" id="L813">                return 1;</span>
+            }
+<span class="nc bnc" id="L815" title="All 4 branches missed.">            else if (mediaType2.isWildcardType() &amp;&amp; !mediaType1.isWildcardType()) { // audio/* &gt; */*</span>
+<span class="nc" id="L816">                return -1;</span>
+            }
+<span class="nc bnc" id="L818" title="All 2 branches missed.">            else if (!mediaType1.getType().equals(mediaType2.getType())) { // audio/basic == text/html</span>
+<span class="nc" id="L819">                return 0;</span>
+            }
+            else { // mediaType1.getType().equals(mediaType2.getType())
+<span class="nc bnc" id="L822" title="All 4 branches missed.">                if (mediaType1.isWildcardSubtype() &amp;&amp; !mediaType2.isWildcardSubtype()) { // audio/* &lt; audio/basic</span>
+<span class="nc" id="L823">                    return 1;</span>
+                }
+<span class="nc bnc" id="L825" title="All 4 branches missed.">                else if (mediaType2.isWildcardSubtype() &amp;&amp; !mediaType1.isWildcardSubtype()) { // audio/basic &gt; audio/*</span>
+<span class="nc" id="L826">                    return -1;</span>
+                }
+<span class="nc bnc" id="L828" title="All 2 branches missed.">                else if (!mediaType1.getSubtype().equals(mediaType2.getSubtype())) { // audio/basic == audio/wave</span>
+<span class="nc" id="L829">                    return 0;</span>
+                }
+                else {
+<span class="nc" id="L832">                    int paramsSize1 = mediaType1.parameters.size();</span>
+<span class="nc" id="L833">                    int paramsSize2 = mediaType2.parameters.size();</span>
+<span class="nc bnc" id="L834" title="All 4 branches missed.">                    return (paramsSize2 &lt; paramsSize1 ? -1 : (paramsSize2 == paramsSize1 ? 0 : 1)); // audio/basic;level=1 &lt; audio/basic</span>
+                }
+            }
+        }
+    };
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

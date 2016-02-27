@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>OriginAccessTokenRequestAuthorizer.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.filter.oauth</a> &gt; <span class="el_source">OriginAccessTokenRequestAuthorizer.java</span></div><h1>OriginAccessTokenRequestAuthorizer.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.filter.oauth;
+
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.authz.RequestAuthorizer;
+import com.stormpath.sdk.servlet.filter.ServerUriResolver;
+import com.stormpath.sdk.servlet.http.Resolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Collection;
+import java.util.Collections;
+
+/**
+ * @since 1.0.RC3
+ */
+public class OriginAccessTokenRequestAuthorizer implements RequestAuthorizer {
+
+<span class="fc" id="L36">    private static final Logger log = LoggerFactory.getLogger(OriginAccessTokenRequestAuthorizer.class);</span>
+
+    public static final String ORIGIN_HEADER_NAME = &quot;Origin&quot;;
+    //yes, 'Referer' is supposed to be spelled incorrectly: https://tools.ietf.org/html/rfc7231#section-5.5.2 :
+    public static final String REFERER_HEADER_NAME = &quot;Referer&quot;;
+    public static final String ORIGIN_URIS_CONFIG_PROPERTY_NAME =
+        &quot;stormpath.web.accessToken.origin.authorizer.originUris&quot;;
+
+    private final ServerUriResolver serverUriResolver;
+    private final Resolver&lt;Boolean&gt; localhost;
+    private final Collection&lt;String&gt; authorizedOriginUrls;
+
+    public OriginAccessTokenRequestAuthorizer(ServerUriResolver serverUriResolver, Resolver&lt;Boolean&gt; localhost,
+<span class="fc" id="L49">                                              Collection&lt;String&gt; authorizedOriginUrls) {</span>
+<span class="fc" id="L50">        Assert.notNull(serverUriResolver, &quot;ServerUriResolver cannot be null.&quot;);</span>
+<span class="fc" id="L51">        Assert.notNull(localhost, &quot;localhost resolver cannot be null.&quot;);</span>
+<span class="fc" id="L52">        this.serverUriResolver = serverUriResolver;</span>
+<span class="fc" id="L53">        this.localhost = localhost;</span>
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        if (authorizedOriginUrls == null) {</span>
+<span class="nc" id="L55">            this.authorizedOriginUrls = Collections.emptyList();</span>
+        } else {
+<span class="fc" id="L57">            this.authorizedOriginUrls = authorizedOriginUrls;</span>
+        }
+<span class="fc" id="L59">    }</span>
+
+    public ServerUriResolver getServerUriResolver() {
+<span class="nc" id="L62">        return serverUriResolver;</span>
+    }
+
+    public Resolver&lt;Boolean&gt; getLocalhostResolver() {
+<span class="nc" id="L66">        return localhost;</span>
+    }
+
+    public Collection&lt;String&gt; getAuthorizedOriginUrls() {
+<span class="nc" id="L70">        return authorizedOriginUrls;</span>
+    }
+
+    @Override
+    public void assertAuthorized(HttpServletRequest request, HttpServletResponse response) throws OauthException {
+
+<span class="nc" id="L76">        boolean localhostClient = isLocalhostClient(request, response);</span>
+
+<span class="nc" id="L78">        String origin = Strings.clean(request.getHeader(ORIGIN_HEADER_NAME));</span>
+<span class="nc" id="L79">        boolean fallbackToReferer = false;</span>
+
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (origin == null) {</span>
+            //fall back to referer:
+<span class="nc" id="L83">            origin = Strings.clean(request.getHeader(REFERER_HEADER_NAME));</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">            if (origin != null) {</span>
+<span class="nc" id="L85">                fallbackToReferer = true;</span>
+            }
+        }
+
+<span class="nc bnc" id="L89" title="All 2 branches missed.">        if (!Strings.hasText(origin)) {</span>
+
+<span class="nc" id="L91">            String errorMessage = null;</span>
+
+<span class="nc bnc" id="L93" title="All 2 branches missed.">            if (localhostClient) {</span>
+                //convenient message during localhost testing:
+<span class="nc" id="L95">                errorMessage = &quot;Missing Origin or Referer header (Origin preferred).&quot;;</span>
+            }
+
+            //it is unexpected that a modern browser wouldn't send the Origin or Referer header.
+            //Because of this, the request could likely represent someone doing something sneaky, so we should
+            //deny the request and not give them a specific error message: a detailed error message
+            //would tell them how to fix the issue and side-step the authorization check
+            //since you could just easily spoof the origin header if not a browser:
+
+            //however, we will log a message though production environments can see why the
+            //request failed:
+<span class="nc" id="L106">            log.debug(</span>
+                &quot;Request client (remoteAddr={}) did not specify an Origin or Referer header. Access Token request is denied&quot;,
+<span class="nc" id="L108">                request.getRemoteAddr());</span>
+
+<span class="nc" id="L110">            throw new OauthException(OauthErrorCode.INVALID_CLIENT, errorMessage, null);</span>
+        }
+
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (!isAuthorizedOrigin(request, response, origin)) {</span>
+
+<span class="nc" id="L115">            String errorMessage = null;</span>
+
+<span class="nc bnc" id="L117" title="All 2 branches missed.">            if (localhostClient) {</span>
+                //give a specific message to the developer:
+<span class="nc bnc" id="L119" title="All 2 branches missed.">                errorMessage =</span>
+                    &quot;Unauthorized request &quot; + (fallbackToReferer ? &quot;origin (via Referer header).&quot; : &quot;Origin.&quot;);
+            }
+
+            // otherwise don't give a potentially-malicious client any information as to why the request failed
+            // but we will log the message:
+<span class="nc bnc" id="L125" title="All 2 branches missed.">            log.debug(&quot;Unauthorized {} header value: {}.  If this is unexpected, you might want to specify &quot; +</span>
+                      &quot;one or more comma-delimited URLs via the {} property.&quot;,
+                      new Object[]{ (fallbackToReferer ? REFERER_HEADER_NAME : ORIGIN_HEADER_NAME), origin,
+                          ORIGIN_URIS_CONFIG_PROPERTY_NAME });
+
+<span class="nc" id="L130">            throw new OauthException(OauthErrorCode.INVALID_CLIENT, errorMessage, null);</span>
+        }
+<span class="nc" id="L132">    }</span>
+
+    protected boolean isAuthorizedOrigin(HttpServletRequest request, HttpServletResponse response, String origin) {
+
+<span class="nc" id="L136">        String requestedServerUri = getServerUriResolver().getServerUri(request);</span>
+
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        if (origin.startsWith(requestedServerUri)) {</span>
+<span class="nc" id="L139">            return true;</span>
+        }
+
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        for (String authorizedOriginUri : getAuthorizedOriginUrls()) {</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            if (origin.startsWith(authorizedOriginUri)) {</span>
+<span class="nc" id="L144">                return true;</span>
+            }
+<span class="nc" id="L146">        }</span>
+
+<span class="nc" id="L148">        return false;</span>
+    }
+
+    protected boolean isLocalhostClient(HttpServletRequest request, HttpServletResponse response) {
+<span class="nc" id="L152">        return getLocalhostResolver().get(request, response);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

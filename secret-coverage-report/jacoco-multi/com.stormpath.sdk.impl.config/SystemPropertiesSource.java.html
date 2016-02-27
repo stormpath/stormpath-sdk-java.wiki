@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>SystemPropertiesSource.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.config</a> &gt; <span class="el_source">SystemPropertiesSource.java</span></div><h1>SystemPropertiesSource.java</h1><pre class="source lang-java linenums">package com.stormpath.sdk.impl.config;
+
+import com.stormpath.sdk.lang.Strings;
+
+import java.util.Enumeration;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
+
+<span class="nc" id="L10">public class SystemPropertiesSource implements PropertiesSource {</span>
+
+    @Override
+    public Map&lt;String,String&gt; getProperties() {
+
+<span class="nc" id="L15">        Map&lt;String,String&gt; properties = new LinkedHashMap&lt;String, String&gt;();</span>
+
+<span class="nc" id="L17">        Properties systemProps = System.getProperties();</span>
+
+<span class="nc bnc" id="L19" title="All 4 branches missed.">        if (systemProps != null &amp;&amp; !systemProps.isEmpty()) {</span>
+
+<span class="nc" id="L21">            Enumeration e = systemProps.propertyNames();</span>
+
+<span class="nc bnc" id="L23" title="All 2 branches missed.">            while(e.hasMoreElements()) {</span>
+
+<span class="nc" id="L25">                Object name = e.nextElement();</span>
+<span class="nc" id="L26">                String key = String.valueOf(name);</span>
+<span class="nc" id="L27">                String value = systemProps.getProperty(key);</span>
+
+<span class="nc bnc" id="L29" title="All 2 branches missed.">                if (Strings.hasText(value)) {</span>
+<span class="nc" id="L30">                    properties.put(key, value);</span>
+                }
+<span class="nc" id="L32">            }</span>
+        }
+
+<span class="nc" id="L35">        return properties;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

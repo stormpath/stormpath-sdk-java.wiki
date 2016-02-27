@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultConfigFactory.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.config.impl</a> &gt; <span class="el_source">DefaultConfigFactory.java</span></div><h1>DefaultConfigFactory.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.config.impl;
+
+import com.stormpath.sdk.impl.config.DefaultEnvVarNameConverter;
+import com.stormpath.sdk.impl.config.EnvVarNameConverter;
+import com.stormpath.sdk.impl.config.EnvironmentVariablesPropertiesSource;
+import com.stormpath.sdk.impl.config.FilteredPropertiesSource;
+import com.stormpath.sdk.impl.config.OptionalPropertiesSource;
+import com.stormpath.sdk.impl.config.PropertiesSource;
+import com.stormpath.sdk.impl.config.ResourcePropertiesSource;
+import com.stormpath.sdk.impl.config.SystemPropertiesSource;
+import com.stormpath.sdk.impl.io.ClasspathResource;
+import com.stormpath.sdk.impl.io.Resource;
+import com.stormpath.sdk.impl.io.ResourceFactory;
+import com.stormpath.sdk.impl.io.StringResource;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.config.Config;
+import com.stormpath.sdk.servlet.config.ConfigFactory;
+import com.stormpath.sdk.servlet.io.ServletContainerResourceFactory;
+
+import javax.servlet.ServletContext;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+/**
+ * @since 1.0.RC3
+ */
+<span class="nc" id="L45">public class DefaultConfigFactory implements ConfigFactory {</span>
+
+    public static final String STORMPATH_PROPERTIES         = &quot;stormpath.properties&quot;;
+    public static final String STORMPATH_PROPERTIES_SOURCES = STORMPATH_PROPERTIES + &quot;.sources&quot;;
+
+    public static final  String ENVVARS_TOKEN       = &quot;envvars&quot;;
+    public static final  String SYSPROPS_TOKEN      = &quot;sysprops&quot;;
+    public static final  String CONTEXT_PARAM_TOKEN = &quot;contextParam&quot;;
+    private static final String NL                  = &quot;\n&quot;;
+
+    private static final String REQUIRED_TOKEN = &quot;(required)&quot;;
+
+    public static final String DEFAULT_STORMPATH_PROPERTIES_SOURCES =
+        //MUST always be first:
+        ClasspathResource.SCHEME_PREFIX + &quot;META-INF/com/stormpath/sdk/servlet/default.&quot; + STORMPATH_PROPERTIES + NL +
+        ClasspathResource.SCHEME_PREFIX + STORMPATH_PROPERTIES + NL +
+        &quot;/WEB-INF/stormpath.properties&quot; + NL +
+        CONTEXT_PARAM_TOKEN + NL +
+        ENVVARS_TOKEN + NL +
+        SYSPROPS_TOKEN;
+
+<span class="nc" id="L66">    private static final EnvVarNameConverter envVarNameConverter = new DefaultEnvVarNameConverter();</span>
+
+    @Override
+    public Config createConfig(ServletContext servletContext) {
+
+<span class="nc" id="L71">        ResourceFactory resourceFactory = new ServletContainerResourceFactory(servletContext);</span>
+
+<span class="nc" id="L73">        String sourceDefs = servletContext.getInitParameter(STORMPATH_PROPERTIES_SOURCES);</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (!Strings.hasText(sourceDefs)) {</span>
+<span class="nc" id="L75">            sourceDefs = DEFAULT_STORMPATH_PROPERTIES_SOURCES;</span>
+        }
+
+<span class="nc" id="L78">        Collection&lt;PropertiesSource&gt; sources = new ArrayList&lt;PropertiesSource&gt;();</span>
+
+<span class="nc" id="L80">        Scanner scanner = new Scanner(sourceDefs);</span>
+
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        while (scanner.hasNextLine()) {</span>
+
+<span class="nc" id="L84">            String line = scanner.nextLine();</span>
+<span class="nc" id="L85">            line = Strings.trimWhitespace(line);</span>
+
+<span class="nc" id="L87">            boolean required = false;</span>
+
+<span class="nc" id="L89">            int i = line.lastIndexOf(REQUIRED_TOKEN);</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">            if (i &gt; 0) {</span>
+<span class="nc" id="L91">                required = true;</span>
+<span class="nc" id="L92">                line = line.substring(0, i);</span>
+<span class="nc" id="L93">                line = Strings.trimWhitespace(line);</span>
+            }
+
+<span class="nc bnc" id="L96" title="All 2 branches missed.">            if (ENVVARS_TOKEN.equalsIgnoreCase(line)) {</span>
+<span class="nc" id="L97">                sources.add(new FilteredPropertiesSource(</span>
+                    new EnvironmentVariablesPropertiesSource(),
+<span class="nc" id="L99">                    new FilteredPropertiesSource.Filter() {</span>
+                        @Override
+                        public String[] map(String key, String value) {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">                            if (key.startsWith(&quot;STORMPATH_&quot;)) {</span>
+                                //we want to convert env var naming convention to dotted property convention
+                                //to allow overrides.  Overrides work based on overriding identically-named keys:
+<span class="nc" id="L105">                                key = envVarNameConverter.toDottedPropertyName(key);</span>
+<span class="nc" id="L106">                                return new String[]{key, value};</span>
+                            }
+<span class="nc" id="L108">                            return null;</span>
+                        }
+                    }));
+<span class="nc bnc" id="L111" title="All 2 branches missed.">            } else if (SYSPROPS_TOKEN.equalsIgnoreCase(line)) {</span>
+<span class="nc" id="L112">                sources.add(new FilteredPropertiesSource(</span>
+                    new SystemPropertiesSource(),
+<span class="nc" id="L114">                    new FilteredPropertiesSource.Filter() {</span>
+                        @Override
+                        public String[] map(String key, String value) {
+<span class="nc bnc" id="L117" title="All 2 branches missed.">                            if (key.startsWith(&quot;stormpath.&quot;)) {</span>
+<span class="nc" id="L118">                                return new String[]{key, value};</span>
+                            }
+<span class="nc" id="L120">                            return null;</span>
+                        }
+                    }));
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            } else if (CONTEXT_PARAM_TOKEN.equalsIgnoreCase(line)) {</span>
+<span class="nc" id="L124">                String value = servletContext.getInitParameter(STORMPATH_PROPERTIES);</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">                if (Strings.hasText(value)) {</span>
+<span class="nc" id="L126">                    sources.add(new ResourcePropertiesSource(new StringResource(value)));</span>
+                }
+<span class="nc" id="L128">            } else {</span>
+<span class="nc" id="L129">                Resource resource = resourceFactory.createResource(line);</span>
+<span class="nc" id="L130">                PropertiesSource propertiesSource = new ResourcePropertiesSource(resource);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">                if (!required) {</span>
+<span class="nc" id="L132">                    propertiesSource = new OptionalPropertiesSource(propertiesSource);</span>
+                }
+<span class="nc" id="L134">                sources.add(propertiesSource);</span>
+            }
+<span class="nc" id="L136">        }</span>
+
+<span class="nc" id="L138">        Map&lt;String,String&gt; props = new LinkedHashMap&lt;String, String&gt;();</span>
+
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        for(PropertiesSource source : sources) {</span>
+<span class="nc" id="L141">            Map&lt;String,String&gt; srcProps = source.getProperties();</span>
+<span class="nc" id="L142">            props.putAll(srcProps);</span>
+<span class="nc" id="L143">        }</span>
+
+<span class="nc" id="L145">        return new DefaultConfig(servletContext, props);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

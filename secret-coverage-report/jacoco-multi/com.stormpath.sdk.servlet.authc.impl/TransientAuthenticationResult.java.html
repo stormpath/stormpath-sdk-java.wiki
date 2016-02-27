@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>TransientAuthenticationResult.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.authc.impl</a> &gt; <span class="el_source">TransientAuthenticationResult.java</span></div><h1>TransientAuthenticationResult.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.authc.impl;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.authc.AuthenticationResultVisitor;
+import com.stormpath.sdk.lang.Assert;
+
+/**
+ * An authentication result that is not persistent (does not have an {@code href} value).  Useful for framework
+ * development scenarios.
+ *
+ * @since 1.0
+ */
+public class TransientAuthenticationResult implements AuthenticationResult {
+
+    private final Account account;
+
+<span class="nc" id="L33">    public TransientAuthenticationResult(Account account) {</span>
+<span class="nc" id="L34">        Assert.notNull(account, &quot;account argument cannot be null.&quot;);</span>
+<span class="nc" id="L35">        this.account = account;</span>
+<span class="nc" id="L36">    }</span>
+
+    @Override
+    public Account getAccount() {
+<span class="nc" id="L40">        return this.account;</span>
+    }
+
+    @Override
+    public void accept(AuthenticationResultVisitor visitor) {
+<span class="nc" id="L45">        visitor.visit(this);</span>
+<span class="nc" id="L46">    }</span>
+
+    @Override
+    public String getHref() {
+<span class="nc" id="L50">        return null;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="nc" id="L55">        return &quot;TransientAuthenticationResult for account &quot; + account.getHref();</span>
+    }
+
+    @Override
+    public boolean equals(Object o) {
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (o == this) return true;</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (o instanceof TransientAuthenticationResult) {</span>
+<span class="nc" id="L62">            TransientAuthenticationResult other = (TransientAuthenticationResult)o;</span>
+<span class="nc" id="L63">            return account.equals(other.getAccount());</span>
+        }
+<span class="nc" id="L65">        return false;</span>
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L70">        return account.hashCode();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

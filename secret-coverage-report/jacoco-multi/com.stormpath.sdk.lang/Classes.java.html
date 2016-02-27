@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Classes.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.lang</a> &gt; <span class="el_source">Classes.java</span></div><h1>Classes.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2013 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.lang;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.InputStream;
+import java.lang.reflect.Constructor;
+
+/**
+ * @since 0.1
+ */
+<span class="nc" id="L27">public class Classes {</span>
+
+    /**
+     * Private internal log instance.
+     */
+<span class="fc" id="L32">    private static final Logger log = LoggerFactory.getLogger(Classes.class);</span>
+
+    /**
+     * @since 0.1
+     */
+<span class="fc" id="L37">    private static final ClassLoaderAccessor THREAD_CL_ACCESSOR = new ExceptionIgnoringAccessor() {</span>
+        @Override
+        protected ClassLoader doGetClassLoader() throws Throwable {
+<span class="fc" id="L40">            return Thread.currentThread().getContextClassLoader();</span>
+        }
+    };
+
+    /**
+     * @since 0.1
+     */
+<span class="fc" id="L47">    private static final ClassLoaderAccessor CLASS_CL_ACCESSOR = new ExceptionIgnoringAccessor() {</span>
+        @Override
+        protected ClassLoader doGetClassLoader() throws Throwable {
+<span class="fc" id="L50">            return Classes.class.getClassLoader();</span>
+        }
+    };
+
+    /**
+     * @since 0.1
+     */
+<span class="fc" id="L57">    private static final ClassLoaderAccessor SYSTEM_CL_ACCESSOR = new ExceptionIgnoringAccessor() {</span>
+        @Override
+        protected ClassLoader doGetClassLoader() throws Throwable {
+<span class="fc" id="L60">            return ClassLoader.getSystemClassLoader();</span>
+        }
+    };
+
+    /**
+     * Attempts to load the specified class name from the current thread's
+     * {@link Thread#getContextClassLoader() context class loader}, then the
+     * current ClassLoader (&lt;code&gt;Classes.class.getClassLoader()&lt;/code&gt;), then the system/application
+     * ClassLoader (&lt;code&gt;ClassLoader.getSystemClassLoader()&lt;/code&gt;, in that order.  If any of them cannot locate
+     * the specified class, an &lt;code&gt;UnknownClassException&lt;/code&gt; is thrown (our RuntimeException equivalent of
+     * the JRE's &lt;code&gt;ClassNotFoundException&lt;/code&gt;.
+     *
+     * @param fqcn the fully qualified class name to load
+     * @return the located class
+     * @throws UnknownClassException if the class cannot be found.
+     */
+    public static &lt;T&gt; Class&lt;T&gt; forName(String fqcn) throws UnknownClassException {
+
+<span class="fc" id="L78">        Class&lt;T&gt; clazz = THREAD_CL_ACCESSOR.loadClass(fqcn);</span>
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (clazz == null) {</span>
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            if (log.isTraceEnabled()) {</span>
+<span class="nc" id="L82">                log.trace(&quot;Unable to load class named [&quot; + fqcn +</span>
+                        &quot;] from the thread context ClassLoader.  Trying the current ClassLoader...&quot;);
+            }
+<span class="fc" id="L85">            clazz = CLASS_CL_ACCESSOR.loadClass(fqcn);</span>
+        }
+
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (clazz == null) {</span>
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">            if (log.isTraceEnabled()) {</span>
+<span class="nc" id="L90">                log.trace(&quot;Unable to load class named [&quot; + fqcn + &quot;] from the current ClassLoader.  &quot; +</span>
+                        &quot;Trying the system/application ClassLoader...&quot;);
+            }
+<span class="fc" id="L93">            clazz = SYSTEM_CL_ACCESSOR.loadClass(fqcn);</span>
+        }
+
+<span class="fc bfc" id="L96" title="All 2 branches covered.">        if (clazz == null) {</span>
+<span class="fc" id="L97">            String msg = &quot;Unable to load class named [&quot; + fqcn + &quot;] from the thread context, current, or &quot; +</span>
+                    &quot;system/application ClassLoaders.  All heuristics have been exhausted.  Class could not be found.&quot;;
+
+<span class="pc bpc" id="L100" title="1 of 4 branches missed.">            if (fqcn != null &amp;&amp; fqcn.startsWith(&quot;com.stormpath.sdk.impl&quot;)) {</span>
+<span class="fc" id="L101">                msg += &quot;  Have you remembered to include the stormpath-sdk-impl .jar in your runtime classpath?&quot;;</span>
+            }
+
+<span class="fc" id="L104">            throw new UnknownClassException(msg);</span>
+        }
+
+<span class="fc" id="L107">        return clazz;</span>
+    }
+
+    /**
+     * Returns the specified resource by checking the current thread's
+     * {@link Thread#getContextClassLoader() context class loader}, then the
+     * current ClassLoader (&lt;code&gt;Classes.class.getClassLoader()&lt;/code&gt;), then the system/application
+     * ClassLoader (&lt;code&gt;ClassLoader.getSystemClassLoader()&lt;/code&gt;, in that order, using
+     * {@link ClassLoader#getResourceAsStream(String) getResourceAsStream(name)}.
+     *
+     * @param name the name of the resource to acquire from the classloader(s).
+     * @return the InputStream of the resource found, or &lt;code&gt;null&lt;/code&gt; if the resource cannot be found from any
+     *         of the three mentioned ClassLoaders.
+     * @since 0.8
+     */
+    public static InputStream getResourceAsStream(String name) {
+
+<span class="nc" id="L124">        InputStream is = THREAD_CL_ACCESSOR.getResourceStream(name);</span>
+
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (is == null) {</span>
+<span class="nc" id="L127">            is = CLASS_CL_ACCESSOR.getResourceStream(name);</span>
+        }
+
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        if (is == null) {</span>
+<span class="nc" id="L131">            is = SYSTEM_CL_ACCESSOR.getResourceStream(name);</span>
+        }
+
+<span class="nc" id="L134">        return is;</span>
+    }
+
+    public static boolean isAvailable(String fullyQualifiedClassName) {
+        try {
+<span class="fc" id="L139">            forName(fullyQualifiedClassName);</span>
+<span class="fc" id="L140">            return true;</span>
+<span class="fc" id="L141">        } catch (UnknownClassException e) {</span>
+<span class="fc" id="L142">            return false;</span>
+        }
+    }
+
+    public static &lt;T&gt; T newInstance(String fqcn) {
+<span class="fc" id="L147">        Class&lt;T&gt; clazz = forName(fqcn);</span>
+<span class="fc" id="L148">        return newInstance(clazz);</span>
+    }
+
+    public static &lt;T&gt; T newInstance(String fqcn, Object... args) {
+<span class="fc" id="L152">        Class&lt;T&gt; clazz = forName(fqcn);</span>
+<span class="fc" id="L153">        return newInstance(clazz, args);</span>
+    }
+
+    public static &lt;T&gt; T newInstance(Class&lt;T&gt; clazz) {
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (clazz == null) {</span>
+<span class="nc" id="L158">            String msg = &quot;Class method parameter cannot be null.&quot;;</span>
+<span class="nc" id="L159">            throw new IllegalArgumentException(msg);</span>
+        }
+        try {
+<span class="fc" id="L162">            return clazz.newInstance();</span>
+<span class="nc" id="L163">        } catch (Exception e) {</span>
+<span class="nc" id="L164">            throw new InstantiationException(&quot;Unable to instantiate class [&quot; + clazz.getName() + &quot;]&quot;, e);</span>
+        }
+    }
+
+    public static &lt;T&gt; T newInstance(Class&lt;T&gt; clazz, Object... args) {
+<span class="fc" id="L169">        Class[] argTypes = new Class[args.length];</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (int i = 0; i &lt; args.length; i++) {</span>
+<span class="fc" id="L171">            argTypes[i] = args[i].getClass();</span>
+        }
+<span class="fc" id="L173">        Constructor&lt;T&gt; ctor = getConstructor(clazz, argTypes);</span>
+<span class="fc" id="L174">        return instantiate(ctor, args);</span>
+    }
+
+    public static &lt;T&gt; Constructor&lt;T&gt; getConstructor(Class&lt;T&gt; clazz, Class... argTypes) {
+        try {
+<span class="fc" id="L179">            return clazz.getConstructor(argTypes);</span>
+<span class="nc" id="L180">        } catch (NoSuchMethodException e) {</span>
+<span class="nc" id="L181">            throw new IllegalStateException(e);</span>
+        }
+
+    }
+
+    public static &lt;T&gt; T instantiate(Constructor&lt;T&gt; ctor, Object... args) {
+        try {
+<span class="fc" id="L188">            return ctor.newInstance(args);</span>
+<span class="fc" id="L189">        } catch (Exception e) {</span>
+<span class="fc" id="L190">            String msg = &quot;Unable to instantiate instance with constructor [&quot; + ctor + &quot;]&quot;;</span>
+<span class="fc" id="L191">            throw new InstantiationException(msg, e);</span>
+        }
+    }
+
+    /**
+     * @since 1.0
+     */
+    private static interface ClassLoaderAccessor {
+        &lt;T&gt; Class&lt;T&gt; loadClass(String fqcn);
+        InputStream getResourceStream(String name);
+    }
+
+    /**
+     * @since 1.0
+     */
+<span class="pc" id="L206">    private static abstract class ExceptionIgnoringAccessor implements ClassLoaderAccessor {</span>
+
+        @SuppressWarnings(&quot;unchecked&quot;)
+        public &lt;T&gt; Class&lt;T&gt; loadClass(String fqcn) {
+<span class="fc" id="L210">            Class&lt;T&gt; clazz = null;</span>
+<span class="fc" id="L211">            ClassLoader cl = getClassLoader();</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">            if (cl != null) {</span>
+                try {
+<span class="fc" id="L214">                    clazz = (Class&lt;T&gt;)cl.loadClass(fqcn);</span>
+<span class="fc" id="L215">                } catch (ClassNotFoundException e) {</span>
+<span class="pc bpc" id="L216" title="1 of 2 branches missed.">                    if (log.isTraceEnabled()) {</span>
+<span class="nc" id="L217">                        log.trace(&quot;Unable to load clazz named [&quot; + fqcn + &quot;] from class loader [&quot; + cl + &quot;]&quot;);</span>
+                    }
+<span class="fc" id="L219">                }</span>
+            }
+<span class="fc" id="L221">            return clazz;</span>
+        }
+
+        public InputStream getResourceStream(String name) {
+<span class="nc" id="L225">            InputStream is = null;</span>
+<span class="nc" id="L226">            ClassLoader cl = getClassLoader();</span>
+<span class="nc bnc" id="L227" title="All 2 branches missed.">            if (cl != null) {</span>
+<span class="nc" id="L228">                is = cl.getResourceAsStream(name);</span>
+            }
+<span class="nc" id="L230">            return is;</span>
+        }
+
+        protected final ClassLoader getClassLoader() {
+            try {
+<span class="fc" id="L235">                return doGetClassLoader();</span>
+<span class="nc" id="L236">            } catch (Throwable t) {</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                if (log.isDebugEnabled()) {</span>
+<span class="nc" id="L238">                    log.debug(&quot;Unable to acquire ClassLoader.&quot;, t);</span>
+                }
+            }
+<span class="nc" id="L241">            return null;</span>
+        }
+
+        protected abstract ClassLoader doGetClassLoader() throws Throwable;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

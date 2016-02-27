@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>AccessTokenController.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.mvc</a> &gt; <span class="el_source">AccessTokenController.java</span></div><h1>AccessTokenController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.mvc;
+
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.authc.AuthenticationRequest;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.oauth.AccessTokenResult;
+import com.stormpath.sdk.oauth.Authenticators;
+import com.stormpath.sdk.oauth.OauthGrantAuthenticationResult;
+import com.stormpath.sdk.oauth.PasswordGrantRequest;
+import com.stormpath.sdk.oauth.RefreshGrantRequest;
+import com.stormpath.sdk.resource.ResourceException;
+import com.stormpath.sdk.servlet.authc.FailedAuthenticationRequestEvent;
+import com.stormpath.sdk.servlet.authc.SuccessfulAuthenticationRequestEvent;
+import com.stormpath.sdk.servlet.authc.impl.DefaultFailedAuthenticationRequestEvent;
+import com.stormpath.sdk.servlet.authc.impl.DefaultSuccessfulAuthenticationRequestEvent;
+import com.stormpath.sdk.servlet.authz.RequestAuthorizer;
+import com.stormpath.sdk.servlet.event.RequestEvent;
+import com.stormpath.sdk.servlet.event.impl.Publisher;
+import com.stormpath.sdk.servlet.filter.oauth.AccessTokenAuthenticationRequestFactory;
+import com.stormpath.sdk.servlet.filter.oauth.AccessTokenResultFactory;
+import com.stormpath.sdk.servlet.filter.oauth.OauthErrorCode;
+import com.stormpath.sdk.servlet.filter.oauth.OauthException;
+import com.stormpath.sdk.servlet.filter.oauth.RefreshTokenAuthenticationRequestFactory;
+import com.stormpath.sdk.servlet.filter.oauth.RefreshTokenResultFactory;
+import com.stormpath.sdk.servlet.http.Saver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/**
+ * @since 1.0.RC4
+ */
+<span class="fc" id="L51">public class AccessTokenController extends AbstractController {</span>
+
+<span class="fc" id="L53">    private static final Logger log = LoggerFactory.getLogger(AccessTokenController.class);</span>
+
+    private static final String PASSWORD_GRANT_TYPE = &quot;password&quot;;
+
+    private static final String REFRESH_TOKEN_GRANT_TYPE = &quot;refresh_token&quot;;
+
+    private static final String GRANT_TYPE_PARAM_NAME = &quot;grant_type&quot;;
+
+    private RefreshTokenResultFactory refreshTokenResultFactory;
+    private RefreshTokenAuthenticationRequestFactory refreshTokenAuthenticationRequestFactory;
+    private RequestAuthorizer requestAuthorizer;
+    private AccessTokenAuthenticationRequestFactory authenticationRequestFactory;
+    private AccessTokenResultFactory resultFactory;
+    private Saver&lt;AuthenticationResult&gt; accountSaver;
+    private Publisher&lt;RequestEvent&gt; eventPublisher;
+
+    public RequestAuthorizer getRequestAuthorizer() {
+<span class="nc" id="L70">        return requestAuthorizer;</span>
+    }
+
+    public void setRequestAuthorizer(RequestAuthorizer requestAuthorizer) {
+<span class="fc" id="L74">        this.requestAuthorizer = requestAuthorizer;</span>
+<span class="fc" id="L75">    }</span>
+
+    public AccessTokenAuthenticationRequestFactory getAccessTokenAuthenticationRequestFactory() {
+<span class="nc" id="L78">        return authenticationRequestFactory;</span>
+    }
+
+    public void setAccessTokenAuthenticationRequestFactory(AccessTokenAuthenticationRequestFactory authenticationRequestFactory) {
+<span class="fc" id="L82">        this.authenticationRequestFactory = authenticationRequestFactory;</span>
+<span class="fc" id="L83">    }</span>
+
+    public AccessTokenResultFactory getAccessTokenResultFactory() {
+<span class="nc" id="L86">        return resultFactory;</span>
+    }
+
+    public void setAccessTokenResultFactory(AccessTokenResultFactory resultFactory) {
+<span class="fc" id="L90">        this.resultFactory = resultFactory;</span>
+<span class="fc" id="L91">    }</span>
+
+    public Saver&lt;AuthenticationResult&gt; getAccountSaver() {
+<span class="nc" id="L94">        return accountSaver;</span>
+    }
+
+    public void setAccountSaver(Saver&lt;AuthenticationResult&gt; accountSaver) {
+<span class="fc" id="L98">        this.accountSaver = accountSaver;</span>
+<span class="fc" id="L99">    }</span>
+
+    public Publisher&lt;RequestEvent&gt; getEventPublisher() {
+<span class="nc" id="L102">        return eventPublisher;</span>
+    }
+
+    public void setEventPublisher(Publisher&lt;RequestEvent&gt; eventPublisher) {
+<span class="fc" id="L106">        this.eventPublisher = eventPublisher;</span>
+<span class="fc" id="L107">    }</span>
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    public RefreshTokenResultFactory getRefreshTokenResultFactory() {
+<span class="nc" id="L113">        return refreshTokenResultFactory;</span>
+    }
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    public void setRefreshTokenResultFactory(RefreshTokenResultFactory refreshTokenResultFactory) {
+<span class="fc" id="L120">        this.refreshTokenResultFactory = refreshTokenResultFactory;</span>
+<span class="fc" id="L121">    }</span>
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    public RefreshTokenAuthenticationRequestFactory getRefreshTokenAuthenticationRequestFactory() {
+<span class="nc" id="L127">        return refreshTokenAuthenticationRequestFactory;</span>
+    }
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    public void setRefreshTokenAuthenticationRequestFactory(RefreshTokenAuthenticationRequestFactory refreshTokenAuthenticationRequestFactory) {
+<span class="fc" id="L134">        this.refreshTokenAuthenticationRequestFactory = refreshTokenAuthenticationRequestFactory;</span>
+<span class="fc" id="L135">    }</span>
+
+    public void init() {
+<span class="fc" id="L138">        Assert.notNull(refreshTokenResultFactory, &quot;refreshTokenResultFactory cannot be null.&quot;);</span>
+<span class="fc" id="L139">        Assert.notNull(refreshTokenAuthenticationRequestFactory, &quot;refreshTokenAuthenticationRequestFactory cannot be null.&quot;);</span>
+<span class="fc" id="L140">        Assert.notNull(requestAuthorizer, &quot;requestAuthorizer cannot be null.&quot;);</span>
+<span class="fc" id="L141">        Assert.notNull(authenticationRequestFactory, &quot;accessTokenAuthenticationRequestFactory cannot be null.&quot;);</span>
+<span class="fc" id="L142">        Assert.notNull(resultFactory, &quot;accessTokenResultFactory cannot be null.&quot;);</span>
+<span class="fc" id="L143">        Assert.notNull(accountSaver, &quot;accountSaver cannot be null.&quot;);</span>
+<span class="fc" id="L144">        Assert.notNull(eventPublisher, &quot;eventPublisher cannot be null.&quot;);</span>
+<span class="fc" id="L145">    }</span>
+
+    protected void publish(RequestEvent e) {
+<span class="nc" id="L148">        getEventPublisher().publish(e);</span>
+<span class="nc" id="L149">    }</span>
+
+    protected Application getApplication(HttpServletRequest request) {
+<span class="nc" id="L152">        Application application = (Application)request.getAttribute(Application.class.getName());</span>
+<span class="nc" id="L153">        Assert.notNull(application, &quot;request must have an application attribute.&quot;);</span>
+<span class="nc" id="L154">        return application;</span>
+    }
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    private AccessTokenResult tokenAuthenticationRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+        OauthGrantAuthenticationResult authenticationResult;
+
+        try {
+<span class="nc" id="L165">            Application app = getApplication(request);</span>
+<span class="nc" id="L166">            PasswordGrantRequest passwordGrantRequest = createPasswordGrantAuthenticationRequest(request);</span>
+
+<span class="nc" id="L168">            authenticationResult = Authenticators.PASSWORD_GRANT_AUTHENTICATOR</span>
+<span class="nc" id="L169">                    .forApplication(app)</span>
+<span class="nc" id="L170">                    .authenticate(passwordGrantRequest);</span>
+<span class="nc" id="L171">        } catch (ResourceException e) {</span>
+<span class="nc" id="L172">            log.debug(&quot;Unable to authenticate access token request: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L173">            throw new OauthException(OauthErrorCode.INVALID_REQUEST, &quot;Unable to authenticate access token request: &quot;, e.getDeveloperMessage());</span>
+<span class="nc" id="L174">        }</span>
+
+<span class="nc" id="L176">        return createAccessTokenResult(request, response, authenticationResult);</span>
+    }
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    private AccessTokenResult refreshTokenAuthenticationRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+        OauthGrantAuthenticationResult authenticationResult;
+
+        try {
+<span class="nc" id="L187">            Application app = getApplication(request);</span>
+<span class="nc" id="L188">            RefreshGrantRequest refreshGrantRequest = createRefreshTokenAuthenticationRequest(request);</span>
+
+<span class="nc" id="L190">            authenticationResult = Authenticators.REFRESH_GRANT_AUTHENTICATOR</span>
+<span class="nc" id="L191">                    .forApplication(app)</span>
+<span class="nc" id="L192">                    .authenticate(refreshGrantRequest);</span>
+<span class="nc" id="L193">        } catch (ResourceException e) {</span>
+<span class="nc" id="L194">            log.debug(&quot;Unable to authenticate refresh token request: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L195">            throw new OauthException(OauthErrorCode.INVALID_REQUEST, &quot;Unable to authenticate refresh token request: &quot;, e.getDeveloperMessage());</span>
+<span class="nc" id="L196">        }</span>
+
+<span class="nc" id="L198">        return createRefreshTokenResult(request, response, authenticationResult);</span>
+    }
+
+    @Override
+    protected ViewModel doPost(HttpServletRequest request, HttpServletResponse response) throws Exception {
+
+        String json;
+
+<span class="nc" id="L206">        AuthenticationRequest authcRequest = null;</span>
+<span class="nc" id="L207">        AccessTokenResult result = null;</span>
+
+        try {
+
+<span class="nc" id="L211">            assertAuthorized(request, response);</span>
+<span class="nc" id="L212">            String grantType = null;</span>
+
+            try {
+<span class="nc" id="L215">                grantType = request.getParameter(GRANT_TYPE_PARAM_NAME);</span>
+<span class="nc" id="L216">                Assert.hasText(grantType, &quot;grant_type must not be null or empty.&quot;);</span>
+<span class="nc" id="L217">            } catch (IllegalArgumentException e){</span>
+<span class="nc" id="L218">                throw new OauthException(OauthErrorCode.INVALID_GRANT);</span>
+<span class="nc" id="L219">            }</span>
+
+<span class="nc bnc" id="L221" title="All 2 branches missed.">            if (grantType.equals(PASSWORD_GRANT_TYPE)) {</span>
+<span class="nc" id="L222">                result = this.tokenAuthenticationRequest(request, response);</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            } else if (grantType.equals(REFRESH_TOKEN_GRANT_TYPE)) {</span>
+<span class="nc" id="L224">                result = this.refreshTokenAuthenticationRequest(request, response);</span>
+            } else {
+<span class="nc" id="L226">                throw new OauthException(OauthErrorCode.UNSUPPORTED_GRANT_TYPE);</span>
+            }
+
+<span class="nc" id="L229">            saveResult(request, response, result);</span>
+
+<span class="nc" id="L231">            json = result.getTokenResponse().toJson();</span>
+
+<span class="nc" id="L233">            response.setStatus(HttpServletResponse.SC_OK);</span>
+
+<span class="nc" id="L235">            SuccessfulAuthenticationRequestEvent e = createSuccessEvent(request, response, authcRequest, result);</span>
+<span class="nc" id="L236">            publish(e);</span>
+
+<span class="nc" id="L238">        } catch (OauthException e) {</span>
+
+<span class="nc" id="L240">            log.debug(&quot;OAuth Access Token request failed.&quot;, e);</span>
+
+<span class="nc" id="L242">            json = e.toJson();</span>
+
+<span class="nc" id="L244">            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);</span>
+
+            try {
+<span class="nc" id="L247">                FailedAuthenticationRequestEvent evt =</span>
+                        new DefaultFailedAuthenticationRequestEvent(request, response, authcRequest, e);
+<span class="nc" id="L249">                publish(evt);</span>
+<span class="nc" id="L250">            } catch (Throwable t) {</span>
+<span class="nc" id="L251">                log.warn(&quot;Unable to publish failed authentication request event due to exception: {}.  &quot; +</span>
+                        &quot;Ignoring and handling original authentication exception {}.&quot;, t, e);
+<span class="nc" id="L253">            }</span>
+<span class="nc" id="L254">        }</span>
+
+<span class="nc" id="L256">        response.setContentType(&quot;application/json;charset=UTF-8&quot;);</span>
+<span class="nc" id="L257">        response.setHeader(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="nc" id="L258">        response.setHeader(&quot;Pragma&quot;, &quot;no-cache&quot;);</span>
+<span class="nc" id="L259">        response.setHeader(&quot;Content-Length&quot;, String.valueOf(json.length()));</span>
+<span class="nc" id="L260">        response.getWriter().print(json);</span>
+<span class="nc" id="L261">        response.getWriter().flush();</span>
+
+        //we rendered the response directly - no need for a view to be resolved, so return null:
+<span class="nc" id="L264">        return null;</span>
+    }
+
+    protected SuccessfulAuthenticationRequestEvent createSuccessEvent(HttpServletRequest request,
+                                                                      HttpServletResponse response,
+                                                                      AuthenticationRequest authcRequest,
+                                                                      AuthenticationResult result) {
+<span class="nc" id="L271">        return new DefaultSuccessfulAuthenticationRequestEvent(request, response, authcRequest, result);</span>
+    }
+
+    protected void saveResult(HttpServletRequest request, HttpServletResponse response, AuthenticationResult result) {
+<span class="nc" id="L275">        getAccountSaver().set(request, response, result);</span>
+<span class="nc" id="L276">    }</span>
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    protected RefreshGrantRequest createRefreshTokenAuthenticationRequest(HttpServletRequest request) throws OauthException {
+<span class="nc" id="L282">        return getRefreshTokenAuthenticationRequestFactory().createRefreshTokenAuthenticationRequest(request);</span>
+    }
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    protected PasswordGrantRequest createPasswordGrantAuthenticationRequest(HttpServletRequest request) throws OauthException {
+<span class="nc" id="L289">        return getAccessTokenAuthenticationRequestFactory().createAccessTokenAuthenticationRequest(request);</span>
+    }
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    protected AccessTokenResult createRefreshTokenResult(final HttpServletRequest request,
+                                                         final HttpServletResponse response,
+                                                         final OauthGrantAuthenticationResult result) {
+<span class="nc" id="L298">        return getRefreshTokenResultFactory().createRefreshTokenResult(request, response, result);</span>
+    }
+
+    protected void assertAuthorized(HttpServletRequest request, HttpServletResponse response)
+        throws OauthException {
+<span class="nc" id="L303">        getRequestAuthorizer().assertAuthorized(request, response);</span>
+<span class="nc" id="L304">    }</span>
+
+    /**
+     * @since 1.0.RC8.3
+     */
+    protected AccessTokenResult createAccessTokenResult(final HttpServletRequest request,
+                                                        final HttpServletResponse response,
+                                                        final OauthGrantAuthenticationResult result) {
+<span class="nc" id="L312">        return getAccessTokenResultFactory().createAccessTokenResult(request, response, result);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

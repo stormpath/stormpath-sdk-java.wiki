@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultResourceFactory.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.ds</a> &gt; <span class="el_source">DefaultResourceFactory.java</span></div><h1>DefaultResourceFactory.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2013 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.ds;
+
+import com.stormpath.sdk.lang.Classes;
+import com.stormpath.sdk.resource.Resource;
+
+import java.lang.reflect.Constructor;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @since 0.1
+ */
+public class DefaultResourceFactory implements ResourceFactory {
+
+    private InternalDataStore dataStore;
+
+    private static final String BASE_PACKAGE = &quot;com.stormpath.sdk.&quot;;
+    private static final String IMPL_PACKAGE_NAME_FRAGMENT = &quot;impl&quot;;
+    private static final String IMPL_PACKAGE_NAME = IMPL_PACKAGE_NAME_FRAGMENT + &quot;.&quot;;
+    private static final String IMPL_CLASS_PREFIX = &quot;Default&quot;;
+
+<span class="fc" id="L39">    public DefaultResourceFactory(InternalDataStore dataStore) {</span>
+<span class="fc" id="L40">        this.dataStore = dataStore;</span>
+<span class="fc" id="L41">    }</span>
+
+    @Override
+    public &lt;T extends Resource&gt; T instantiate(Class&lt;T&gt; clazz, Object... constructorArgs) {
+
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        if (clazz == null) {</span>
+<span class="nc" id="L47">            throw new NullPointerException(&quot;Resource class cannot be null.&quot;);</span>
+        }
+
+<span class="fc" id="L50">        Class&lt;T&gt; implClass = getImplementationClass(clazz);</span>
+
+<span class="fc" id="L52">        Object[] ctorArgs = createConstructorArgs(constructorArgs);</span>
+
+        Constructor&lt;T&gt; ctor;
+
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (ctorArgs.length == 1) {</span>
+<span class="fc" id="L57">            ctor = Classes.getConstructor(implClass, InternalDataStore.class);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        } else if (ctorArgs.length == 2) {</span>
+<span class="fc" id="L59">            ctor = Classes.getConstructor(implClass, InternalDataStore.class, Map.class);</span>
+        } else {
+            //collection resource - we want to retain the query parameters (3rd ctor argument):
+<span class="fc" id="L62">            ctor = Classes.getConstructor(implClass, InternalDataStore.class, Map.class, Map.class);</span>
+        }
+
+<span class="fc" id="L65">        return Classes.instantiate(ctor, ctorArgs);</span>
+    }
+
+    public static &lt;T extends Resource&gt; Class&lt;T&gt; getImplementationClass(Class&lt;T&gt; clazz) {
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        if (clazz.isInterface()) {</span>
+<span class="fc" id="L70">            return convertToImplClass(clazz);</span>
+        }
+<span class="fc" id="L72">        return clazz;</span>
+    }
+
+    public static &lt;T extends Resource&gt; Class&lt;T&gt; getInterfaceClass(Class&lt;T&gt; clazz) {
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (clazz.isInterface()) {</span>
+<span class="fc" id="L77">            return clazz;</span>
+        }
+<span class="fc" id="L79">        return convertToInterfaceClass(clazz);</span>
+    }
+
+    static &lt;T extends Resource&gt; Class&lt;T&gt; convertToInterfaceClass(Class&lt;T&gt; clazz) {
+<span class="fc" id="L83">        String fqcn = clazz.getName();</span>
+<span class="fc" id="L84">        String afterBase = fqcn.substring(BASE_PACKAGE.length());</span>
+
+        //e.g. if impl is com.stormpath.sdk.impl.account.DefaultAccount, 'afterBase' is impl.account.DefaultAccount
+
+        //split interface simple name and the remainder of the package structure:
+
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        if (afterBase.startsWith(IMPL_PACKAGE_NAME)) {</span>
+<span class="fc" id="L91">            afterBase = afterBase.substring(IMPL_PACKAGE_NAME.length());</span>
+        }
+
+        //now afterBase is account.DefaultAccount
+
+        //now append the intermediate package name to the base package:
+<span class="fc" id="L97">        int index = afterBase.lastIndexOf('.');</span>
+<span class="fc" id="L98">        String beforeSimpleName = afterBase.substring(0, index);</span>
+
+<span class="fc" id="L100">        String simpleName = clazz.getSimpleName();</span>
+
+        //strip off any 'Default' prefix:
+<span class="fc" id="L103">        index = simpleName.indexOf(IMPL_CLASS_PREFIX);</span>
+<span class="fc" id="L104">        simpleName = simpleName.substring(index + IMPL_CLASS_PREFIX.length());</span>
+
+<span class="fc" id="L106">        String ifaceFqcn = BASE_PACKAGE + beforeSimpleName + &quot;.&quot; + simpleName;</span>
+
+<span class="fc" id="L108">        return Classes.forName(ifaceFqcn);</span>
+    }
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    static &lt;T extends Resource&gt; Class&lt;T&gt; convertToImplClass(Class&lt;T&gt; clazz) {
+<span class="fc" id="L113">        String fqcn = clazz.getName();</span>
+
+<span class="fc" id="L115">        String afterBase = fqcn.substring(BASE_PACKAGE.length());</span>
+        //e.g. if interface is com.stormpath.sdk.account.Account, 'afterBase' is account.Account
+
+        //split interface simple name and the remainder of the package structure:
+
+        //if this is an impl-module-specific class, strip off the existing 'impl.' package:
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (afterBase.startsWith(IMPL_PACKAGE_NAME)) {</span>
+<span class="fc" id="L122">            afterBase = afterBase.substring(IMPL_PACKAGE_NAME.length());</span>
+        }
+
+<span class="fc" id="L125">        int index = afterBase.indexOf('.');</span>
+<span class="fc" id="L126">        String beforeImpl = afterBase.substring(0, index);</span>
+
+<span class="fc" id="L128">        String implFqcn = BASE_PACKAGE + IMPL_PACKAGE_NAME_FRAGMENT + &quot;.&quot; +</span>
+<span class="fc" id="L129">                beforeImpl + &quot;.&quot; + IMPL_CLASS_PREFIX + clazz.getSimpleName();</span>
+
+<span class="fc" id="L131">        return Classes.forName(implFqcn);</span>
+    }
+
+    private Object[] createConstructorArgs(Object[] existing) {
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">        int argsLength = (existing != null ? existing.length : 0);</span>
+<span class="fc" id="L136">        argsLength += 1; //account for the 'DataStore' instance that is required for every implementation.</span>
+
+<span class="fc" id="L138">        List&lt;Object&gt; args = new ArrayList&lt;Object&gt;(argsLength);</span>
+<span class="fc" id="L139">        args.add(this.dataStore); //always first arg</span>
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">        if (existing != null) {</span>
+<span class="fc" id="L141">            Collections.addAll(args, existing);</span>
+        }
+
+<span class="fc" id="L144">        return args.toArray();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

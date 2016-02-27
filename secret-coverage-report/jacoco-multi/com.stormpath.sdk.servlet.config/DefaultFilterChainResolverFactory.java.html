@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultFilterChainResolverFactory.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.config</a> &gt; <span class="el_source">DefaultFilterChainResolverFactory.java</span></div><h1>DefaultFilterChainResolverFactory.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.config;
+
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.filter.DefaultFilter;
+import com.stormpath.sdk.servlet.filter.FilterChainManager;
+import com.stormpath.sdk.servlet.filter.FilterChainResolver;
+import com.stormpath.sdk.servlet.filter.Filters;
+import com.stormpath.sdk.servlet.filter.PathMatchingFilterChainResolver;
+import com.stormpath.sdk.servlet.filter.ProxiedFilterChain;
+import com.stormpath.sdk.servlet.filter.account.AccountResolverFilter;
+import com.stormpath.sdk.servlet.util.ServletContextInitializable;
+
+import javax.servlet.Filter;
+import javax.servlet.FilterChain;
+import javax.servlet.ServletContext;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @since 1.0.RC3
+ */
+<span class="nc" id="L42">public class DefaultFilterChainResolverFactory implements Factory&lt;FilterChainResolver&gt;, ServletContextInitializable {</span>
+
+    public static final String ROUTE_CONFIG_NAME_PREFIX = &quot;stormpath.web.uris.&quot;;
+
+    private FilterChainResolver resolver;
+
+    private ServletContext servletContext;
+
+    @Override
+    public void init(ServletContext servletContext) throws ServletException {
+<span class="nc" id="L52">        this.servletContext = servletContext;</span>
+        try {
+<span class="nc" id="L54">            this.resolver = createInstance();</span>
+<span class="nc" id="L55">        } catch (Exception e) {</span>
+<span class="nc" id="L56">            String msg = &quot;Unable to create FilterChainResolver instance: &quot; + e.getMessage();</span>
+<span class="nc" id="L57">            throw new ServletException(msg, e);</span>
+<span class="nc" id="L58">        }</span>
+<span class="nc" id="L59">    }</span>
+
+    protected ServletContext getServletContext() {
+<span class="nc" id="L62">        return this.servletContext;</span>
+    }
+
+    protected Config getConfig() {
+<span class="nc" id="L66">        return (Config) getServletContext().getAttribute(Config.class.getName());</span>
+    }
+
+    @Override
+    public FilterChainResolver getInstance() {
+<span class="nc" id="L71">        return this.resolver;</span>
+    }
+
+    protected String cleanUri(String uri) {
+<span class="nc" id="L75">        return UriCleaner.INSTANCE.clean(uri);</span>
+    }
+
+    protected FilterChainResolver createInstance() throws ServletException {
+
+<span class="nc" id="L80">        final PathMatchingFilterChainResolver resolver = new PathMatchingFilterChainResolver(getServletContext());</span>
+
+        //now register any configured chains:
+<span class="nc" id="L83">        Config config = getConfig();</span>
+
+        //ensure the always-on AccountResolverFilter is available:
+<span class="nc" id="L86">        Filter accountFilter = Filters.builder().setServletContext(getServletContext())</span>
+<span class="nc" id="L87">                                      .setName(Strings.uncapitalize(AccountResolverFilter.class.getSimpleName()))</span>
+<span class="nc" id="L88">                                      .setFilterClass(AccountResolverFilter.class).build();</span>
+
+<span class="nc" id="L90">        final List&lt;Filter&gt; immediateExecutionFilters = Arrays.asList(accountFilter);</span>
+
+        //Too much copy-and-paste. YUCK.
+        //TODO: refactor this method to be more generic
+
+        //Ensure handlers are registered:
+<span class="nc" id="L96">        String loginUrl = config.getLoginUrl();</span>
+<span class="nc" id="L97">        String loginUrlPattern = cleanUri(loginUrl);</span>
+<span class="nc" id="L98">        boolean loginChainSpecified = false;</span>
+
+<span class="nc" id="L100">        String logoutUrl = config.getLogoutUrl();</span>
+<span class="nc" id="L101">        String logoutUrlPattern = cleanUri(logoutUrl);</span>
+<span class="nc" id="L102">        boolean logoutChainSpecified = false;</span>
+
+<span class="nc" id="L104">        String forgotUrl = config.getForgotPasswordUrl();</span>
+<span class="nc" id="L105">        String forgotUrlPattern = cleanUri(forgotUrl);</span>
+<span class="nc" id="L106">        boolean forgotChainSpecified = false;</span>
+
+<span class="nc" id="L108">        String changeUrl = config.getChangePasswordUrl();</span>
+<span class="nc" id="L109">        String changeUrlPattern = cleanUri(changeUrl);</span>
+<span class="nc" id="L110">        boolean changeChainSpecified = false;</span>
+
+<span class="nc" id="L112">        String registerUrl = config.getRegisterUrl();</span>
+<span class="nc" id="L113">        String registerUrlPattern = cleanUri(registerUrl);</span>
+<span class="nc" id="L114">        boolean registerChainSpecified = false;</span>
+
+<span class="nc" id="L116">        String verifyUrl = config.getVerifyUrl();</span>
+<span class="nc" id="L117">        String verifyUrlPattern = cleanUri(verifyUrl);</span>
+<span class="nc" id="L118">        boolean verifyChainSpecified = false;</span>
+
+<span class="nc" id="L120">        String sendVerificationUrl = config.getSendVerificationEmailUrl();</span>
+<span class="nc" id="L121">        String sendVerificationUrlPattern = cleanUri(sendVerificationUrl);</span>
+<span class="nc" id="L122">        boolean sendVerificationEmailChainSpecified = false;</span>
+
+<span class="nc" id="L124">        String accessTokenUrl = config.getAccessTokenUrl();</span>
+<span class="nc" id="L125">        String accessTokenUrlPattern = cleanUri(accessTokenUrl);</span>
+<span class="nc" id="L126">        boolean accessTokenChainSpecified = false;</span>
+
+<span class="nc" id="L128">        String unauthorizedUrl = config.getUnauthorizedUrl();</span>
+<span class="nc" id="L129">        String unauthorizedUrlPattern = cleanUri(unauthorizedUrl);</span>
+<span class="nc" id="L130">        boolean unauthorizedChainSpecified = false;</span>
+
+        //uriPattern-to-chainDefinition:
+<span class="nc" id="L133">        Map&lt;String, String&gt; patternChains = new LinkedHashMap&lt;String, String&gt;();</span>
+
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        for (String key : config.keySet()) {</span>
+
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (key.startsWith(ROUTE_CONFIG_NAME_PREFIX)) {</span>
+
+<span class="nc" id="L139">                String uriPattern = key.substring(ROUTE_CONFIG_NAME_PREFIX.length());</span>
+<span class="nc" id="L140">                String chainDefinition = config.get(key);</span>
+
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                if (uriPattern.startsWith(loginUrlPattern)) {</span>
+<span class="nc" id="L143">                    loginChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L146">                    String filterName = DefaultFilter.login.name();</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L148">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+
+<span class="nc bnc" id="L151" title="All 2 branches missed.">                } else if (uriPattern.startsWith(logoutUrlPattern)) {</span>
+<span class="nc" id="L152">                    logoutChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L155">                    String filterName = DefaultFilter.logout.name();</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L157">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+<span class="nc bnc" id="L159" title="All 2 branches missed.">                } else if (uriPattern.startsWith(forgotUrlPattern)) {</span>
+<span class="nc" id="L160">                    forgotChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L163">                    String filterName = DefaultFilter.forgot.name();</span>
+<span class="nc bnc" id="L164" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L165">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+<span class="nc bnc" id="L167" title="All 2 branches missed.">                } else if (uriPattern.startsWith(changeUrlPattern)) {</span>
+<span class="nc" id="L168">                    changeChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L171">                    String filterName = DefaultFilter.change.name();</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L173">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+<span class="nc bnc" id="L175" title="All 2 branches missed.">                } else if (uriPattern.startsWith(registerUrlPattern)) {</span>
+<span class="nc" id="L176">                    registerChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L179">                    String filterName = DefaultFilter.register.name();</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L181">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+<span class="nc bnc" id="L183" title="All 2 branches missed.">                } else if (uriPattern.startsWith(verifyUrlPattern)) {</span>
+<span class="nc" id="L184">                    verifyChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L187">                    String filterName = DefaultFilter.verify.name();</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L189">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                } else if(uriPattern.startsWith(sendVerificationUrlPattern)) {</span>
+<span class="nc" id="L192">                    sendVerificationEmailChainSpecified = true;</span>
+
+                    //did they specify the filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L195">                    String filterName = DefaultFilter.sendVerificationEmail.name();</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName))  {</span>
+<span class="nc" id="L197">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                } else if (uriPattern.startsWith(accessTokenUrlPattern)) {</span>
+<span class="nc" id="L200">                    accessTokenChainSpecified = true;</span>
+
+<span class="nc" id="L202">                    String filterName = DefaultFilter.accessToken.name();</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L204">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+
+<span class="nc bnc" id="L207" title="All 2 branches missed.">                } else if (uriPattern.startsWith(unauthorizedUrlPattern)) {</span>
+<span class="nc" id="L208">                    unauthorizedChainSpecified = true;</span>
+
+                    //did they specify the unauthorized filter as a handler in the chain?  If not, append it:
+<span class="nc" id="L211">                    String filterName = DefaultFilter.unauthorized.name();</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">                    if (!chainDefinition.contains(filterName)) {</span>
+<span class="nc" id="L213">                        chainDefinition += Strings.DEFAULT_DELIMITER_CHAR + filterName;</span>
+                    }
+                }
+
+<span class="nc" id="L217">                patternChains.put(uriPattern, chainDefinition);</span>
+            }
+<span class="nc" id="L219">        }</span>
+
+        //register configured request handlers if not yet specified:
+<span class="nc" id="L222">        FilterChainManager fcManager = resolver.getFilterChainManager();</span>
+
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        if (!unauthorizedChainSpecified) {</span>
+<span class="nc" id="L225">            fcManager.createChain(unauthorizedUrlPattern, DefaultFilter.unauthorized.name());</span>
+        }
+<span class="nc bnc" id="L227" title="All 2 branches missed.">        if (!loginChainSpecified) {</span>
+<span class="nc" id="L228">            fcManager.createChain(loginUrlPattern, DefaultFilter.login.name());</span>
+        }
+<span class="nc bnc" id="L230" title="All 2 branches missed.">        if (!logoutChainSpecified) {</span>
+<span class="nc" id="L231">            fcManager.createChain(logoutUrlPattern, DefaultFilter.logout.name());</span>
+        }
+<span class="nc bnc" id="L233" title="All 2 branches missed.">        if (!forgotChainSpecified) {</span>
+<span class="nc" id="L234">            fcManager.createChain(forgotUrlPattern, DefaultFilter.forgot.name());</span>
+        }
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        if (!changeChainSpecified) {</span>
+<span class="nc" id="L237">            fcManager.createChain(changeUrlPattern, DefaultFilter.change.name());</span>
+        }
+<span class="nc bnc" id="L239" title="All 2 branches missed.">        if (!registerChainSpecified) {</span>
+<span class="nc" id="L240">            fcManager.createChain(registerUrlPattern, DefaultFilter.register.name());</span>
+        }
+<span class="nc bnc" id="L242" title="All 2 branches missed.">        if (!verifyChainSpecified) {</span>
+<span class="nc" id="L243">            fcManager.createChain(verifyUrlPattern, DefaultFilter.verify.name());</span>
+        }
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (!sendVerificationEmailChainSpecified) {</span>
+<span class="nc" id="L246">            fcManager.createChain(sendVerificationUrlPattern, DefaultFilter.sendVerificationEmail.name());</span>
+        }
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (!accessTokenChainSpecified) {</span>
+<span class="nc" id="L249">            fcManager.createChain(accessTokenUrlPattern, DefaultFilter.accessToken.name());</span>
+        }
+
+        //register all specified chains:
+<span class="nc bnc" id="L253" title="All 2 branches missed.">        for (String pattern : patternChains.keySet()) {</span>
+<span class="nc" id="L254">            String chainDefinition = patternChains.get(pattern);</span>
+<span class="nc" id="L255">            resolver.getFilterChainManager().createChain(pattern, chainDefinition);</span>
+<span class="nc" id="L256">        }</span>
+
+        //we wrap the above constructed resolver with one that will always guarantee the account filter executes
+        //first before all others:
+
+<span class="nc" id="L261">        return new FilterChainResolver() {</span>
+
+            @Override
+            public FilterChain getChain(HttpServletRequest request, HttpServletResponse response, FilterChain chain) {
+
+<span class="nc" id="L266">                FilterChain target = resolver.getChain(request, response, chain);</span>
+
+<span class="nc bnc" id="L268" title="All 2 branches missed.">                if (target == null) {</span>
+<span class="nc" id="L269">                    target = chain;</span>
+                }
+
+                //The account resolver filter always executes before any other configured filters in the chain:
+<span class="nc" id="L273">                target = new ProxiedFilterChain(target, immediateExecutionFilters);</span>
+
+<span class="nc" id="L275">                return target;</span>
+            }
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

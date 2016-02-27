@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultSamlProvider.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.provider</a> &gt; <span class="el_source">DefaultSamlProvider.java</span></div><h1>DefaultSamlProvider.java</h1><pre class="source lang-java linenums">/*
+* Copyright 2015 Stormpath, Inc.
+*
+* Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+package com.stormpath.sdk.impl.provider;
+
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.resource.Property;
+import com.stormpath.sdk.impl.resource.ResourceReference;
+import com.stormpath.sdk.impl.resource.StringProperty;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.provider.saml.SamlProvider;
+import com.stormpath.sdk.saml.AttributeStatementMappingRules;
+import com.stormpath.sdk.saml.SamlServiceProviderMetadata;
+
+import java.util.Map;
+
+/**
+ * @since 1.0.RC8
+ */
+public class DefaultSamlProvider extends AbstractProvider implements SamlProvider {
+
+    // SIMPLE PROPERTIES
+<span class="fc" id="L35">    static final StringProperty SSO_LOGIN_URL = new StringProperty(&quot;ssoLoginUrl&quot;);</span>
+<span class="fc" id="L36">    static final StringProperty SSO_LOGOUT_URL = new StringProperty(&quot;ssoLogoutUrl&quot;);</span>
+<span class="fc" id="L37">    static final StringProperty ENCODED_X509_SIGNING_CERT = new StringProperty(&quot;encodedX509SigningCert&quot;);</span>
+<span class="fc" id="L38">    static final StringProperty REQUEST_SIGNATURE_ALGORITHM = new StringProperty(&quot;requestSignatureAlgorithm&quot;);</span>
+
+    // INSTANCE RESOURCE REFERENCES:
+<span class="fc" id="L41">    static final ResourceReference&lt;AttributeStatementMappingRules&gt; ATTRIBUTE_STATEMENT_MAPPING_RULES = new ResourceReference&lt;AttributeStatementMappingRules&gt;(&quot;attributeStatementMappingRules&quot;, AttributeStatementMappingRules.class);</span>
+
+<span class="fc" id="L43">    static final ResourceReference&lt;SamlServiceProviderMetadata&gt; SERVICE_PROVIDER_METADATA  = new ResourceReference&lt;SamlServiceProviderMetadata&gt;(&quot;serviceProviderMetadata&quot;, SamlServiceProviderMetadata.class);</span>
+
+<span class="fc" id="L45">    static final Map&lt;String,Property&gt; PROPERTY_DESCRIPTORS = createPropertyDescriptorMap(PROVIDER_ID, CREATED_AT, MODIFIED_AT, SSO_LOGIN_URL, SSO_LOGOUT_URL, ENCODED_X509_SIGNING_CERT, REQUEST_SIGNATURE_ALGORITHM, SERVICE_PROVIDER_METADATA, ATTRIBUTE_STATEMENT_MAPPING_RULES);</span>
+
+    public DefaultSamlProvider(InternalDataStore dataStore) {
+<span class="fc" id="L48">        super(dataStore);</span>
+<span class="fc" id="L49">    }</span>
+
+    public DefaultSamlProvider(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L52">        super(dataStore, properties);</span>
+<span class="fc" id="L53">    }</span>
+
+    @Override
+    protected String getConcreteProviderId() {
+<span class="fc" id="L57">        return IdentityProviderType.SAML.getNameKey();</span>
+    }
+
+    @Override
+    public Map&lt;String, Property&gt; getPropertyDescriptors() {
+<span class="fc" id="L62">        return PROPERTY_DESCRIPTORS;</span>
+    }
+
+    public String getSsoLoginUrl() {
+<span class="fc" id="L66">        return getString(SSO_LOGIN_URL);</span>
+    }
+
+    public String getSsoLogoutUrl() {
+<span class="fc" id="L70">        return getString(SSO_LOGOUT_URL);</span>
+    }
+
+    public String getEncodedX509SigningCert() {
+<span class="fc" id="L74">        return getString(ENCODED_X509_SIGNING_CERT);</span>
+    }
+
+    public String getRequestSignatureAlgorithm() {
+<span class="fc" id="L78">        return getString(REQUEST_SIGNATURE_ALGORITHM);</span>
+    }
+
+    public AttributeStatementMappingRules getAttributeStatementMappingRules() {
+<span class="nc" id="L82">        return getResourceProperty(ATTRIBUTE_STATEMENT_MAPPING_RULES);</span>
+    }
+
+    @Override
+    public void setAttributeStatementMappingRules(AttributeStatementMappingRules attributeStatementMappingRules) {
+<span class="fc" id="L87">        Assert.notNull(attributeStatementMappingRules, &quot;attributeStatementMappingRules cannot be null or empty.&quot;);</span>
+<span class="fc" id="L88">        setProperty(ATTRIBUTE_STATEMENT_MAPPING_RULES, attributeStatementMappingRules);</span>
+<span class="fc" id="L89">    }</span>
+
+    public SamlServiceProviderMetadata getServiceProviderMetadata() {
+<span class="fc" id="L92">        return getResourceProperty(SERVICE_PROVIDER_METADATA);</span>
+    }
+
+    @Override
+    public void setSsoLoginUrl(String ssoLoginUrl) {
+<span class="fc" id="L97">        Assert.notNull(ssoLoginUrl, &quot;ssoLoginUrl cannot be null or empty.&quot;);</span>
+<span class="fc" id="L98">        setProperty(SSO_LOGIN_URL, ssoLoginUrl);</span>
+<span class="fc" id="L99">    }</span>
+
+    @Override
+    public void setSsoLogoutUrl(String ssoLogoutUrl) {
+<span class="fc" id="L103">        Assert.notNull(ssoLogoutUrl, &quot;ssoLogoutUrl cannot be null or empty.&quot;);</span>
+<span class="fc" id="L104">        setProperty(SSO_LOGOUT_URL, ssoLogoutUrl);</span>
+<span class="fc" id="L105">    }</span>
+
+    @Override
+    public void setEncodedX509SigningCert(String encodedX509SigningCert) {
+<span class="fc" id="L109">        Assert.notNull(encodedX509SigningCert, &quot;encodedX509SigningCert cannot be null or empty.&quot;);</span>
+<span class="fc" id="L110">        setProperty(ENCODED_X509_SIGNING_CERT, encodedX509SigningCert);</span>
+<span class="fc" id="L111">    }</span>
+
+    @Override
+    public void setRequestSignatureAlgorithm(String requestSignatureAlgorithm) {
+<span class="fc" id="L115">        Assert.notNull(requestSignatureAlgorithm, &quot;requestSignatureAlgorithm cannot be null or empty.&quot;);</span>
+<span class="fc" id="L116">        setProperty(REQUEST_SIGNATURE_ALGORITHM, requestSignatureAlgorithm);</span>
+<span class="fc" id="L117">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

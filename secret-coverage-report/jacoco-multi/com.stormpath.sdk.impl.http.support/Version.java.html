@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Version.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.http.support</a> &gt; <span class="el_source">Version.java</span></div><h1>Version.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.http.support;
+
+import java.io.*;
+
+/**
+ * @since 1.0.alpha
+ */
+<span class="nc" id="L23">public class Version {</span>
+
+<span class="fc" id="L25">    private static final String CLIENT_VERSION = lookupClientVersion();</span>
+
+    public static String getClientVersion() {
+<span class="fc" id="L28">        return CLIENT_VERSION;</span>
+    }
+
+    private static String lookupClientVersion() {
+<span class="fc" id="L32">        Class clazz = Version.class;</span>
+<span class="fc" id="L33">        String filePath = &quot;/com/stormpath/sdk/version.properties&quot;;</span>
+<span class="fc" id="L34">        InputStream inputStream = null;</span>
+<span class="fc" id="L35">        BufferedReader reader = null;</span>
+        try {
+<span class="fc" id="L37">            inputStream = clazz.getResourceAsStream(filePath);</span>
+<span class="fc" id="L38">            reader = new BufferedReader(new InputStreamReader(inputStream));</span>
+<span class="fc" id="L39">            String line = null;</span>
+            do {
+<span class="fc" id="L41">                line = reader.readLine();</span>
+<span class="fc bfc" id="L42" title="All 4 branches covered.">            } while (line.startsWith(&quot;#&quot;) || line.isEmpty());</span>
+<span class="fc" id="L43">            return line;</span>
+<span class="nc" id="L44">        } catch (IOException e) {</span>
+<span class="nc" id="L45">            throw new RuntimeException(&quot;Unable to obtain version from [&quot; + filePath + &quot;].&quot;);</span>
+        } finally {
+<span class="pc bpc" id="L47" title="3 of 4 branches missed.">            if (reader != null) {</span>
+                try {
+<span class="pc" id="L49">                    reader.close();</span>
+<span class="nc" id="L50">                } catch (IOException e) {</span>
+<span class="nc" id="L51">                    throw new RuntimeException(&quot;Exception while trying to close file [&quot; + filePath + &quot;].&quot;);</span>
+<span class="pc" id="L52">                }</span>
+            }
+<span class="pc bpc" id="L54" title="3 of 4 branches missed.">            if (inputStream != null) {</span>
+                try {
+<span class="pc" id="L56">                    inputStream.close();</span>
+<span class="nc" id="L57">                } catch (IOException e) {</span>
+<span class="pc" id="L58">                    throw new RuntimeException(&quot;Exception while trying to close file [&quot; + filePath + &quot;].&quot;);</span>
+<span class="pc" id="L59">                }</span>
+            }
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

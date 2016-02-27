@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>BasicAuthenticationScheme.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.http.authc</a> &gt; <span class="el_source">BasicAuthenticationScheme.java</span></div><h1>BasicAuthenticationScheme.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.http.authc;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.api.ApiAuthenticationResult;
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.authc.AuthenticationRequest;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.authc.AuthenticationResultVisitor;
+import com.stormpath.sdk.impl.util.Base64;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.filter.UsernamePasswordRequestFactory;
+import com.stormpath.sdk.servlet.http.impl.StormpathHttpServletRequest;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.nio.charset.Charset;
+
+/**
+ * @since 1.0.RC3
+ */
+public class BasicAuthenticationScheme extends AbstractAuthenticationScheme {
+
+<span class="fc" id="L40">    private static final Charset UTF8 = Charset.forName(&quot;UTF-8&quot;);</span>
+
+    private static final String NAME = &quot;Basic&quot;;
+
+    private UsernamePasswordRequestFactory usernamePasswordRequestFactory;
+
+<span class="fc" id="L46">    public BasicAuthenticationScheme(UsernamePasswordRequestFactory factory) {</span>
+<span class="fc" id="L47">        Assert.notNull(factory, &quot;UsernamePasswordRequestFactory cannot be null.&quot;);</span>
+<span class="fc" id="L48">        this.usernamePasswordRequestFactory = factory;</span>
+<span class="fc" id="L49">    }</span>
+
+    @Override
+    public String getName() {
+<span class="fc" id="L53">        return NAME;</span>
+    }
+
+    public UsernamePasswordRequestFactory getUsernamePasswordRequestFactory() {
+<span class="nc" id="L57">        return usernamePasswordRequestFactory;</span>
+    }
+
+    @Override
+    public HttpAuthenticationResult authenticate(HttpAuthenticationAttempt attempt) {
+
+<span class="nc" id="L63">        Assert.notNull(attempt, &quot;attempt cannot be null.&quot;);</span>
+<span class="nc" id="L64">        Assert.notNull(attempt.getCredentials(), &quot;credentials cannot be null.&quot;);</span>
+<span class="nc" id="L65">        Assert.isTrue(NAME.equalsIgnoreCase(attempt.getCredentials().getSchemeName()), &quot;Unsupported scheme.&quot;);</span>
+<span class="nc" id="L66">        Assert.hasText(attempt.getCredentials().getSchemeValue(), &quot;Cannot authenticate empty Basic value.&quot;);</span>
+
+<span class="nc" id="L68">        String schemeValue = attempt.getCredentials().getSchemeValue();</span>
+<span class="nc" id="L69">        byte[] bytes = Base64.decodeBase64(schemeValue);</span>
+<span class="nc" id="L70">        String decoded = new String(bytes, UTF8);</span>
+
+<span class="nc" id="L72">        String submittedPrincipal = null;</span>
+
+<span class="nc" id="L74">        StringBuilder sb = new StringBuilder();</span>
+
+<span class="nc" id="L76">        int len = decoded.length();</span>
+
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        for (int i = 0; i &lt; len; i++) {</span>
+
+<span class="nc" id="L80">            char c = decoded.charAt(i);</span>
+
+<span class="nc bnc" id="L82" title="All 4 branches missed.">            if (submittedPrincipal == null &amp;&amp; c == ':') {</span>
+<span class="nc" id="L83">                submittedPrincipal = sb.toString();</span>
+<span class="nc" id="L84">                sb = new StringBuilder(len - i + 1);</span>
+            } else {
+<span class="nc" id="L86">                sb.append(c);</span>
+            }
+        }
+
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        String submittedCredentials = sb.length() &gt; 0 ? sb.toString() : null;</span>
+
+        //heuristics to determine if the basic authentication is a username/password-based authentication
+        //or an api key-based authentication:
+<span class="nc" id="L94">        boolean isApiKey = isApiKeyAuthenticatedRequest(attempt, submittedPrincipal, submittedCredentials);</span>
+
+<span class="nc bnc" id="L96" title="All 2 branches missed.">        if (isApiKey) {</span>
+<span class="nc" id="L97">            return authenticateApiKey(attempt, submittedPrincipal, submittedCredentials);</span>
+        } else {
+<span class="nc" id="L99">            return authenticateUsernamePassword(attempt, submittedPrincipal, submittedCredentials);</span>
+        }
+    }
+
+    protected boolean isApiKeyAuthenticatedRequest(HttpAuthenticationAttempt attempt, String submittedPrincipal,
+                                                   String submittedCredentials) {
+
+<span class="nc" id="L106">        String grantType = attempt.getRequest().getParameter(&quot;grant_type&quot;);</span>
+
+<span class="nc" id="L108">        return</span>
+            //oauth api key authentication for an access token:
+<span class="nc bnc" id="L110" title="All 6 branches missed.">            (Strings.hasText(grantType) &amp;&amp; grantType.equals(&quot;client_credentials&quot;)) ||</span>
+
+            //Stormpath-generated API Key IDs are 25 characters long:
+<span class="nc bnc" id="L113" title="All 4 branches missed.">            submittedPrincipal != null &amp;&amp; submittedPrincipal.length() == 25 &amp;&amp;</span>
+
+            //Stormpath-generated API Key Secrets are 43 characters long
+<span class="nc bnc" id="L116" title="All 2 branches missed.">            submittedCredentials != null &amp;&amp; submittedCredentials.length() == 43 &amp;&amp;</span>
+
+            //Stormpath-generated API Key IDs don't use the '@' character; likely to be an email address:
+<span class="nc bnc" id="L119" title="All 2 branches missed.">            submittedPrincipal.indexOf('@') &lt; 0;</span>
+    }
+
+    protected AuthenticationRequest createAuthenticationRequest(HttpAuthenticationAttempt attempt,
+                                                                String usernameOrEmail, String password) {
+
+<span class="nc" id="L125">        HttpServletRequest request = attempt.getRequest();</span>
+<span class="nc" id="L126">        HttpServletResponse response = attempt.getResponse();</span>
+
+<span class="nc" id="L128">        return getUsernamePasswordRequestFactory()</span>
+<span class="nc" id="L129">            .createUsernamePasswordRequest(request, response, usernameOrEmail, password);</span>
+    }
+
+    protected HttpAuthenticationResult authenticateUsernamePassword(HttpAuthenticationAttempt attempt,
+                                                                    String usernameOrEmail, String password) {
+
+<span class="nc" id="L135">        HttpServletRequest request = attempt.getRequest();</span>
+<span class="nc" id="L136">        HttpServletResponse response = attempt.getResponse();</span>
+        AuthenticationResult result;
+        try {
+<span class="nc" id="L139">            AuthenticationRequest authcRequest = createAuthenticationRequest(attempt, usernameOrEmail, password);</span>
+<span class="nc" id="L140">            Application app = getApplication(attempt.getRequest());</span>
+<span class="nc" id="L141">            result = app.authenticateAccount(authcRequest);</span>
+<span class="nc" id="L142">        } catch (Exception e) {</span>
+<span class="nc" id="L143">            String msg = &quot;Unable to authenticate usernameOrEmail and password-based request for usernameOrEmail [&quot; +</span>
+<span class="nc" id="L144">                         usernameOrEmail + &quot;]: &quot; + e.getMessage();</span>
+<span class="nc" id="L145">            throw new HttpAuthenticationException(msg, e);</span>
+<span class="nc" id="L146">        }</span>
+
+<span class="nc" id="L148">        attempt.getRequest().setAttribute(StormpathHttpServletRequest.AUTH_TYPE_REQUEST_ATTRIBUTE_NAME,</span>
+                                          HttpServletRequest.BASIC_AUTH);
+
+<span class="nc" id="L151">        return new DefaultHttpAuthenticationResult(request, response, result);</span>
+    }
+
+    protected HttpAuthenticationResult authenticateApiKey(HttpAuthenticationAttempt attempt, String submittedApiKeyId,
+                                                          String submittedApiKeySecret)
+        throws HttpAuthenticationException {
+
+        HttpServletRequest request;
+        HttpServletResponse response;
+
+        ApiAuthenticationResult authcResult;
+
+        try {
+<span class="nc" id="L164">            request = attempt.getRequest();</span>
+<span class="nc" id="L165">            response = attempt.getResponse();</span>
+
+<span class="nc" id="L167">            final ApiKey apiKey = getEnabledApiKey(request, submittedApiKeyId);</span>
+
+<span class="nc bnc" id="L169" title="All 2 branches missed.">            if (!submittedApiKeySecret.equals(apiKey.getSecret())) {</span>
+<span class="nc" id="L170">                throw new HttpAuthenticationException(&quot;Submitted API Key secret does not match stored API Key secret.&quot;);</span>
+            }
+
+<span class="nc" id="L173">            final Account account = apiKey.getAccount();</span>
+
+<span class="nc" id="L175">            authcResult = new ApiAuthenticationResult() {</span>
+                @Override
+                public ApiKey getApiKey() {
+<span class="nc" id="L178">                    return apiKey;</span>
+                }
+
+                @Override
+                public Account getAccount() {
+<span class="nc" id="L183">                    return account;</span>
+                }
+
+                @Override
+                public void accept(AuthenticationResultVisitor visitor) {
+<span class="nc" id="L188">                    visitor.visit(this);</span>
+
+<span class="nc" id="L190">                }</span>
+
+                @Override
+                public String getHref() {
+<span class="nc" id="L194">                    return null;</span>
+                }
+            };
+
+            //retain the ApiKey in case downstream components need to reference it:
+<span class="nc" id="L199">            request.setAttribute(ApiKey.class.getName(), apiKey);</span>
+
+<span class="nc" id="L201">        } catch (Exception e) {</span>
+<span class="nc" id="L202">            String msg = &quot;Unable to authenticate request: &quot; + e.getMessage();</span>
+<span class="nc" id="L203">            throw new HttpAuthenticationException(msg, e);</span>
+<span class="nc" id="L204">        }</span>
+
+<span class="nc" id="L206">        request</span>
+<span class="nc" id="L207">            .setAttribute(StormpathHttpServletRequest.AUTH_TYPE_REQUEST_ATTRIBUTE_NAME, HttpServletRequest.BASIC_AUTH);</span>
+
+<span class="nc" id="L209">        return new DefaultHttpAuthenticationResult(request, response, authcResult);</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

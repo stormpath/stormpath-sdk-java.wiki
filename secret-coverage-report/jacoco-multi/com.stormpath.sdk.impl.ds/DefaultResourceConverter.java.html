@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultResourceConverter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.ds</a> &gt; <span class="el_source">DefaultResourceConverter.java</span></div><h1>DefaultResourceConverter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.ds;
+
+import com.stormpath.sdk.directory.CustomData;
+import com.stormpath.sdk.impl.resource.AbstractResource;
+import com.stormpath.sdk.impl.resource.ReferenceFactory;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Collections;
+import com.stormpath.sdk.mail.ModeledEmailTemplate;
+import com.stormpath.sdk.provider.Provider;
+import com.stormpath.sdk.provider.ProviderData;
+import com.stormpath.sdk.resource.Resource;
+import com.stormpath.sdk.saml.AttributeStatementMappingRule;
+import com.stormpath.sdk.saml.AttributeStatementMappingRules;
+
+import java.util.*;
+
+public class DefaultResourceConverter implements ResourceConverter {
+
+    private final ReferenceFactory referenceFactory;
+
+<span class="fc" id="L36">    public DefaultResourceConverter(ReferenceFactory referenceFactory) {</span>
+<span class="fc" id="L37">        Assert.notNull(referenceFactory, &quot;referenceFactory cannot be null.&quot;);</span>
+<span class="fc" id="L38">        this.referenceFactory = referenceFactory;</span>
+<span class="fc" id="L39">    }</span>
+
+    @Override
+    public Map&lt;String, Object&gt; convert(AbstractResource resource) {
+<span class="fc" id="L43">        Assert.notNull(resource, &quot;resource cannot be null.&quot;);</span>
+<span class="fc" id="L44">        return toMap(resource, true);</span>
+    }
+
+    private LinkedHashMap&lt;String, Object&gt; toMap(final AbstractResource resource, boolean partialUpdate) {
+
+        Set&lt;String&gt; propNames;
+
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        if (partialUpdate) {</span>
+<span class="fc" id="L52">            propNames = resource.getUpdatedPropertyNames();</span>
+        } else {
+<span class="nc" id="L54">            propNames = resource.getPropertyNames();</span>
+        }
+
+<span class="fc" id="L57">        LinkedHashMap&lt;String, Object&gt; props = new LinkedHashMap&lt;String, Object&gt;(propNames.size());</span>
+
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        for (String propName : propNames) {</span>
+<span class="fc" id="L60">            Object value = resource.getProperty(propName);</span>
+<span class="fc" id="L61">            value = toMapValue(resource, propName, value, partialUpdate);</span>
+<span class="fc" id="L62">            props.put(propName, value);</span>
+<span class="fc" id="L63">        }</span>
+
+<span class="fc" id="L65">        return props;</span>
+    }
+
+    //since 0.9.2
+    private Object toMapValue(final AbstractResource resource, final String propName, Object value,
+                              boolean partialUpdate) {
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (resource instanceof CustomData) {</span>
+            //no sanitization: CustomData resources retain their values as-is:
+<span class="fc" id="L73">            return value;</span>
+        }
+
+<span class="fc bfc" id="L76" title="All 6 branches covered.">        if (value instanceof CustomData || value instanceof ProviderData || value instanceof Provider) {</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if (partialUpdate) {</span>
+<span class="fc" id="L78">                Assert.isInstanceOf(AbstractResource.class, value);</span>
+
+<span class="fc" id="L80">                AbstractResource abstractResource = (AbstractResource) value;</span>
+<span class="fc" id="L81">                Set&lt;String&gt; updatedPropertyNames = abstractResource.getUpdatedPropertyNames();</span>
+
+<span class="fc" id="L83">                LinkedHashMap&lt;String, Object&gt; properties =</span>
+<span class="fc" id="L84">                    new LinkedHashMap&lt;String, Object&gt;(Collections.size(updatedPropertyNames));</span>
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">                for (String updatedCustomPropertyName : updatedPropertyNames) {</span>
+<span class="fc" id="L87">                    Object object = abstractResource.getProperty(updatedCustomPropertyName);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">                    if (object instanceof AttributeStatementMappingRules){</span>
+<span class="fc" id="L89">                        object = convertAttributeStatementMappingRulesToMap(object);</span>
+                    }
+<span class="fc" id="L91">                    properties.put(updatedCustomPropertyName, object);</span>
+<span class="fc" id="L92">                }</span>
+
+<span class="fc" id="L94">                value = properties;</span>
+            }
+
+<span class="fc" id="L97">            return value;</span>
+        }
+
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (value instanceof Map) {</span>
+            //Since defaultModel is a map, the DataStore thinks it is a Resource. This causes the code to crash later one as Resources
+            //do need to have an href property
+<span class="pc bpc" id="L103" title="1 of 4 branches missed.">            if (resource instanceof ModeledEmailTemplate &amp;&amp; propName.equals(&quot;defaultModel&quot;)) {</span>
+<span class="fc" id="L104">                return value;</span>
+            } else {
+                //if the property is a reference, don't write the entire object - just the href will do:
+                //TODO need to change this to write the entire object because this code defeats the purpose of entity expansion
+                //     when this code gets called (returning the reference instead of the whole object that is returned from Stormpath)
+<span class="fc" id="L109">                return this.referenceFactory.createReference(propName, (Map) value);</span>
+            }
+        }
+
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        if (value instanceof Resource) {</span>
+<span class="fc" id="L114">            return this.referenceFactory.createReference(propName, (Resource) value);</span>
+        }
+
+<span class="fc" id="L117">        return value;</span>
+    }
+
+    /**
+     * @since 1.0.RC8
+     */
+    private Object convertAttributeStatementMappingRulesToMap(Object object){
+
+<span class="fc" id="L125">        Set&lt;Object&gt; elementsSet = (Set&lt;Object&gt;) object;</span>
+<span class="fc" id="L126">        Map&lt;String, List&lt;Object&gt;&gt; map = new HashMap&lt;String, List&lt;Object&gt;&gt;();</span>
+
+<span class="fc" id="L128">        List&lt;Object&gt; list = Collections.toList(elementsSet.toArray());</span>
+
+<span class="fc" id="L130">        map.put(&quot;items&quot;, list);</span>
+<span class="fc" id="L131">        return map;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

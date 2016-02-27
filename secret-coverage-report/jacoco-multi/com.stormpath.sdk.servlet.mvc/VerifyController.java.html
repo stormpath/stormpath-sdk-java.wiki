@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>VerifyController.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.mvc</a> &gt; <span class="el_source">VerifyController.java</span></div><h1>VerifyController.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.mvc;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.client.Client;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.servlet.account.event.VerifiedAccountRequestEvent;
+import com.stormpath.sdk.servlet.account.event.impl.DefaultVerifiedAccountRequestEvent;
+import com.stormpath.sdk.servlet.event.RequestEvent;
+import com.stormpath.sdk.servlet.event.impl.Publisher;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+/**
+ * @since 1.0.RC4
+ */
+<span class="fc" id="L35">public class VerifyController extends AbstractController {</span>
+
+    private String nextUri;
+    private String logoutUri;
+    private String sendVerificationEmailUri;
+    private Client client;
+    private Publisher&lt;RequestEvent&gt; eventPublisher;
+
+    public void init() {
+<span class="fc" id="L44">        Assert.hasText(nextUri, &quot;nextUri cannot be null or empty.&quot;);</span>
+<span class="fc" id="L45">        Assert.hasText(logoutUri, &quot;logoutUri cannot be null or empty.&quot;);</span>
+<span class="fc" id="L46">        Assert.hasText(sendVerificationEmailUri, &quot;sendVerificationEmailUri cannot be null or empty.&quot;);</span>
+<span class="fc" id="L47">        Assert.notNull(client, &quot;client cannot be null.&quot;);</span>
+<span class="fc" id="L48">        Assert.notNull(eventPublisher, &quot;eventPublisher cannot be null.&quot;);</span>
+<span class="fc" id="L49">    }</span>
+
+    public String getNextUri() {
+<span class="nc" id="L52">        return nextUri;</span>
+    }
+
+    public void setNextUri(String nextUri) {
+<span class="fc" id="L56">        this.nextUri = nextUri;</span>
+<span class="fc" id="L57">    }</span>
+
+    public String getLogoutUri() {
+<span class="nc" id="L60">        return logoutUri;</span>
+    }
+
+    public void setLogoutUri(String logoutUri) {
+<span class="fc" id="L64">        this.logoutUri = logoutUri;</span>
+<span class="fc" id="L65">    }</span>
+
+    /* @since 1.0.RC8.3 */
+    public String getSendVerificationEmailUri() {
+<span class="nc" id="L69">        return sendVerificationEmailUri;</span>
+    }
+
+    /* @since 1.0.RC8.3 */
+    public void setSendVerificationEmailUri(String sendVerificationEmailUri) {
+<span class="fc" id="L74">        this.sendVerificationEmailUri = sendVerificationEmailUri;</span>
+<span class="fc" id="L75">    }</span>
+
+    public Client getClient() {
+<span class="nc" id="L78">        return client;</span>
+    }
+
+    public void setClient(Client client) {
+<span class="fc" id="L82">        this.client = client;</span>
+<span class="fc" id="L83">    }</span>
+
+    public Publisher&lt;RequestEvent&gt; getEventPublisher() {
+<span class="nc" id="L86">        return this.eventPublisher;</span>
+    }
+
+    public void setEventPublisher(Publisher&lt;RequestEvent&gt; eventPublisher) {
+<span class="fc" id="L90">        this.eventPublisher = eventPublisher;</span>
+<span class="fc" id="L91">    }</span>
+
+    protected ViewModel doGet(HttpServletRequest request, HttpServletResponse response)
+        throws IOException, ServletException {
+
+<span class="nc" id="L96">        String sptoken = Strings.clean(request.getParameter(&quot;sptoken&quot;));</span>
+
+<span class="nc bnc" id="L98" title="All 2 branches missed.">        if (sptoken == null) {</span>
+            //redirect to send verification email form
+<span class="nc" id="L100">            String sendVerificationEmailUri = getSendVerificationEmailUri();</span>
+<span class="nc" id="L101">            return new DefaultViewModel(sendVerificationEmailUri).setRedirect(true);</span>
+        }
+
+        try {
+<span class="nc" id="L105">            return verify(request, response, sptoken);</span>
+<span class="nc" id="L106">        } catch (Exception e) {</span>
+            //safest thing to do if token is invalid or if there is an error (could be illegal access)
+<span class="nc" id="L108">            String logoutUri = getLogoutUri();</span>
+<span class="nc" id="L109">            return new DefaultViewModel(logoutUri).setRedirect(true);</span>
+        }
+    }
+
+    protected ViewModel verify(HttpServletRequest request, HttpServletResponse response, String sptoken)
+        throws ServletException, IOException {
+
+<span class="nc" id="L116">        Client client = getClient();</span>
+
+<span class="nc" id="L118">        Account account = client.verifyAccountEmail(sptoken);</span>
+
+<span class="nc" id="L120">        RequestEvent e = createVerifiedEvent(request, response, account);</span>
+<span class="nc" id="L121">        publish(e);</span>
+
+<span class="nc" id="L123">        String next = Strings.clean(request.getParameter(&quot;next&quot;));</span>
+
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (!Strings.hasText(next)) {</span>
+<span class="nc" id="L126">            next = getNextUri();</span>
+        }
+
+<span class="nc" id="L129">        return new DefaultViewModel(next).setRedirect(true);</span>
+    }
+
+    protected VerifiedAccountRequestEvent createVerifiedEvent(HttpServletRequest request, HttpServletResponse response,
+                                                              Account account) {
+<span class="nc" id="L134">        return new DefaultVerifiedAccountRequestEvent(request, response, account);</span>
+    }
+
+    protected void publish(RequestEvent e) throws ServletException {
+        try {
+<span class="nc" id="L139">            getEventPublisher().publish(e);</span>
+<span class="nc" id="L140">        } catch (Exception ex) {</span>
+<span class="nc" id="L141">            String msg = &quot;Unable to publish verified account request event: &quot; + ex.getMessage();</span>
+<span class="nc" id="L142">            throw new ServletException(msg, ex);</span>
+<span class="nc" id="L143">        }</span>
+<span class="nc" id="L144">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

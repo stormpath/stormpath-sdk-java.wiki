@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Directories.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.directory</a> &gt; <span class="el_source">Directories.java</span></div><h1>Directories.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.directory;
+
+import com.stormpath.sdk.lang.Classes;
+import com.stormpath.sdk.query.Criterion;
+import com.stormpath.sdk.query.DateExpressionFactory;
+import com.stormpath.sdk.query.EqualsExpressionFactory;
+import com.stormpath.sdk.query.StringExpressionFactory;
+
+import java.lang.reflect.Constructor;
+
+/**
+ * Static utility/helper methods for working with {@link Directory} resources.  Most methods are
+ * &lt;a href=&quot;http://en.wikipedia.org/wiki/Factory_method_pattern&quot;&gt;factory method&lt;/a&gt;s used for forming
+ * Directory-specific &lt;a href=&quot;http://en.wikipedia.org/wiki/Fluent_interface&quot;&gt;fluent DSL&lt;/a&gt; queries. For example:
+ * &lt;pre&gt;
+ * &lt;b&gt;Directories.where(Directories.name()&lt;/b&gt;.containsIgnoreCase(&quot;Foo&quot;)&lt;b&gt;)&lt;/b&gt;
+ *     .and(&lt;b&gt;Directories.status()&lt;/b&gt;.eq(DirectoryStatus.ENABLED))
+ *     .orderByName().descending()
+ *     .withAccounts(10, 10)
+ *     .offsetBy(50)
+ *     .limitTo(25));
+ * &lt;/pre&gt;
+ * or, if using static imports:
+ * &lt;pre&gt;
+ * import static com.stormpath.sdk.directory.Directories.*;
+ *
+ * ...
+ *
+ * &lt;b&gt;where(name()&lt;/b&gt;.containsIgnoreCase(&quot;Foo&quot;)&lt;b&gt;)&lt;/b&gt;
+ *     .and(&lt;b&gt;status()&lt;/b&gt;.eq(DirectoryStatus.ENABLED))
+ *     .orderByName().descending()
+ *     .withAccounts(10, 10)
+ *     .offsetBy(50)
+ *     .limitTo(25));
+ * &lt;/pre&gt;
+ *
+ * @since 0.8
+ */
+<span class="nc" id="L54">public final class Directories {</span>
+
+<span class="fc" id="L56">    private static final Class&lt;CreateDirectoryRequestBuilder&gt; BUILDER_CLASS =</span>
+<span class="fc" id="L57">            Classes.forName(&quot;com.stormpath.sdk.impl.directory.DefaultCreateDirectoryRequestBuilder&quot;);</span>
+
+    /**
+     * Returns a new {@link DirectoryOptions} instance, used to customize how one or more {@link Directory}(ies) are retrieved.
+     *
+     * @return a new {@link DirectoryOptions} instance, used to customize how one or more {@link Directory}(ies) are retrieved.
+     */
+    public static DirectoryOptions options() {
+<span class="fc" id="L65">        return (DirectoryOptions) Classes.newInstance(&quot;com.stormpath.sdk.impl.directory.DefaultDirectoryOptions&quot;);</span>
+    }
+
+    /**
+     * Returns a new {@link DirectoryCriteria} instance to use to formulate a Directory query.
+     * &lt;p/&gt;
+     * Note that it is usually more common to use the {@link #where(com.stormpath.sdk.query.Criterion) where} method
+     * instead of this one as the {@code where} method usually lends to better readability.  For example:
+     * &lt;pre&gt;
+     * Directories.criteria().add(Directories.name().eqIgnoreCase(&quot;Foo&quot;))...
+     * &lt;/pre&gt;
+     * versus:
+     * &lt;pre&gt;
+     * Directories.where(Directories.name().eqIgnoreCase(&quot;Foo&quot;))...
+     * &lt;/pre&gt;
+     * or when using static imports:
+     * &lt;pre&gt;
+     * where(name().eqIgnoreCase(&quot;Foo&quot;))...
+     * &lt;/pre&gt;
+     * While all three statements are equivalent, the second and third examples are shorter and probably more readable.
+     *
+     * @return a new {@link DirectoryCriteria} instance to use to formulate a Directory query.
+     */
+    public static DirectoryCriteria criteria() {
+<span class="fc" id="L89">        return (DirectoryCriteria) Classes.newInstance(&quot;com.stormpath.sdk.impl.directory.DefaultDirectoryCriteria&quot;);</span>
+    }
+
+    /**
+     * Creates a new {@link DirectoryCriteria} instance using the specified {@code criterion} as the first query condition.
+     *
+     * @return a new {@link DirectoryCriteria} instance using the specified {@code criterion} as the first query condition.
+     */
+    public static DirectoryCriteria where(Criterion criterion) {
+<span class="fc" id="L98">        return criteria().add(criterion);</span>
+    }
+
+    /**
+     * Creates a new {@link StringExpressionFactory} instance reflecting the Directory {@link Directory#getName() name}
+     * property, to be used to construct a name Criterion when building an {@link DirectoryCriteria} query.  For example:
+     * &lt;pre&gt;
+     * Directories.where(&lt;b&gt;Directories.name()&lt;/b&gt;.startsWithIgnoreCase(&quot;foo&quot;);
+     * &lt;/pre&gt;
+     * The above example invokes the returned factory's &lt;code&gt;startsWithIgnoreCase(&quot;foo&quot;)&lt;/code&gt; method.  This
+     * produces a name-specific {@link Criterion} which is added to the criteria query (via the
+     * {@link #where(com.stormpath.sdk.query.Criterion) where} method).  For example, the following code is equivalent:
+     * &lt;pre&gt;
+     * DirectoryCriteria criteria = Directories.criteria();
+     * StringExpressionFactory nameExpressionFactory = Directories.name();
+     * Criterion nameStartsWithFoo = nameExpressionFactory.startsWithIgnoreCase(&quot;foo&quot;);
+     * criteria.add(nameStartsWithFoo);
+     * &lt;/pre&gt;
+     * The first code example is clearly more succinct and readable.
+     *
+     * @return a new {@link Directory#getName() name}-specific {@link StringExpressionFactory} instance, to be
+     *         used to construct a criterion when building an {@link DirectoryCriteria} query.
+     */
+    public static StringExpressionFactory name() {
+<span class="fc" id="L122">        return newStringExpressionFactory(&quot;name&quot;);</span>
+    }
+
+    /**
+     * Creates a new {@link DateExpressionFactory} instance reflecting the Directory {@link Directory#getCreatedAt() createdAt}
+     * property, to be used to construct a createdAt Criterion when building an {@link DirectoryCriteria} query.  For example:
+     * &lt;pre&gt;
+     * Directories.where(&lt;b&gt;Directories.createdAt()&lt;/b&gt;.matches(&quot;[,2014-04-05T12:00:00]&quot;);
+     * &lt;/pre&gt;
+     * The above example invokes the returned factory's &lt;code&gt;matches(&quot;[,2014-04-05T12:00:00]&quot;))&lt;/code&gt; method.  This
+     * produces a name-specific {@link Criterion} which is added to the criteria query (via the
+     * {@link #where(Criterion) where} method).
+     * &lt;pre&gt;
+     * For example, the following code is equivalent:
+     * &lt;pre&gt;
+     * DirectoryCriteria criteria = Directories.criteria();
+     * DateExpressionFactory createdAt = Directories.createdAt();
+     * Criterion createdAtMatches = createdAt.matches(&quot;[,2014-04-05T12:00:00]&quot;);
+     * criteria.add(createdAtMatches);
+     * &lt;/pre&gt;
+     *
+     * @return a new {@link Directory#getCreatedAt() createdAt}-specific {@link DateExpressionFactory} instance, to be
+     *         used to construct a criterion when building an {@link DirectoryCriteria} query.
+     * @since 1.0.RC4.6
+     */
+    public static DateExpressionFactory createdAt(){
+<span class="fc" id="L148">        return newDateExpressionFactory(&quot;createdAt&quot;);</span>
+    }
+
+    /**
+     * Creates a new {@link DateExpressionFactory} instance reflecting the Directory {@link Directory#getModifiedAt() modifiedAt}
+     * property, to be used to construct a modifiedAt Criterion when building an {@link DirectoryCriteria} query.  For example:
+     * &lt;pre&gt;
+     * Directories.where(&lt;b&gt;Directories.modifiedAt()&lt;/b&gt;.matches(&quot;[,2014-04-05T12:00:00]&quot;);
+     * &lt;/pre&gt;
+     * The above example invokes the returned factory's &lt;code&gt;matches(&quot;[,2014-04-05T12:00:00]&quot;))&lt;/code&gt; method.  This
+     * produces a name-specific {@link Criterion} which is added to the criteria query (via the
+     * {@link #where(Criterion) where} method).
+     * &lt;pre&gt;
+     * For example, the following code is equivalent:
+     * &lt;pre&gt;
+     * DirectoryCriteria criteria = Directories.criteria();
+     * DateExpressionFactory createdAt = Directories.modifiedAt();
+     * Criterion modifiedAtMatches = modifiedAt.matches(&quot;[,2014-04-05T12:00:00]&quot;);
+     * criteria.add(modifiedAtMatches);
+     * &lt;/pre&gt;
+     *
+     * @return a new {@link Directory#getModifiedAt() modifiedAt}-specific {@link DateExpressionFactory} instance, to be
+     *         used to construct a criterion when building an {@link DirectoryCriteria} query.
+     * @since 1.0.RC4.6
+     */
+    public static DateExpressionFactory modifiedAt(){
+<span class="fc" id="L174">        return newDateExpressionFactory(&quot;modifiedAt&quot;);</span>
+    }
+
+    /**
+     * Creates a new {@link StringExpressionFactory} instance reflecting the Directory {@link Directory#getDescription() description}
+     * property, to be used to construct a description Criterion when building an {@link DirectoryCriteria} query.  For example:
+     * &lt;pre&gt;
+     * Directories.where(&lt;b&gt;Directories.description()&lt;/b&gt;.startsWithIgnoreCase(&quot;foo&quot;);
+     * &lt;/pre&gt;
+     * The above example invokes the returned factory's &lt;code&gt;startsWithIgnoreCase(&quot;foo&quot;)&lt;/code&gt; method.  This
+     * produces a description-specific {@link Criterion} which is added to the criteria query (via the
+     * {@link #where(com.stormpath.sdk.query.Criterion) where} method).  For example, the following code is equivalent:
+     * &lt;pre&gt;
+     * DirectoryCriteria criteria = Directories.criteria();
+     * StringExpressionFactory descriptionExpressionFactory = Directories.description();
+     * Criterion descriptionStartsWithFoo = descriptionExpressionFactory.startsWithIgnoreCase(&quot;foo&quot;);
+     * criteria.add(descriptionStartsWithFoo);
+     * &lt;/pre&gt;
+     * The first code example is clearly more succinct and readable.
+     *
+     * @return a new {@link Directory#getDescription() description}-specific {@link StringExpressionFactory} instance, to be
+     *         used to construct a criterion when building an {@link DirectoryCriteria} query.
+     */
+    public static StringExpressionFactory description() {
+<span class="fc" id="L198">        return newStringExpressionFactory(&quot;description&quot;);</span>
+    }
+
+    /**
+     * Creates a new {@link EqualsExpressionFactory} instance reflecting the Directory {@link Directory#getStatus() status}
+     * property, to be used to construct a status Criterion when building an {@link DirectoryCriteria} query.  For example:
+     * &lt;pre&gt;
+     * Directories.where(&lt;b&gt;Directories.status()&lt;/b&gt;.eq(DirectoryStatus.ENABLED);
+     * &lt;/pre&gt;
+     * The above example invokes the returned factory's &lt;code&gt;eq()&lt;/code&gt; method.  This
+     * produces a status-specific {@link Criterion} which is added to the criteria query (via the
+     * {@link #where(com.stormpath.sdk.query.Criterion) where} method).  For example, the following code is equivalent:
+     * &lt;pre&gt;
+     * DirectoryCriteria criteria = Directories.criteria();
+     * StringExpressionFactory statusExpressionFactory = Directories.status();
+     * Criterion statusEqualsEnabled = statusExpressionFactory.eq(DirectoryStatus.ENABLED);
+     * criteria.add(statusEqualsEnabled);
+     * &lt;/pre&gt;
+     * The first code example is clearly more succinct and readable.
+     *
+     * @return a new {@link Directory#getStatus() status}-specific {@link StringExpressionFactory} instance, to be
+     *         used to construct a criterion when building an {@link DirectoryCriteria} query.
+     */
+    public static EqualsExpressionFactory status() {
+<span class="fc" id="L222">        return newEqualsExpressionFactory(&quot;status&quot;);</span>
+    }
+
+    public static CreateDirectoryRequestBuilder newCreateRequestFor(Directory directory) {
+<span class="fc" id="L226">        Constructor ctor = Classes.getConstructor(BUILDER_CLASS, Directory.class);</span>
+<span class="fc" id="L227">        return (CreateDirectoryRequestBuilder) Classes.instantiate(ctor, directory);</span>
+    }
+
+    private static StringExpressionFactory newStringExpressionFactory(String propName) {
+<span class="fc" id="L231">        final String FQCN = &quot;com.stormpath.sdk.impl.query.DefaultStringExpressionFactory&quot;;</span>
+<span class="fc" id="L232">        return (StringExpressionFactory) Classes.newInstance(FQCN, propName);</span>
+    }
+
+    private static DateExpressionFactory newDateExpressionFactory(String propName) {
+<span class="fc" id="L236">        final String FQCN = &quot;com.stormpath.sdk.impl.query.DefaultDateExpressionFactory&quot;;</span>
+<span class="fc" id="L237">        return (DateExpressionFactory) Classes.newInstance(FQCN, propName);</span>
+    }
+
+    private static EqualsExpressionFactory newEqualsExpressionFactory(String propName) {
+<span class="fc" id="L241">        final String FQCN = &quot;com.stormpath.sdk.impl.query.DefaultEqualsExpressionFactory&quot;;</span>
+<span class="fc" id="L242">        return (EqualsExpressionFactory) Classes.newInstance(FQCN, propName);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

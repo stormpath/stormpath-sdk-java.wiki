@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultTenant.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.tenant</a> &gt; <span class="el_source">DefaultTenant.java</span></div><h1>DefaultTenant.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.tenant;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.account.AccountCriteria;
+import com.stormpath.sdk.account.AccountList;
+import com.stormpath.sdk.account.EmailVerificationToken;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.application.ApplicationCriteria;
+import com.stormpath.sdk.application.ApplicationList;
+import com.stormpath.sdk.application.Applications;
+import com.stormpath.sdk.application.CreateApplicationRequest;
+import com.stormpath.sdk.directory.CreateDirectoryRequest;
+import com.stormpath.sdk.directory.Directory;
+import com.stormpath.sdk.directory.DirectoryCriteria;
+import com.stormpath.sdk.directory.DirectoryList;
+import com.stormpath.sdk.group.Group;
+import com.stormpath.sdk.group.GroupCriteria;
+import com.stormpath.sdk.group.GroupList;
+import com.stormpath.sdk.impl.application.CreateApplicationAndDirectoryRequest;
+import com.stormpath.sdk.impl.application.CreateApplicationRequestVisitor;
+import com.stormpath.sdk.impl.application.DefaultCreateApplicationRequest;
+import com.stormpath.sdk.impl.directory.DefaultDirectory;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.organization.CreateOrganizationAndDirectoryRequest;
+import com.stormpath.sdk.impl.organization.CreateOrganizationRequestVisitor;
+import com.stormpath.sdk.impl.organization.DefaultCreateOrganizationRequest;
+import com.stormpath.sdk.impl.resource.AbstractExtendableInstanceResource;
+import com.stormpath.sdk.impl.resource.CollectionReference;
+import com.stormpath.sdk.impl.resource.Property;
+import com.stormpath.sdk.impl.resource.StringProperty;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.organization.*;
+import com.stormpath.sdk.query.Criteria;
+import com.stormpath.sdk.resource.ResourceException;
+import com.stormpath.sdk.tenant.Tenant;
+import com.stormpath.sdk.tenant.TenantOptions;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * @since 0.1
+ */
+public class DefaultTenant extends AbstractExtendableInstanceResource implements Tenant {
+
+    // SIMPLE PROPERTIES:
+<span class="fc" id="L62">    static final StringProperty NAME = new StringProperty(&quot;name&quot;);</span>
+<span class="fc" id="L63">    static final StringProperty KEY = new StringProperty(&quot;key&quot;);</span>
+
+    // COLLECTION RESOURCE REFERENCES:
+<span class="fc" id="L66">    static final CollectionReference&lt;ApplicationList, Application&gt; APPLICATIONS =</span>
+            new CollectionReference&lt;ApplicationList, Application&gt;(&quot;applications&quot;, ApplicationList.class, Application.class);
+<span class="fc" id="L68">    static final CollectionReference&lt;DirectoryList, Directory&gt; DIRECTORIES =</span>
+            new CollectionReference&lt;DirectoryList, Directory&gt;(&quot;directories&quot;, DirectoryList.class, Directory.class);
+<span class="fc" id="L70">    static final CollectionReference&lt;AccountList, Account&gt; ACCOUNTS =</span>
+            new CollectionReference&lt;AccountList, Account&gt;(&quot;accounts&quot;, AccountList.class, Account.class);
+<span class="fc" id="L72">    static final CollectionReference&lt;GroupList, Group&gt; GROUPS =</span>
+            new CollectionReference&lt;GroupList, Group&gt;(&quot;groups&quot;, GroupList.class, Group.class);
+<span class="fc" id="L74">    static final CollectionReference&lt;OrganizationList, Organization&gt; ORGANIZATIONS =</span>
+            new CollectionReference&lt;OrganizationList, Organization&gt;(&quot;organizations&quot;, OrganizationList.class, Organization.class);
+
+<span class="fc" id="L77">    private static final Map&lt;String, Property&gt; PROPERTY_DESCRIPTORS = createPropertyDescriptorMap(</span>
+            NAME, KEY, APPLICATIONS, DIRECTORIES, CUSTOM_DATA, ACCOUNTS, GROUPS, ORGANIZATIONS);
+
+    public DefaultTenant(InternalDataStore dataStore) {
+<span class="fc" id="L81">        super(dataStore);</span>
+<span class="fc" id="L82">    }</span>
+
+    public DefaultTenant(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L85">        super(dataStore, properties);</span>
+<span class="fc" id="L86">    }</span>
+
+    @Override
+    public Map&lt;String, Property&gt; getPropertyDescriptors() {
+<span class="fc" id="L90">        return PROPERTY_DESCRIPTORS;</span>
+    }
+
+    @Override
+    public String getName() {
+<span class="fc" id="L95">        return getString(NAME);</span>
+    }
+
+    @Override
+    public String getKey() {
+<span class="fc" id="L100">        return getString(KEY);</span>
+    }
+
+    @Override
+    public Application createApplication(Application application) {
+<span class="fc" id="L105">        CreateApplicationRequest request = Applications.newCreateRequestFor(application).build();</span>
+<span class="fc" id="L106">        return createApplication(request);</span>
+    }
+
+    @Override
+    public Application createApplication(CreateApplicationRequest ar) {
+<span class="fc" id="L111">        Assert.isInstanceOf(DefaultCreateApplicationRequest.class, ar);</span>
+<span class="fc" id="L112">        DefaultCreateApplicationRequest request = (DefaultCreateApplicationRequest) ar;</span>
+
+<span class="fc" id="L114">        final Application application = request.getApplication();</span>
+<span class="fc" id="L115">        final String[] href = new String[]{&quot;/&quot; + APPLICATIONS.getName()};</span>
+
+<span class="fc" id="L117">        request.accept(new CreateApplicationRequestVisitor() {</span>
+            @Override
+            public void visit(DefaultCreateApplicationRequest ignored) {
+<span class="fc" id="L120">            }</span>
+
+            @Override
+            public void visit(CreateApplicationAndDirectoryRequest request) {
+<span class="fc" id="L124">                String name = request.getDirectoryName();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                if (name == null) {</span>
+<span class="fc" id="L126">                    name = &quot;true&quot;; //boolean true means 'auto name the directory'</span>
+                }
+<span class="fc" id="L128">                href[0] += &quot;?createDirectory=&quot; + name;</span>
+<span class="fc" id="L129">            }</span>
+        });
+
+<span class="fc" id="L132">        return getDataStore().create(href[0], application);</span>
+    }
+
+    @Override
+    public ApplicationList getApplications() {
+<span class="fc" id="L137">        return getResourceProperty(APPLICATIONS);</span>
+    }
+
+    @Override
+    public ApplicationList getApplications(Map&lt;String, Object&gt; queryParams) {
+<span class="nc" id="L142">        ApplicationList proxy = getApplications(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="nc" id="L143">        return getDataStore().getResource(proxy.getHref(), ApplicationList.class, queryParams);</span>
+    }
+
+    @Override
+    public ApplicationList getApplications(ApplicationCriteria criteria) {
+<span class="fc" id="L148">        ApplicationList proxy = getApplications(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L149">        return getDataStore().getResource(proxy.getHref(), ApplicationList.class, (Criteria&lt;ApplicationCriteria&gt;) criteria);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public Organization createOrganization(Organization organization) {
+<span class="fc" id="L157">        CreateOrganizationRequest request = Organizations.newCreateRequestFor(organization).build();</span>
+<span class="fc" id="L158">        return createOrganization(request);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public Organization createOrganization(CreateOrganizationRequest orgRequest) throws ResourceException {
+<span class="fc" id="L166">        Assert.isInstanceOf(DefaultCreateOrganizationRequest.class, orgRequest);</span>
+<span class="fc" id="L167">        DefaultCreateOrganizationRequest request = (DefaultCreateOrganizationRequest) orgRequest;</span>
+
+<span class="fc" id="L169">        final Organization organization = request.getOrganization();</span>
+<span class="fc" id="L170">        final String[] href = new String[]{&quot;/&quot; + ORGANIZATIONS.getName()};</span>
+
+<span class="fc" id="L172">        request.accept(new CreateOrganizationRequestVisitor() {</span>
+            @Override
+            public void visit(DefaultCreateOrganizationRequest ignored) {
+<span class="fc" id="L175">            }</span>
+
+            @Override
+            public void visit(CreateOrganizationAndDirectoryRequest request) {
+<span class="fc" id="L179">                String name = request.getDirectoryName();</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">                if (name == null) {</span>
+<span class="fc" id="L181">                    name = &quot;true&quot;; //boolean true means 'auto name the directory'</span>
+                }
+<span class="fc" id="L183">                href[0] += &quot;?createDirectory=&quot; + name;</span>
+<span class="fc" id="L184">            }</span>
+        });
+
+<span class="fc" id="L187">        return getDataStore().create(href[0], organization);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public OrganizationList getOrganizations() {
+<span class="fc" id="L195">        return getResourceProperty(ORGANIZATIONS);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public OrganizationList getOrganizations(Map&lt;String, Object&gt; queryParams) {
+        //This is just a proxy - does not execute a query until iteration occurs
+<span class="nc" id="L204">        DirectoryList proxy = getDirectories();</span>
+<span class="nc" id="L205">        return getDataStore().getResource(proxy.getHref(), OrganizationList.class, queryParams);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public OrganizationList getOrganizations(OrganizationCriteria criteria) {
+<span class="fc" id="L213">        OrganizationList proxy = getOrganizations(); // this is just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L214">        return getDataStore().getResource(proxy.getHref(), OrganizationList.class, (Criteria&lt;OrganizationCriteria&gt;) criteria);</span>
+    }
+
+    @Override
+    public Directory createDirectory(Directory directory) {
+<span class="fc" id="L219">        Assert.notNull(directory, &quot;Directory instance cannot be null.&quot;);</span>
+<span class="fc" id="L220">        return getDataStore().create(&quot;/&quot; + DIRECTORIES.getName(), directory);</span>
+    }
+
+    /**
+     * @since 1.0.beta
+     */
+    @Override
+    public Directory createDirectory(CreateDirectoryRequest createDirectoryRequest) {
+<span class="fc" id="L228">        Assert.notNull(createDirectoryRequest, &quot;createDirectoryRequest cannot be null.&quot;);</span>
+<span class="fc" id="L229">        Assert.notNull(createDirectoryRequest.getDirectory(), &quot;the specified directory cannot be null.&quot;);</span>
+
+<span class="fc" id="L231">        Directory directory = createDirectoryRequest.getDirectory();</span>
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">        if(createDirectoryRequest.getProvider() != null) {</span>
+<span class="fc" id="L233">            Assert.isAssignable(DefaultDirectory.class, directory.getClass(), &quot;the directory instance is of &quot; +</span>
+<span class="fc" id="L234">                    &quot;an unidentified type. The specified provider cannot be set to it: &quot; + createDirectoryRequest.getDirectory());</span>
+<span class="fc" id="L235">            ((DefaultDirectory)directory).setProvider(createDirectoryRequest.getProvider());</span>
+        }
+
+<span class="fc" id="L238">        return getDataStore().create(&quot;/&quot; + DIRECTORIES.getName(), directory);</span>
+    }
+
+    @Override
+    public DirectoryList getDirectories() {
+<span class="fc" id="L243">        return getResourceProperty(DIRECTORIES);</span>
+    }
+
+    @Override
+    public DirectoryList getDirectories(Map&lt;String, Object&gt; queryParams) {
+<span class="nc" id="L248">        DirectoryList proxy = getDirectories(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="nc" id="L249">        return getDataStore().getResource(proxy.getHref(), DirectoryList.class, queryParams);</span>
+    }
+
+    @Override
+    public DirectoryList getDirectories(DirectoryCriteria criteria) {
+<span class="fc" id="L254">        DirectoryList proxy = getDirectories(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L255">        return getDataStore().getResource(proxy.getHref(), DirectoryList.class, (Criteria&lt;DirectoryCriteria&gt;) criteria);</span>
+    }
+
+    @Override
+    public Account verifyAccountEmail(String token) {
+
+        //TODO enable auto discovery via Tenant resource (should be just /emailVerificationTokens
+<span class="fc" id="L262">        String href = &quot;/accounts/emailVerificationTokens/&quot; + token;</span>
+
+<span class="fc" id="L264">        Map&lt;String, Object&gt; props = new LinkedHashMap&lt;String, Object&gt;(1);</span>
+<span class="fc" id="L265">        props.put(HREF_PROP_NAME, href);</span>
+
+<span class="fc" id="L267">        EmailVerificationToken evToken = getDataStore().instantiate(EmailVerificationToken.class, props);</span>
+
+        //execute a POST (should clean this up / make it more obvious)
+<span class="fc" id="L270">        return getDataStore().save(evToken, Account.class);</span>
+    }
+
+    /**
+     * @since 1.0.RC3
+     */
+    @Override
+    public AccountList getAccounts() {
+<span class="fc" id="L278">        return getResourceProperty(ACCOUNTS);</span>
+    }
+
+    /**
+     * @since 1.0.RC3
+     */
+    @Override
+    public AccountList getAccounts(AccountCriteria criteria) {
+<span class="fc" id="L286">        AccountList proxy = getAccounts(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L287">        return getDataStore().getResource(proxy.getHref(), AccountList.class, (Criteria&lt;AccountCriteria&gt;) criteria);</span>
+    }
+
+    /**
+     * @since 1.0.RC3
+     */
+    @Override
+    public AccountList getAccounts(Map&lt;String, Object&gt; queryParams) {
+<span class="fc" id="L295">        AccountList proxy = getAccounts(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L296">        return getDataStore().getResource(proxy.getHref(), AccountList.class, queryParams);</span>
+    }
+
+    /**
+     * @since 1.0.RC3
+     */
+    @Override
+    public GroupList getGroups() {
+<span class="fc" id="L304">        return getResourceProperty(GROUPS);</span>
+    }
+
+    /**
+     * @since 1.0.RC3
+     */
+    @Override
+    public GroupList getGroups(GroupCriteria criteria) {
+<span class="fc" id="L312">        GroupList proxy = getGroups(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L313">        return getDataStore().getResource(proxy.getHref(), GroupList.class, (Criteria&lt;GroupCriteria&gt;) criteria);</span>
+    }
+
+    /**
+     * @since 1.0.RC3
+     */
+    @Override
+    public GroupList getGroups(Map&lt;String, Object&gt; queryParams) {
+<span class="fc" id="L321">        GroupList proxy = getGroups(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L322">        return getDataStore().getResource(proxy.getHref(), GroupList.class, queryParams);</span>
+    }
+
+    /**
+     * @since 1.0.RC4.6
+     */
+    @Override
+    public Tenant saveWithResponseOptions(TenantOptions responseOptions) {
+<span class="nc" id="L330">        Assert.notNull(responseOptions, &quot;responseOptions can't be null.&quot;);</span>
+<span class="nc" id="L331">        applyCustomDataUpdatesIfNecessary();</span>
+<span class="nc" id="L332">        getDataStore().save(this, responseOptions);</span>
+<span class="nc" id="L333">        return this;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

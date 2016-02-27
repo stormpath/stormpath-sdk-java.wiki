@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultGrantAuthenticationToken.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.oauth</a> &gt; <span class="el_source">DefaultGrantAuthenticationToken.java</span></div><h1>DefaultGrantAuthenticationToken.java</h1><pre class="source lang-java linenums">/*
+* Copyright 2015 Stormpath, Inc.
+*
+* Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+* http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+package com.stormpath.sdk.impl.oauth;
+
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.resource.AbstractInstanceResource;
+import com.stormpath.sdk.impl.resource.Property;
+
+import com.stormpath.sdk.impl.resource.StringProperty;
+import com.stormpath.sdk.oauth.AccessToken;
+import com.stormpath.sdk.oauth.GrantAuthenticationToken;
+import com.stormpath.sdk.oauth.RefreshToken;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * @since 1.0.RC7
+ */
+public class DefaultGrantAuthenticationToken extends AbstractInstanceResource implements GrantAuthenticationToken {
+
+<span class="fc" id="L35">    static final StringProperty ACCESS_TOKEN = new StringProperty(&quot;access_token&quot;);</span>
+<span class="fc" id="L36">    static final StringProperty REFRESH_TOKEN = new StringProperty(&quot;refresh_token&quot;);</span>
+<span class="fc" id="L37">    static final StringProperty TOKEN_TYPE = new StringProperty(&quot;token_type&quot;);</span>
+<span class="fc" id="L38">    static final StringProperty EXPIRES_IN = new StringProperty(&quot;expires_in&quot;);</span>
+<span class="fc" id="L39">    static final StringProperty ACCESS_TOKEN_HREF = new StringProperty(&quot;stormpath_access_token_href&quot;);</span>
+
+<span class="fc" id="L41">    static final Map&lt;String, Property&gt; PROPERTY_DESCRIPTORS = createPropertyDescriptorMap(ACCESS_TOKEN, REFRESH_TOKEN, EXPIRES_IN, TOKEN_TYPE, ACCESS_TOKEN_HREF);</span>
+
+    public DefaultGrantAuthenticationToken(InternalDataStore dataStore) {
+<span class="fc" id="L44">        super(dataStore);</span>
+<span class="fc" id="L45">    }</span>
+
+    public DefaultGrantAuthenticationToken(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L48">        super(dataStore, properties);</span>
+<span class="fc" id="L49">    }</span>
+
+    @Override
+    public Map&lt;String, Property&gt; getPropertyDescriptors() {
+<span class="fc" id="L53">        return PROPERTY_DESCRIPTORS;</span>
+    }
+
+    public String getAccessToken() {
+<span class="fc" id="L57">        return getString(ACCESS_TOKEN);</span>
+    }
+
+    public String getRefreshToken() {
+<span class="fc" id="L61">        return getString(REFRESH_TOKEN);</span>
+    }
+
+    public String getTokenType() {
+<span class="fc" id="L65">        return getString(TOKEN_TYPE);</span>
+    }
+
+    public String getExpiresIn() {
+<span class="fc" id="L69">        return getString(EXPIRES_IN);</span>
+    }
+
+    public String getAccessTokenHref() {
+<span class="fc" id="L73">        return getString(ACCESS_TOKEN_HREF);</span>
+    }
+
+    public AccessToken getAsAccessToken(){
+<span class="fc" id="L77">        Map&lt;String, Object&gt; props = new LinkedHashMap&lt;String, Object&gt;(1);</span>
+<span class="fc" id="L78">        props.put(&quot;href&quot;, this.getAccessTokenHref());</span>
+<span class="fc" id="L79">        return getDataStore().instantiate(AccessToken.class, props);</span>
+    }
+
+    public RefreshToken getAsRefreshToken(){
+<span class="fc" id="L83">        Map&lt;String, Object&gt; props = new LinkedHashMap&lt;String, Object&gt;(1);</span>
+<span class="fc" id="L84">        props.put(&quot;href&quot;, this.getAccessTokenHref());</span>
+<span class="fc" id="L85">        return getDataStore().instantiate(RefreshToken.class, props);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

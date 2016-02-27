@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>BearerAuthenticationScheme.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.servlet.http.authc</a> &gt; <span class="el_source">BearerAuthenticationScheme.java</span></div><h1>BearerAuthenticationScheme.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.servlet.http.authc;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.account.AccountStatus;
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.api.ApiKeyStatus;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.authc.AuthenticationResult;
+import com.stormpath.sdk.authc.AuthenticationResultVisitor;
+import com.stormpath.sdk.client.Client;
+import com.stormpath.sdk.impl.oauth.JwtAuthenticationResultBuilder;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.oauth.Authenticators;
+import com.stormpath.sdk.oauth.JwtAuthenticationRequest;
+import com.stormpath.sdk.oauth.JwtAuthenticationRequestBuilder;
+import com.stormpath.sdk.oauth.JwtAuthenticationResult;
+import com.stormpath.sdk.oauth.JwtAuthenticator;
+import com.stormpath.sdk.oauth.Oauth2Requests;
+import com.stormpath.sdk.oauth.OauthAuthenticationResult;
+import com.stormpath.sdk.resource.ResourceException;
+import com.stormpath.sdk.servlet.authc.impl.TransientAuthenticationResult;
+import com.stormpath.sdk.servlet.filter.account.JwtSigningKeyResolver;
+import com.stormpath.sdk.servlet.filter.oauth.OauthErrorCode;
+import com.stormpath.sdk.servlet.filter.oauth.OauthException;
+import com.stormpath.sdk.servlet.http.impl.StormpathHttpServletRequest;
+import com.stormpath.sdk.servlet.oauth.AccessTokenValidationStrategy;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.JwsHeader;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SigningKeyResolver;
+import io.jsonwebtoken.SigningKeyResolverAdapter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.security.Key;
+import java.util.Collections;
+import java.util.Set;
+
+/**
+ * @since 1.0.RC3
+ */
+public class BearerAuthenticationScheme extends AbstractAuthenticationScheme {
+
+<span class="fc" id="L64">    private static final Logger log = LoggerFactory.getLogger(BearerAuthenticationScheme.class);</span>
+
+    private static final String NAME = &quot;Bearer&quot;;
+
+    private JwtSigningKeyResolver jwtSigningKeyResolver;
+
+    private boolean withLocalValidation;
+
+<span class="fc" id="L72">    public BearerAuthenticationScheme(JwtSigningKeyResolver jwtSigningKeyResolver, AccessTokenValidationStrategy validation) {</span>
+<span class="fc" id="L73">        Assert.notNull(jwtSigningKeyResolver, &quot;JwtSigningKeyResolver cannot be null.&quot;);</span>
+<span class="fc" id="L74">        this.jwtSigningKeyResolver = jwtSigningKeyResolver;</span>
+<span class="fc" id="L75">        this.withLocalValidation = validation.equals(AccessTokenValidationStrategy.LOCAL);</span>
+<span class="fc" id="L76">    }</span>
+
+    @Override
+    public String getName() {
+<span class="fc" id="L80">        return NAME;</span>
+    }
+
+    protected JwtSigningKeyResolver getJwtSigningKeyResolver() {
+<span class="nc" id="L84">        return this.jwtSigningKeyResolver;</span>
+    }
+
+    @Override
+    public HttpAuthenticationResult authenticate(HttpAuthenticationAttempt attempt) throws HttpAuthenticationException {
+
+<span class="nc" id="L90">        Assert.notNull(attempt, &quot;attempt cannot be null.&quot;);</span>
+
+<span class="nc" id="L92">        HttpServletRequest request = attempt.getRequest();</span>
+<span class="nc" id="L93">        Assert.notNull(request, &quot;attempt request property cannot be null.&quot;);</span>
+
+<span class="nc" id="L95">        HttpServletResponse response = attempt.getResponse();</span>
+<span class="nc" id="L96">        Assert.notNull(response, &quot;attempt response property cannot be null.&quot;);</span>
+
+<span class="nc" id="L98">        HttpCredentials credentials = attempt.getCredentials();</span>
+<span class="nc" id="L99">        Assert.notNull(credentials, &quot;credentials cannot be null.&quot;);</span>
+<span class="nc" id="L100">        Assert.isTrue(NAME.equalsIgnoreCase(credentials.getSchemeName()), &quot;Unsupported scheme.&quot;);</span>
+
+<span class="nc" id="L102">        final String token = attempt.getCredentials().getSchemeValue();</span>
+<span class="nc" id="L103">        Assert.hasText(token, &quot;Cannot authenticate empty Bearer value.&quot;);</span>
+
+        try {
+
+<span class="nc" id="L107">            HttpAuthenticationResult result = authenticate(request, response, token);</span>
+
+<span class="nc" id="L109">            request.setAttribute(StormpathHttpServletRequest.AUTH_TYPE_REQUEST_ATTRIBUTE_NAME,</span>
+                                 StormpathHttpServletRequest.AUTH_TYPE_BEARER);
+
+<span class="nc" id="L112">            return result;</span>
+
+<span class="nc" id="L114">        } catch (OauthException e) {</span>
+<span class="nc" id="L115">            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);</span>
+<span class="nc" id="L116">            response.setContentType(&quot;application/json;charset=UTF-8&quot;);</span>
+<span class="nc" id="L117">            response.setHeader(&quot;Cache-Control&quot;, &quot;no-store&quot;);</span>
+<span class="nc" id="L118">            response.setHeader(&quot;Pragma&quot;, &quot;no-cache&quot;);</span>
+
+            try {
+<span class="nc" id="L121">                response.getWriter().print(e.toJson());</span>
+<span class="nc" id="L122">                response.getWriter().flush();</span>
+<span class="nc" id="L123">            } catch (IOException e2) {</span>
+<span class="nc" id="L124">                throw new HttpAuthenticationException(&quot;Unable to render OAuth error response body: &quot; + e2.getMessage(),</span>
+                                                      e2);
+<span class="nc" id="L126">            }</span>
+
+<span class="nc" id="L128">            throw new HttpAuthenticationException(&quot;OAuth request authentication failed: &quot; + e.getMessage(), e);</span>
+        }
+    }
+
+    protected HttpAuthenticationResult authenticate(final HttpServletRequest request,
+                                                    final HttpServletResponse response, String token) {
+
+        try {
+
+<span class="nc" id="L137">            JwtAuthenticationRequest jwtrequest = Oauth2Requests.JWT_AUTHENTICATION_REQUEST.builder().setJwt(token).build();</span>
+<span class="nc" id="L138">            JwtAuthenticator jwtAuthenticator = Authenticators.JWT_AUTHENTICATOR.forApplication(getApplication(request));</span>
+
+<span class="nc bnc" id="L140" title="All 2 branches missed.">            if (withLocalValidation) {</span>
+<span class="nc" id="L141">                jwtAuthenticator.withLocalValidation();</span>
+            }
+
+<span class="nc" id="L144">            JwtAuthenticationResult jwtResult = jwtAuthenticator.authenticate(jwtrequest);</span>
+
+<span class="nc" id="L146">            return createAuthenticationResult(request, response, jwtResult.getAccount());</span>
+
+<span class="nc" id="L148">        } catch (ExpiredJwtException e) {</span>
+<span class="nc" id="L149">            throw new OauthException(OauthErrorCode.INVALID_CLIENT, &quot;access_token is expired.&quot;, null, e);</span>
+<span class="nc" id="L150">        } catch (OauthException e) {</span>
+<span class="nc" id="L151">            throw e;</span>
+<span class="nc" id="L152">        } catch (Exception e) {</span>
+<span class="nc" id="L153">            log.debug(&quot;JWT verification failed.&quot;, e);</span>
+<span class="nc" id="L154">            throw new OauthException(OauthErrorCode.INVALID_CLIENT, &quot;access_token is invalid.&quot;, null, e);</span>
+        }
+    }
+
+
+    protected HttpAuthenticationResult createAuthenticationResult(HttpServletRequest request,
+                                                                  HttpServletResponse response, Account account)
+        throws OauthException {
+
+        AuthenticationResult authcResult;
+
+<span class="nc" id="L165">        String accountHref = account.getHref();</span>
+
+<span class="nc bnc" id="L167" title="All 2 branches missed.">        if (account.getHref().contains(&quot;apiKeys&quot;)) {</span>
+
+<span class="nc" id="L169">            int i = accountHref.lastIndexOf('/');</span>
+<span class="nc" id="L170">            String id = accountHref.substring(i + 1);</span>
+<span class="nc" id="L171">            final ApiKey apiKey = getTokenApiKey(request, id);</span>
+
+<span class="nc" id="L173">            authcResult = new OauthAuthenticationResult() {</span>
+                @Override
+                public Set&lt;String&gt; getScope() {
+<span class="nc" id="L176">                    return Collections.emptySet();</span>
+                }
+
+                @Override
+                public ApiKey getApiKey() {
+<span class="nc" id="L181">                    return apiKey;</span>
+                }
+
+                @Override
+                public Account getAccount() {
+<span class="nc" id="L186">                    return apiKey.getAccount();</span>
+                }
+
+                @Override
+                public void accept(AuthenticationResultVisitor visitor) {
+<span class="nc" id="L191">                    visitor.visit(this);</span>
+
+<span class="nc" id="L193">                }</span>
+
+                @Override
+                public String getHref() {
+                    //there is no href of this result itself (account href != result href)
+<span class="nc" id="L198">                    return null;</span>
+                }
+            };
+<span class="nc" id="L201">        } else {</span>
+
+<span class="nc bnc" id="L203" title="All 2 branches missed.">            if (account.getStatus() != AccountStatus.ENABLED) {</span>
+<span class="nc" id="L204">                throw new OauthException(OauthErrorCode.INVALID_CLIENT, &quot;account is disabled.&quot;, null);</span>
+            }
+
+<span class="nc" id="L207">            authcResult = new TransientAuthenticationResult(account);</span>
+        }
+
+<span class="nc" id="L210">        return new DefaultHttpAuthenticationResult(request, response, authcResult);</span>
+    }
+
+    protected Client getClient(HttpServletRequest request) {
+<span class="nc" id="L214">        return (Client)request.getAttribute(Client.class.getName());</span>
+    }
+
+    /**
+     * Retrieves the {@link ApiKey} instance pointed by this {@code apiKeyId} and accessible from the {@code
+     * application} &lt;p/&gt; The ApiKey is retrieved from the {@link Application} passed as argument. &lt;p/&gt; This method
+     * asserts that the ApiKey retrieved status is {@link ApiKeyStatus#ENABLED} and also that the status of the account
+     * owner is {@link AccountStatus#ENABLED}
+     *
+     * @param apiKeyId - The id of the {@link ApiKey} embedded in the access token.
+     */
+    protected ApiKey getTokenApiKey(HttpServletRequest request, String apiKeyId) throws OauthException {
+        try {
+<span class="nc" id="L227">            return getEnabledApiKey(request, apiKeyId);</span>
+<span class="nc" id="L228">        } catch (ResourceException e) {</span>
+<span class="nc" id="L229">            OauthErrorCode err = OauthErrorCode.INVALID_CLIENT;</span>
+<span class="nc" id="L230">            String msg = e.getStormpathError().getDeveloperMessage();</span>
+<span class="nc" id="L231">            throw new OauthException(err, msg, null, e);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

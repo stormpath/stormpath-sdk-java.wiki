@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>EnlistmentFilter.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.ds</a> &gt; <span class="el_source">EnlistmentFilter.java</span></div><h1>EnlistmentFilter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.ds;
+
+import com.stormpath.sdk.impl.resource.AbstractInstanceResource;
+import com.stormpath.sdk.impl.util.SoftHashMap;
+import com.stormpath.sdk.lang.Assert;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Fix for https://github.com/stormpath/stormpath-sdk-java/issues/47. Data map is now shared among all Resource
+ * instances referencing the same {@code href}.
+ *
+ * @since 1.0.RC3
+ */
+public class EnlistmentFilter implements Filter {
+
+    private final Map&lt;String, Enlistment&gt; hrefMapStore;
+
+<span class="fc" id="L35">    public EnlistmentFilter() {</span>
+<span class="fc" id="L36">        this.hrefMapStore = new SoftHashMap&lt;String, Enlistment&gt;();</span>
+<span class="fc" id="L37">    }</span>
+
+    @Override
+    public ResourceDataResult filter(ResourceDataRequest request, FilterChain chain) {
+
+<span class="fc" id="L42">        ResourceDataResult result = chain.filter(request);</span>
+
+<span class="fc" id="L44">        Map&lt;String,Object&gt; data = result.getData();</span>
+
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (request.getAction() == ResourceAction.DELETE) {</span>
+<span class="fc" id="L47">            hrefMapStore.remove(result.getUri().getAbsolutePath());</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        } else if (AbstractInstanceResource.isInstanceResource(data)) {</span>
+<span class="fc" id="L49">            data = toEnlistment(data);</span>
+<span class="fc" id="L50">            result = new DefaultResourceDataResult(result.getAction(), result.getUri(), result.getResourceClass(), data);</span>
+        }
+
+<span class="fc" id="L53">        return result;</span>
+    }
+
+    @SuppressWarnings({ &quot;SuspiciousMethodCalls&quot;, &quot;unchecked&quot; })
+    private Enlistment toEnlistment(final Map&lt;String, ?&gt; data) {
+
+<span class="fc" id="L59">        Assert.notEmpty(data, &quot;data cannot be null or empty.&quot;);</span>
+<span class="fc" id="L60">        String href = (String)data.get(&quot;href&quot;);</span>
+<span class="fc" id="L61">        Assert.hasText(href, &quot;href cannot be null or empty.&quot;);</span>
+
+<span class="fc" id="L63">        Map modified = new LinkedHashMap&lt;String, Object&gt;(data.size());</span>
+
+        //since 1.0.RC4.3 - need to recursively add enlistments if the data is expanded:
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for(Object o : data.entrySet()) {</span>
+<span class="fc" id="L67">            Map.Entry entry = (Map.Entry)o;</span>
+<span class="fc" id="L68">            Object key = entry.getKey();</span>
+<span class="fc" id="L69">            Object value = entry.getValue();</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">            if (value instanceof Map &amp;&amp; AbstractInstanceResource.isInstanceResource((Map&lt;String, ?&gt;) value)) {</span>
+<span class="fc" id="L71">                value = toEnlistment((Map&lt;String, ?&gt;)value);</span>
+            }
+<span class="fc" id="L73">            modified.put(key, value);</span>
+<span class="fc" id="L74">        }</span>
+
+        Enlistment enlistment;
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (this.hrefMapStore.containsKey(href)) {</span>
+<span class="fc" id="L78">            enlistment = this.hrefMapStore.get(href);</span>
+<span class="fc" id="L79">            enlistment.setProperties((Map&lt;String, Object&gt;) modified);</span>
+        } else {
+<span class="fc" id="L81">            enlistment = new Enlistment((Map&lt;String, Object&gt;) modified);</span>
+<span class="fc" id="L82">            this.hrefMapStore.put(href, enlistment);</span>
+        }
+
+<span class="fc" id="L85">        return enlistment;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

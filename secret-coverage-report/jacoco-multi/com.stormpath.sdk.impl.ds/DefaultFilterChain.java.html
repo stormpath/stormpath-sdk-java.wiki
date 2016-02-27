@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultFilterChain.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.ds</a> &gt; <span class="el_source">DefaultFilterChain.java</span></div><h1>DefaultFilterChain.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.ds;
+
+import com.stormpath.sdk.lang.Assert;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+
+public class DefaultFilterChain implements FilterChain {
+
+<span class="fc" id="L26">    private static final Logger log = LoggerFactory.getLogger(DefaultFilterChain.class);</span>
+
+    private List&lt;Filter&gt; filters;
+<span class="fc" id="L29">    private int index = 0;</span>
+    private final FilterChain COMPLETION_HANDLER;
+
+<span class="fc" id="L32">    public DefaultFilterChain(List&lt;Filter&gt; filters, FilterChain completionHandler) {</span>
+<span class="fc" id="L33">        this.filters = filters;</span>
+<span class="fc" id="L34">        this.index = 0;</span>
+<span class="fc" id="L35">        Assert.notNull(completionHandler, &quot;completionHandler cannot be null.&quot;);</span>
+<span class="fc" id="L36">        this.COMPLETION_HANDLER = completionHandler;</span>
+<span class="fc" id="L37">    }</span>
+
+    @Override
+    public ResourceDataResult filter(ResourceDataRequest request) {
+<span class="pc bpc" id="L41" title="1 of 4 branches missed.">        if (this.filters == null || this.filters.size() == this.index) {</span>
+            //we've reached the end of the wrapped chain, so invoke the original one:
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (log.isTraceEnabled()) {</span>
+<span class="nc" id="L44">                log.trace(&quot;Invoking completion handler.&quot;);</span>
+            }
+
+<span class="fc" id="L47">            return this.COMPLETION_HANDLER.filter(request);</span>
+        } else {
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">            if (log.isTraceEnabled()) {</span>
+<span class="nc" id="L50">                log.trace(&quot;Invoking wrapped filter at index [&quot; + this.index + &quot;]&quot;);</span>
+            }
+<span class="fc" id="L52">            return this.filters.get(this.index++).filter(request, this);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

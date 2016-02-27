@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>DefaultAccount.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.account</a> &gt; <span class="el_source">DefaultAccount.java</span></div><h1>DefaultAccount.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.impl.account;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.account.AccountOptions;
+import com.stormpath.sdk.account.AccountStatus;
+import com.stormpath.sdk.account.EmailVerificationToken;
+import com.stormpath.sdk.api.ApiKey;
+import com.stormpath.sdk.api.ApiKeyCriteria;
+import com.stormpath.sdk.api.ApiKeyList;
+import com.stormpath.sdk.api.ApiKeyOptions;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.application.ApplicationCriteria;
+import com.stormpath.sdk.application.ApplicationList;
+import com.stormpath.sdk.directory.Directory;
+import com.stormpath.sdk.group.Group;
+import com.stormpath.sdk.group.GroupMembership;
+import com.stormpath.sdk.group.GroupList;
+import com.stormpath.sdk.group.GroupCriteria;
+import com.stormpath.sdk.group.GroupMembershipList;
+import com.stormpath.sdk.group.Groups;
+import com.stormpath.sdk.impl.api.DefaultApiKey;
+import com.stormpath.sdk.impl.api.DefaultApiKeyOptions;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.group.DefaultGroupMembership;
+import com.stormpath.sdk.impl.provider.IdentityProviderType;
+import com.stormpath.sdk.impl.resource.AbstractExtendableInstanceResource;
+import com.stormpath.sdk.impl.resource.CollectionReference;
+import com.stormpath.sdk.impl.resource.Property;
+import com.stormpath.sdk.impl.resource.ResourceReference;
+import com.stormpath.sdk.impl.resource.StatusProperty;
+import com.stormpath.sdk.impl.resource.StringProperty;
+import com.stormpath.sdk.lang.Assert;
+import com.stormpath.sdk.lang.Strings;
+import com.stormpath.sdk.oauth.AccessToken;
+import com.stormpath.sdk.oauth.AccessTokenList;
+import com.stormpath.sdk.oauth.RefreshToken;
+import com.stormpath.sdk.oauth.RefreshTokenList;
+import com.stormpath.sdk.provider.ProviderData;
+import com.stormpath.sdk.query.Criteria;
+import com.stormpath.sdk.resource.ResourceException;
+import com.stormpath.sdk.tenant.Tenant;
+
+import java.util.Map;
+
+/**
+ * @since 0.1
+ */
+public class DefaultAccount extends AbstractExtendableInstanceResource implements Account {
+
+    // SIMPLE PROPERTIES
+<span class="fc" id="L66">    static final StringProperty EMAIL = new StringProperty(&quot;email&quot;);</span>
+<span class="fc" id="L67">    static final StringProperty USERNAME = new StringProperty(&quot;username&quot;);</span>
+<span class="fc" id="L68">    public static final StringProperty PASSWORD = new StringProperty(&quot;password&quot;);</span>
+<span class="fc" id="L69">    static final StringProperty GIVEN_NAME = new StringProperty(&quot;givenName&quot;);</span>
+<span class="fc" id="L70">    static final StringProperty MIDDLE_NAME = new StringProperty(&quot;middleName&quot;);</span>
+<span class="fc" id="L71">    static final StringProperty SURNAME = new StringProperty(&quot;surname&quot;);</span>
+<span class="fc" id="L72">    static final StatusProperty&lt;AccountStatus&gt; STATUS = new StatusProperty&lt;AccountStatus&gt;(AccountStatus.class);</span>
+<span class="fc" id="L73">    static final StringProperty FULL_NAME = new StringProperty(&quot;fullName&quot;); //computed property, can't set it or query based on it</span>
+
+    // INSTANCE RESOURCE REFERENCES:
+<span class="fc" id="L76">    static final ResourceReference&lt;EmailVerificationToken&gt; EMAIL_VERIFICATION_TOKEN =</span>
+            new ResourceReference&lt;EmailVerificationToken&gt;(&quot;emailVerificationToken&quot;, EmailVerificationToken.class);
+<span class="fc" id="L78">    static final ResourceReference&lt;Directory&gt; DIRECTORY = new ResourceReference&lt;Directory&gt;(&quot;directory&quot;, Directory.class);</span>
+<span class="fc" id="L79">    static final ResourceReference&lt;Tenant&gt; TENANT = new ResourceReference&lt;Tenant&gt;(&quot;tenant&quot;, Tenant.class);</span>
+<span class="fc" id="L80">    static final ResourceReference&lt;ProviderData&gt; PROVIDER_DATA = new ResourceReference&lt;ProviderData&gt;(&quot;providerData&quot;, ProviderData.class);</span>
+
+    // COLLECTION RESOURCE REFERENCES:
+<span class="fc" id="L83">    static final CollectionReference&lt;GroupList, Group&gt; GROUPS =</span>
+            new CollectionReference&lt;GroupList, Group&gt;(&quot;groups&quot;, GroupList.class, Group.class);
+<span class="fc" id="L85">    static final CollectionReference&lt;GroupMembershipList, GroupMembership&gt; GROUP_MEMBERSHIPS =</span>
+            new CollectionReference&lt;GroupMembershipList, GroupMembership&gt;(&quot;groupMemberships&quot;, GroupMembershipList.class, GroupMembership.class);
+<span class="fc" id="L87">    static final CollectionReference&lt;ApiKeyList, ApiKey&gt; API_KEYS =</span>
+            new CollectionReference&lt;ApiKeyList, ApiKey&gt;(&quot;apiKeys&quot;, ApiKeyList.class, ApiKey.class);
+    // @since 1.0.RC4
+<span class="fc" id="L90">    static final CollectionReference&lt;ApplicationList, Application&gt; APPLICATIONS =</span>
+            new CollectionReference&lt;ApplicationList, Application&gt;(&quot;applications&quot;, ApplicationList.class, Application.class);
+
+    // @since 1.0.RC7
+<span class="fc" id="L94">    static final CollectionReference&lt;AccessTokenList, AccessToken&gt; ACCESS_TOKENS =</span>
+            new CollectionReference&lt;AccessTokenList, AccessToken&gt;(&quot;accessTokens&quot;, AccessTokenList.class, AccessToken.class);
+
+<span class="fc" id="L97">    static final CollectionReference&lt;RefreshTokenList, RefreshToken&gt; REFRESH_TOKENS =</span>
+            new CollectionReference&lt;RefreshTokenList, RefreshToken&gt;(&quot;refreshTokens&quot;, RefreshTokenList.class, RefreshToken.class);
+
+<span class="fc" id="L100">    static final Map&lt;String, Property&gt; PROPERTY_DESCRIPTORS = createPropertyDescriptorMap(</span>
+            USERNAME, EMAIL, PASSWORD, GIVEN_NAME, MIDDLE_NAME, SURNAME, STATUS, FULL_NAME,
+            EMAIL_VERIFICATION_TOKEN, CUSTOM_DATA, DIRECTORY, TENANT, GROUPS, GROUP_MEMBERSHIPS, 
+            PROVIDER_DATA,API_KEYS, APPLICATIONS, ACCESS_TOKENS, REFRESH_TOKENS);
+
+    public DefaultAccount(InternalDataStore dataStore) {
+<span class="fc" id="L106">        super(dataStore);</span>
+<span class="fc" id="L107">    }</span>
+
+    public DefaultAccount(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L110">        super(dataStore, properties);</span>
+<span class="fc" id="L111">    }</span>
+
+    @Override
+    public Map&lt;String, Property&gt; getPropertyDescriptors() {
+<span class="fc" id="L115">        return PROPERTY_DESCRIPTORS;</span>
+    }
+
+    @Override
+    protected boolean isPrintableProperty(String name) {
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        return !PASSWORD.getName().equalsIgnoreCase(name);</span>
+    }
+
+    @Override
+    public String getUsername() {
+<span class="fc" id="L125">        return getString(USERNAME);</span>
+    }
+
+    @Override
+    public Account setUsername(String username) {
+<span class="fc" id="L130">        setProperty(USERNAME, username);</span>
+<span class="fc" id="L131">        return this;</span>
+    }
+
+    @Override
+    public String getEmail() {
+<span class="fc" id="L136">        return getString(EMAIL);</span>
+    }
+
+    @Override
+    public Account setEmail(String email) {
+<span class="fc" id="L141">        setProperty(EMAIL, email);</span>
+<span class="fc" id="L142">        return this;</span>
+    }
+
+    @Override
+    public Account setPassword(String password) {
+<span class="fc" id="L147">        setProperty(PASSWORD, password);</span>
+<span class="fc" id="L148">        return this;</span>
+    }
+
+    @Override
+    public String getGivenName() {
+<span class="fc" id="L153">        return getString(GIVEN_NAME);</span>
+    }
+
+    @Override
+    public Account setGivenName(String givenName) {
+<span class="fc" id="L158">        setProperty(GIVEN_NAME, givenName);</span>
+<span class="fc" id="L159">        return this;</span>
+    }
+
+    @Override
+    public String getMiddleName() {
+<span class="fc" id="L164">        return getString(MIDDLE_NAME);</span>
+    }
+
+    @Override
+    public Account setMiddleName(String middleName) {
+<span class="fc" id="L169">        setProperty(MIDDLE_NAME, middleName);</span>
+<span class="fc" id="L170">        return this;</span>
+    }
+
+    @Override
+    public String getSurname() {
+<span class="fc" id="L175">        return getString(SURNAME);</span>
+    }
+
+    @Override
+    public Account setSurname(String surname) {
+<span class="fc" id="L180">        setProperty(SURNAME, surname);</span>
+<span class="fc" id="L181">        return this;</span>
+    }
+
+    @Override
+    public String getFullName() {
+<span class="fc" id="L186">        return getString(FULL_NAME);</span>
+    }
+
+    @Override
+    public AccountStatus getStatus() {
+<span class="fc" id="L191">        String value = getStringProperty(STATUS.getName());</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (value == null) {</span>
+<span class="fc" id="L193">            return null;</span>
+        }
+<span class="fc" id="L195">        return AccountStatus.valueOf(value.toUpperCase());</span>
+    }
+
+    @Override
+    public Account setStatus(AccountStatus status) {
+<span class="fc" id="L200">        setProperty(STATUS, status.name());</span>
+<span class="fc" id="L201">        return this;</span>
+    }
+
+    @Override
+    public GroupList getGroups() {
+<span class="fc" id="L206">        return getResourceProperty(GROUPS);</span>
+    }
+
+    @Override
+    public GroupList getGroups(Map&lt;String, Object&gt; queryParams) {
+<span class="fc" id="L211">        GroupList list = getGroups(); //safe to get the href: does not execute a query until iteration occurs</span>
+<span class="fc" id="L212">        return getDataStore().getResource(list.getHref(), GroupList.class, queryParams);</span>
+    }
+
+    @Override
+    public GroupList getGroups(GroupCriteria criteria) {
+<span class="fc" id="L217">        GroupList list = getGroups(); //safe to get the href: does not execute a query until iteration occurs</span>
+<span class="fc" id="L218">        return getDataStore().getResource(list.getHref(), GroupList.class, (Criteria&lt;GroupCriteria&gt;) criteria);</span>
+    }
+
+    @Override
+    public Directory getDirectory() {
+<span class="fc" id="L223">        return getResourceProperty(DIRECTORY);</span>
+    }
+
+    @Override
+    public Tenant getTenant() {
+<span class="fc" id="L228">        return getResourceProperty(TENANT);</span>
+    }
+
+    @Override
+    public GroupMembershipList getGroupMemberships() {
+<span class="fc" id="L233">        return getResourceProperty(GROUP_MEMBERSHIPS);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public GroupMembership addGroup(Group group) {
+<span class="fc" id="L241">        return DefaultGroupMembership.create(this, group, getDataStore());</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public GroupMembership addGroup(String hrefOrName) {
+<span class="fc" id="L249">        Assert.hasText(hrefOrName, &quot;hrefOrName cannot be null or empty&quot;);</span>
+<span class="fc" id="L250">        Group group =  findGroupInDirectory(hrefOrName, this.getDirectory());</span>
+<span class="fc bfc" id="L251" title="All 2 branches covered.">        if (group != null){</span>
+<span class="fc" id="L252">            return DefaultGroupMembership.create(this, group, getDataStore());</span>
+        } else {
+<span class="fc" id="L254">            throw new IllegalStateException(&quot;The specified group was not found in this Account's directory.&quot;);</span>
+        }
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public Account removeGroup(Group group) {
+<span class="fc" id="L263">        Assert.notNull(group, &quot;group cannot be null&quot;);</span>
+<span class="fc" id="L264">        GroupMembership groupMembership = null;</span>
+<span class="fc bfc" id="L265" title="All 2 branches covered.">        for (GroupMembership aGroupMembership : getGroupMemberships()) {</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">            if (aGroupMembership.getGroup().getHref().equals(group.getHref())) {</span>
+<span class="fc" id="L267">                groupMembership = aGroupMembership;</span>
+<span class="fc" id="L268">                break;</span>
+            }
+<span class="nc" id="L270">        }</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        if (groupMembership != null){</span>
+<span class="fc" id="L272">            groupMembership.delete();</span>
+        } else {
+<span class="fc" id="L274">            throw new IllegalStateException(&quot;This account does not belong to the specified group.&quot;);</span>
+        }
+<span class="fc" id="L276">        return this;</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    @Override
+    public Account removeGroup(String hrefOrName) {
+<span class="fc" id="L284">        GroupMembership groupMembership = null;</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        for (GroupMembership aGroupMembership : getGroupMemberships()) {</span>
+<span class="pc bpc" id="L286" title="1 of 4 branches missed.">            if (aGroupMembership.getGroup().getName().equals(hrefOrName) || aGroupMembership.getGroup().getHref().equals(hrefOrName)) {</span>
+<span class="fc" id="L287">                groupMembership = aGroupMembership;</span>
+<span class="fc" id="L288">                break;</span>
+            }
+<span class="nc" id="L290">        }</span>
+<span class="fc bfc" id="L291" title="All 2 branches covered.">        if (groupMembership != null){</span>
+<span class="fc" id="L292">            groupMembership.delete();</span>
+        } else {
+<span class="fc" id="L294">            throw new IllegalStateException(&quot;This account does not belong to the specified group.&quot;);</span>
+        }
+<span class="fc" id="L296">        return this;</span>
+    }
+
+    @Override
+    public EmailVerificationToken getEmailVerificationToken() {
+<span class="fc" id="L301">        return getResourceProperty(EMAIL_VERIFICATION_TOKEN);</span>
+    }
+
+    /**
+     * @since 0.8
+     */
+    @Override
+    public void delete() {
+<span class="fc" id="L309">        getDataStore().delete(this);</span>
+<span class="fc" id="L310">    }</span>
+
+    @Override
+    public Account saveWithResponseOptions(AccountOptions accountOptions) {
+<span class="fc" id="L314">        Assert.notNull(accountOptions, &quot;accountOptions can't be null.&quot;);</span>
+<span class="fc" id="L315">        applyCustomDataUpdatesIfNecessary();</span>
+<span class="fc" id="L316">        getDataStore().save(this, accountOptions);</span>
+<span class="fc" id="L317">        return this;</span>
+    }
+
+    /**
+     * @since 0.9.3
+     */
+    @Override
+    public boolean isMemberOfGroup(String hrefOrName) {
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        if(!Strings.hasText(hrefOrName)) {</span>
+<span class="fc" id="L326">            return false;</span>
+        }
+<span class="fc bfc" id="L328" title="All 2 branches covered.">        for (Group aGroup : getGroups()) {</span>
+<span class="fc bfc" id="L329" title="All 4 branches covered.">            if (aGroup.getName().equalsIgnoreCase(hrefOrName) || aGroup.getHref().equalsIgnoreCase(hrefOrName)) {</span>
+<span class="fc" id="L330">                return true;</span>
+            }
+<span class="fc" id="L332">        }</span>
+<span class="fc" id="L333">        return false;</span>
+    }
+
+    @Override
+    public ApiKeyList getApiKeys() {
+<span class="fc" id="L338">        return getResourceProperty(API_KEYS);</span>
+    }
+    /**
+     * Returns the {@link ProviderData} instance associated with this Account.
+     *
+     * @return the {@link ProviderData} instance associated with this Account.
+     * @since 1.0.beta
+     */
+    @Override
+    public ProviderData getProviderData() {
+<span class="fc" id="L348">        Object value = getProperty(PROVIDER_DATA.getName());</span>
+
+<span class="fc bfc" id="L350" title="All 4 branches covered.">        if (ProviderData.class.isInstance(value) || value == null) {</span>
+<span class="fc" id="L351">            return (ProviderData) value;</span>
+        }
+<span class="pc bpc" id="L353" title="1 of 4 branches missed.">        if (value instanceof Map &amp;&amp; !((Map) value).isEmpty()) {</span>
+<span class="fc" id="L354">            String href = (String) ((Map) value).get(HREF_PROP_NAME);</span>
+
+<span class="fc bfc" id="L356" title="All 2 branches covered.">            if (href == null) {</span>
+<span class="fc" id="L357">                throw new IllegalStateException(&quot;providerData resource does not contain its required href property.&quot;);</span>
+            }
+
+            //Since the specific ProviderData instance that we need to create varies depending on the actual Provider
+            //owning the account then we need to instruct the DataStore on how to instantiate it
+<span class="fc" id="L362">            ProviderData providerData = getDataStore().getResource(href, ProviderData.class, &quot;providerId&quot;, IdentityProviderType.IDENTITY_PROVIDERDATA_CLASS_MAP);</span>
+<span class="fc" id="L363">            setProperty(PROVIDER_DATA, providerData);</span>
+<span class="fc" id="L364">            return providerData;</span>
+        }
+
+<span class="fc" id="L367">        String msg = &quot;'&quot; + PROVIDER_DATA.getName() + &quot;' property value type does not match the specified type. Specified type: &quot; +</span>
+<span class="fc" id="L368">                PROVIDER_DATA.getType() + &quot;.  Existing type: &quot; + value.getClass().getName() + &quot;.  Value: &quot; + value;</span>
+<span class="fc" id="L369">        throw new IllegalStateException(msg);</span>
+    }
+
+    @Override
+    public ApiKeyList getApiKeys(Map&lt;String, Object&gt; queryParams) {
+<span class="fc" id="L374">        ApiKeyList list = getApiKeys(); //safe to get the href: does not execute a query until iteration occurs</span>
+<span class="fc" id="L375">        return getDataStore().getResource(list.getHref(), ApiKeyList.class, queryParams);</span>
+    }
+
+    @Override
+    public ApiKeyList getApiKeys(ApiKeyCriteria criteria) {
+<span class="fc" id="L380">        ApiKeyList list = getApiKeys(); //safe to get the href: does not execute a query until iteration occurs</span>
+<span class="fc" id="L381">        return getDataStore().getResource(list.getHref(), ApiKeyList.class, (Criteria&lt;ApiKeyCriteria&gt;) criteria);</span>
+    }
+
+    /**
+     * @since 1.0.RC
+     */
+    @Override
+    public ApiKey createApiKey() {
+<span class="fc" id="L389">        return createApiKey(new DefaultApiKeyOptions());</span>
+    }
+
+    /**
+     * @since 1.0.RC
+     */
+    @Override
+    public ApiKey createApiKey(ApiKeyOptions options) {
+<span class="fc" id="L397">        Assert.notNull(options, &quot;options argument cannot be null.&quot;);</span>
+<span class="fc" id="L398">        String href = getApiKeys().getHref();</span>
+<span class="fc" id="L399">        return getDataStore().create(href, new DefaultApiKey(getDataStore()), options);</span>
+    }
+
+    /** @since 1.0.RC4 */
+    @Override
+    public ApplicationList getApplications() {
+<span class="fc" id="L405">        return getResourceProperty(APPLICATIONS);</span>
+    }
+
+    /** @since 1.0.RC4 */
+    @Override
+    public ApplicationList getApplications(Map&lt;String, Object&gt; queryParams) {
+<span class="fc" id="L411">        ApplicationList proxy = getApplications(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L412">        return getDataStore().getResource(proxy.getHref(), ApplicationList.class, queryParams);</span>
+    }
+
+    /** @since 1.0.RC4 */
+    @Override
+    public ApplicationList getApplications(ApplicationCriteria criteria) {
+<span class="fc" id="L418">        ApplicationList proxy = getApplications(); //just a proxy - does not execute a query until iteration occurs</span>
+<span class="fc" id="L419">        return getDataStore().getResource(proxy.getHref(), ApplicationList.class, (Criteria&lt;ApplicationCriteria&gt;) criteria);</span>
+    }
+
+    /**
+     * @since 1.0.RC5
+     */
+    private Group findGroupInDirectory(String hrefOrName, Directory directory) {
+<span class="fc" id="L426">        Assert.hasText(hrefOrName, &quot;hrefOrName cannot be null or empty&quot;);</span>
+<span class="fc" id="L427">        Assert.notNull(directory, &quot;directory cannot be null&quot;);</span>
+
+<span class="fc" id="L429">        Group group = null;</span>
+
+        //Let's check if hrefOrName looks like an href
+<span class="fc" id="L432">        String[] splitHrefOrName = hrefOrName.split(&quot;/&quot;);</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">        if (splitHrefOrName.length &gt; 4) {</span>
+            try {
+<span class="fc" id="L435">                group = getDataStore().getResource(hrefOrName, Group.class);</span>
+
+                // Notice that accounts can only be added to Groups in the same directory
+<span class="pc bpc" id="L438" title="2 of 4 branches missed.">                if (group != null &amp;&amp; group.getDirectory().getHref().equals(directory.getHref())){</span>
+<span class="fc" id="L439">                    return group;</span>
+                }
+<span class="nc" id="L441">            } catch (ResourceException e) {</span>
+                // Although hrefOrName seemed to be an actual href value no Resource was found in the backend.
+                // Maybe this is actually a name rather than an href
+<span class="nc" id="L444">            }</span>
+        }
+<span class="fc" id="L446">        GroupList groups = directory.getGroups(Groups.where(Groups.name().eqIgnoreCase(hrefOrName)));</span>
+<span class="fc bfc" id="L447" title="All 2 branches covered.">        if (groups.iterator().hasNext()){</span>
+<span class="fc" id="L448">            group = groups.iterator().next();</span>
+        }
+
+<span class="fc" id="L451">        return group;</span>
+    }
+
+    /**
+     * @since 1.0.RC7
+     */
+    public AccessTokenList getAccessTokens() {
+<span class="fc" id="L458">        return getResourceProperty(ACCESS_TOKENS);</span>
+    }
+
+    /**
+     * @since 1.0.RC7
+     */
+    public RefreshTokenList getRefreshTokens() {
+<span class="fc" id="L465">        return getResourceProperty(REFRESH_TOKENS);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

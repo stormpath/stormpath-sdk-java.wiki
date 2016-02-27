@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>ClientProxyFactoryBean.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.spring.config</a> &gt; <span class="el_source">ClientProxyFactoryBean.java</span></div><h1>ClientProxyFactoryBean.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2015 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.spring.config;
+
+import com.stormpath.sdk.client.Proxy;
+import com.stormpath.sdk.lang.Assert;
+import org.springframework.beans.factory.config.AbstractFactoryBean;
+import org.springframework.util.StringUtils;
+
+/**
+ * A Spring {@link org.springframework.beans.factory.FactoryBean FactoryBean} that produces a singleton {@link Proxy}
+ * instance representing HTTP Proxy settings.
+ *
+ * &lt;p&gt;The resulting {@code Proxy} instance is expected to be used when constructing the Client instance.  For example,
+ * in conjunction with the {@link com.stormpath.spring.config.ClientFactoryBean ClientFactoryBean}.&lt;/p&gt;
+ *
+ * @see com.stormpath.spring.config.ClientFactoryBean#setProxy(com.stormpath.sdk.client.Proxy)
+ * @since 1.0.RC4
+ */
+<span class="nc" id="L33">public class ClientProxyFactoryBean extends AbstractFactoryBean&lt;Proxy&gt; {</span>
+
+    private String host;
+
+<span class="nc" id="L37">    private int port = 80;</span>
+
+    private String username;
+
+    private String password;
+
+    /**
+     * Sets the proxy server host name or IP address.
+     *
+     * @param host the proxy server host name or IP address.
+     * @see
+     */
+    public void setHost(String host) {
+<span class="nc" id="L50">        this.host = host;</span>
+<span class="nc" id="L51">    }</span>
+
+    /**
+     * Sets the proxy server host port.  If unspecified, defaults to {@code 80}.
+     *
+     * @param port the proxy server host port.  If unspecified, defaults to {@code 80}.
+     */
+    public void setPort(int port) {
+<span class="nc" id="L59">        this.port = port;</span>
+<span class="nc" id="L60">    }</span>
+
+    /**
+     * Sets the username to use to authenticate connections to the proxy server if proxy server authentication is
+     * required.  If proxy server authentication is not required, do not set this property.
+     *
+     * @param username the username to use to authenticate connections to the proxy server if proxy server
+     *                 authentication is required.
+     */
+    public void setUsername(String username) {
+<span class="nc" id="L70">        this.username = username;</span>
+<span class="nc" id="L71">    }</span>
+
+    /**
+     * Sets the password to use to authenticate connections to the proxy server if proxy server authentication is
+     * required. If proxy server authentication is not required, do not set this property.
+     *
+     * @param password the password to use to authenticate connections to the proxy server if proxy server
+     *                 authentication is required.
+     */
+    public void setPassword(String password) {
+<span class="nc" id="L81">        this.password = password;</span>
+<span class="nc" id="L82">    }</span>
+
+    @Override
+    public Class&lt;?&gt; getObjectType() {
+<span class="nc" id="L86">        return Proxy.class;</span>
+    }
+
+    @Override
+    protected Proxy createInstance() throws Exception {
+
+<span class="nc" id="L92">        Assert.hasText(host, &quot;Proxy host must be specified.&quot;);</span>
+<span class="nc bnc" id="L93" title="All 4 branches missed.">        Assert.isTrue(port &gt; 0 &amp;&amp; port &lt; 65535, &quot;Proxy port must be greater than zero and less than 65535&quot;);</span>
+
+        Proxy proxy;
+
+<span class="nc bnc" id="L97" title="All 4 branches missed.">        if (StringUtils.hasText(username) || StringUtils.hasText(password)) {</span>
+<span class="nc" id="L98">            proxy = new Proxy(host, port, username, password);</span>
+        } else {
+<span class="nc" id="L100">            proxy = new Proxy(host, port);</span>
+        }
+
+<span class="nc" id="L103">        return proxy;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

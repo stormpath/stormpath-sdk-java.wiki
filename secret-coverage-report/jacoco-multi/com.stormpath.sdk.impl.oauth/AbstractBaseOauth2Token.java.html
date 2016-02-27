@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>AbstractBaseOauth2Token.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.impl.oauth</a> &gt; <span class="el_source">AbstractBaseOauth2Token.java</span></div><h1>AbstractBaseOauth2Token.java</h1><pre class="source lang-java linenums">package com.stormpath.sdk.impl.oauth;
+
+import com.stormpath.sdk.account.Account;
+import com.stormpath.sdk.application.Application;
+import com.stormpath.sdk.impl.ds.InternalDataStore;
+import com.stormpath.sdk.impl.resource.AbstractInstanceResource;
+import com.stormpath.sdk.impl.resource.DateProperty;
+import com.stormpath.sdk.impl.resource.Property;
+import com.stormpath.sdk.impl.resource.ResourceReference;
+import com.stormpath.sdk.impl.resource.StringProperty;
+import com.stormpath.sdk.oauth.BaseOauth2Token;
+import com.stormpath.sdk.tenant.Tenant;
+
+import java.util.Date;
+import java.util.Map;
+
+/**
+ * @since 1.0.RC8.3
+ */
+public abstract class AbstractBaseOauth2Token extends AbstractInstanceResource implements BaseOauth2Token {
+
+    static final String ACCOUNT_PROP_NAME = &quot;account&quot;;
+    static final String APPLICATION_PROP_NAME = &quot;application&quot;;
+    static final String JWT_PROP_NAME = &quot;jwt&quot;;
+    static final String TENANT_PROP_NAME = &quot;tenant&quot;;
+
+<span class="fc" id="L27">    static final StringProperty JWT = new StringProperty(JWT_PROP_NAME);</span>
+<span class="fc" id="L28">    static final DateProperty CREATED_AT = new DateProperty(&quot;created_at&quot;);</span>
+
+    // INSTANCE RESOURCE REFERENCES:
+<span class="fc" id="L31">    static final ResourceReference&lt;Account&gt; ACCOUNT = new ResourceReference&lt;Account&gt;(ACCOUNT_PROP_NAME, Account.class);</span>
+<span class="fc" id="L32">    static final ResourceReference&lt;Application&gt; APPLICATION = new ResourceReference&lt;Application&gt;(APPLICATION_PROP_NAME, Application.class);</span>
+<span class="fc" id="L33">    static final ResourceReference&lt;Tenant&gt; TENANT = new ResourceReference&lt;Tenant&gt;(TENANT_PROP_NAME, Tenant.class);</span>
+
+<span class="fc" id="L35">    static final Map&lt;String, Property&gt; PROPERTY_DESCRIPTORS = createPropertyDescriptorMap(JWT, ACCOUNT, APPLICATION, TENANT, CREATED_AT);</span>
+
+    public AbstractBaseOauth2Token(InternalDataStore dataStore) {
+<span class="fc" id="L38">        super(dataStore);</span>
+<span class="fc" id="L39">    }</span>
+
+    public AbstractBaseOauth2Token(InternalDataStore dataStore, Map&lt;String, Object&gt; properties) {
+<span class="fc" id="L42">        super(dataStore, properties);</span>
+<span class="fc" id="L43">    }</span>
+
+
+    public Date getCreatedAt() {
+<span class="fc" id="L47">        return getDateProperty(CREATED_AT);</span>
+    }
+
+    @Override
+    public Map&lt;String, Property&gt; getPropertyDescriptors() {
+<span class="fc" id="L52">        return PROPERTY_DESCRIPTORS;</span>
+    }
+
+    @Override
+    public String getJwt() {
+<span class="fc" id="L57">        return getString(JWT);</span>
+    }
+
+    @Override
+    public Account getAccount() {
+<span class="fc" id="L62">        return getResourceProperty(ACCOUNT);</span>
+    }
+
+    @Override
+    public Application getApplication() {
+<span class="fc" id="L67">        return getResourceProperty(APPLICATION);</span>
+    }
+
+    @Override
+    public Tenant getTenant() {
+<span class="fc" id="L72">        return getResourceProperty(TENANT);</span>
+    }
+
+    @Override
+    public void delete() {
+<span class="fc" id="L77">        getDataStore().delete(this);</span>
+<span class="fc" id="L78">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>

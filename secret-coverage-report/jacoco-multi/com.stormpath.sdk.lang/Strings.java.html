@@ -1,0 +1,1268 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../../.resources/report.css" type="text/css"/><link rel="shortcut icon" href="../../.resources/report.gif" type="image/gif"/><title>Strings.java</title><link rel="stylesheet" href="../../.resources/prettify.css" type="text/css"/><script type="text/javascript" src="../../.resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../../.sessions.html" class="el_session">Sessions</a></span><a href="../../index.html" class="el_report">jacoco-multi Coverage Project</a> &gt; <a href="../index.html" class="el_bundle">jacoco-multi</a> &gt; <a href="index.source.html" class="el_package">com.stormpath.sdk.lang</a> &gt; <span class="el_source">Strings.java</span></div><h1>Strings.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2013 Stormpath, Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.stormpath.sdk.lang;
+
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Enumeration;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Properties;
+import java.util.Set;
+import java.util.StringTokenizer;
+import java.util.TreeSet;
+
+<span class="nc" id="L33">public abstract class Strings {</span>
+
+    private static final String FOLDER_SEPARATOR = &quot;/&quot;;
+
+    private static final String WINDOWS_FOLDER_SEPARATOR = &quot;\\&quot;;
+
+    private static final String TOP_PATH = &quot;..&quot;;
+
+    private static final String CURRENT_PATH = &quot;.&quot;;
+
+    private static final char EXTENSION_SEPARATOR = '.';
+
+    /**
+     * Constant representing the empty string, equal to &amp;quot;&amp;quot;
+     */
+    public static final String EMPTY_STRING = &quot;&quot;;
+
+    /**
+     * Constant representing the default delimiter character (comma), equal to &lt;code&gt;','&lt;/code&gt;
+     */
+    public static final char DEFAULT_DELIMITER_CHAR = ',';
+
+    /**
+     * Constant representing the default quote character (double quote), equal to '&amp;quot;'&lt;/code&gt;
+     */
+    public static final char DEFAULT_QUOTE_CHAR = '&quot;';
+
+    /**
+     * Constant representing the UTF-8 Charset.
+     */
+<span class="fc" id="L63">    public static final Charset UTF_8 = Charset.forName(&quot;UTF-8&quot;);</span>
+
+    //---------------------------------------------------------------------
+    // General convenience methods for working with Strings
+    //---------------------------------------------------------------------
+
+    /**
+     * Check that the given CharSequence is neither &lt;code&gt;null&lt;/code&gt; nor of length 0.
+     * Note: Will return &lt;code&gt;true&lt;/code&gt; for a CharSequence that purely consists of whitespace.
+     * &lt;p&gt;&lt;pre&gt;
+     * Strings.hasLength(null) = false
+     * Strings.hasLength(&quot;&quot;) = false
+     * Strings.hasLength(&quot; &quot;) = true
+     * Strings.hasLength(&quot;Hello&quot;) = true
+     * &lt;/pre&gt;
+     * @param str the CharSequence to check (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return &lt;code&gt;true&lt;/code&gt; if the CharSequence is not null and has length
+     * @see #hasText(String)
+     */
+    public static boolean hasLength(CharSequence str) {
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        return (str != null &amp;&amp; str.length() &gt; 0);</span>
+    }
+
+    /**
+     * Check that the given String is neither &lt;code&gt;null&lt;/code&gt; nor of length 0.
+     * Note: Will return &lt;code&gt;true&lt;/code&gt; for a String that purely consists of whitespace.
+     * @param str the String to check (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return &lt;code&gt;true&lt;/code&gt; if the String is not null and has length
+     * @see #hasLength(CharSequence)
+     */
+    public static boolean hasLength(String str) {
+<span class="fc" id="L94">        return hasLength((CharSequence) str);</span>
+    }
+
+    /**
+     * Check whether the given CharSequence has actual text.
+     * More specifically, returns &lt;code&gt;true&lt;/code&gt; if the string not &lt;code&gt;null&lt;/code&gt;,
+     * its length is greater than 0, and it contains at least one non-whitespace character.
+     * &lt;p&gt;&lt;pre&gt;
+     * Strings.hasText(null) = false
+     * Strings.hasText(&quot;&quot;) = false
+     * Strings.hasText(&quot; &quot;) = false
+     * Strings.hasText(&quot;12345&quot;) = true
+     * Strings.hasText(&quot; 12345 &quot;) = true
+     * &lt;/pre&gt;
+     * @param str the CharSequence to check (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return &lt;code&gt;true&lt;/code&gt; if the CharSequence is not &lt;code&gt;null&lt;/code&gt;,
+     * its length is greater than 0, and it does not contain whitespace only
+     * @see java.lang.Character#isWhitespace
+     */
+    public static boolean hasText(CharSequence str) {
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (!hasLength(str)) {</span>
+<span class="fc" id="L115">            return false;</span>
+        }
+<span class="fc" id="L117">        int strLen = str.length();</span>
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (int i = 0; i &lt; strLen; i++) {</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">            if (!Character.isWhitespace(str.charAt(i))) {</span>
+<span class="fc" id="L120">                return true;</span>
+            }
+        }
+<span class="fc" id="L123">        return false;</span>
+    }
+
+    /**
+     * Check whether the given String has actual text.
+     * More specifically, returns &lt;code&gt;true&lt;/code&gt; if the string not &lt;code&gt;null&lt;/code&gt;,
+     * its length is greater than 0, and it contains at least one non-whitespace character.
+     * @param str the String to check (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return &lt;code&gt;true&lt;/code&gt; if the String is not &lt;code&gt;null&lt;/code&gt;, its length is
+     * greater than 0, and it does not contain whitespace only
+     * @see #hasText(CharSequence)
+     */
+    public static boolean hasText(String str) {
+<span class="fc" id="L136">        return hasText((CharSequence) str);</span>
+    }
+
+    /**
+     * Check whether the given CharSequence contains any whitespace characters.
+     * @param str the CharSequence to check (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return &lt;code&gt;true&lt;/code&gt; if the CharSequence is not empty and
+     * contains at least 1 whitespace character
+     * @see java.lang.Character#isWhitespace
+     */
+    public static boolean containsWhitespace(CharSequence str) {
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        if (!hasLength(str)) {</span>
+<span class="nc" id="L148">            return false;</span>
+        }
+<span class="nc" id="L150">        int strLen = str.length();</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        for (int i = 0; i &lt; strLen; i++) {</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">            if (Character.isWhitespace(str.charAt(i))) {</span>
+<span class="nc" id="L153">                return true;</span>
+            }
+        }
+<span class="nc" id="L156">        return false;</span>
+    }
+
+    /**
+     * Check whether the given String contains any whitespace characters.
+     * @param str the String to check (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return &lt;code&gt;true&lt;/code&gt; if the String is not empty and
+     * contains at least 1 whitespace character
+     * @see #containsWhitespace(CharSequence)
+     */
+    public static boolean containsWhitespace(String str) {
+<span class="nc" id="L167">        return containsWhitespace((CharSequence) str);</span>
+    }
+
+    /**
+     * Returns a 'cleaned' representation of the specified argument.  'Cleaned' is defined as the following:
+     * &lt;p/&gt;
+     * &lt;ol&gt;
+     * &lt;li&gt;If the specified &lt;code&gt;String&lt;/code&gt; is &lt;code&gt;null&lt;/code&gt;, return &lt;code&gt;null&lt;/code&gt;&lt;/li&gt;
+     * &lt;li&gt;If not &lt;code&gt;null&lt;/code&gt;, {@link String#trim() trim()} it.&lt;/li&gt;
+     * &lt;li&gt;If the trimmed string is equal to the empty String (i.e. &amp;quot;&amp;quot;), return &lt;code&gt;null&lt;/code&gt;&lt;/li&gt;
+     * &lt;li&gt;If the trimmed string is not the empty string, return the trimmed version&lt;/li&gt;.
+     * &lt;/ol&gt;
+     * &lt;p/&gt;
+     * Therefore this method always ensures that any given string has trimmed text, and if it doesn't, &lt;code&gt;null&lt;/code&gt;
+     * is returned.
+     *
+     * @param in the input String to clean.
+     * @return a populated-but-trimmed String or &lt;code&gt;null&lt;/code&gt; otherwise
+     */
+    public static String clean(String s) {
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (s == null) {</span>
+<span class="fc" id="L188">            return null;</span>
+        }
+<span class="fc" id="L190">        String value = trimWhitespace(s);</span>
+<span class="pc bpc" id="L191" title="1 of 4 branches missed.">        if (value == null || &quot;&quot;.equals(value)) {</span>
+<span class="fc" id="L192">            return null;</span>
+        }
+<span class="fc" id="L194">        return value;</span>
+    }
+
+    /**
+     * Trim leading and trailing whitespace from the given String.
+     * @param str the String to check
+     * @return the trimmed String
+     * @see java.lang.Character#isWhitespace
+     */
+    public static String trimWhitespace(String str) {
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        if (!hasLength(str)) {</span>
+<span class="fc" id="L205">            return str;</span>
+        }
+<span class="fc" id="L207">        StringBuilder sb = new StringBuilder(str);</span>
+<span class="pc bpc" id="L208" title="1 of 4 branches missed.">        while (sb.length() &gt; 0 &amp;&amp; Character.isWhitespace(sb.charAt(0))) {</span>
+<span class="fc" id="L209">            sb.deleteCharAt(0);</span>
+        }
+<span class="pc bpc" id="L211" title="1 of 4 branches missed.">        while (sb.length() &gt; 0 &amp;&amp; Character.isWhitespace(sb.charAt(sb.length() - 1))) {</span>
+<span class="fc" id="L212">            sb.deleteCharAt(sb.length() - 1);</span>
+        }
+<span class="fc" id="L214">        return sb.toString();</span>
+    }
+
+    /**
+     * Trim &lt;i&gt;all&lt;/i&gt; whitespace from the given String:
+     * leading, trailing, and inbetween characters.
+     * @param str the String to check
+     * @return the trimmed String
+     * @see java.lang.Character#isWhitespace
+     */
+    public static String trimAllWhitespace(String str) {
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (!hasLength(str)) {</span>
+<span class="fc" id="L226">            return str;</span>
+        }
+<span class="fc" id="L228">        StringBuilder sb = new StringBuilder(str);</span>
+<span class="fc" id="L229">        int index = 0;</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        while (sb.length() &gt; index) {</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">            if (Character.isWhitespace(sb.charAt(index))) {</span>
+<span class="nc" id="L232">                sb.deleteCharAt(index);</span>
+            }
+            else {
+<span class="fc" id="L235">                index++;</span>
+            }
+        }
+<span class="fc" id="L238">        return sb.toString();</span>
+    }
+
+    /**
+     * Trim leading whitespace from the given String.
+     * @param str the String to check
+     * @return the trimmed String
+     * @see java.lang.Character#isWhitespace
+     */
+    public static String trimLeadingWhitespace(String str) {
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (!hasLength(str)) {</span>
+<span class="nc" id="L249">            return str;</span>
+        }
+<span class="nc" id="L251">        StringBuilder sb = new StringBuilder(str);</span>
+<span class="nc bnc" id="L252" title="All 4 branches missed.">        while (sb.length() &gt; 0 &amp;&amp; Character.isWhitespace(sb.charAt(0))) {</span>
+<span class="nc" id="L253">            sb.deleteCharAt(0);</span>
+        }
+<span class="nc" id="L255">        return sb.toString();</span>
+    }
+
+    /**
+     * Trim trailing whitespace from the given String.
+     * @param str the String to check
+     * @return the trimmed String
+     * @see java.lang.Character#isWhitespace
+     */
+    public static String trimTrailingWhitespace(String str) {
+<span class="nc bnc" id="L265" title="All 2 branches missed.">        if (!hasLength(str)) {</span>
+<span class="nc" id="L266">            return str;</span>
+        }
+<span class="nc" id="L268">        StringBuilder sb = new StringBuilder(str);</span>
+<span class="nc bnc" id="L269" title="All 4 branches missed.">        while (sb.length() &gt; 0 &amp;&amp; Character.isWhitespace(sb.charAt(sb.length() - 1))) {</span>
+<span class="nc" id="L270">            sb.deleteCharAt(sb.length() - 1);</span>
+        }
+<span class="nc" id="L272">        return sb.toString();</span>
+    }
+
+    /**
+     * Trim all occurences of the supplied leading character from the given String.
+     * @param str the String to check
+     * @param leadingCharacter the leading character to be trimmed
+     * @return the trimmed String
+     */
+    public static String trimLeadingCharacter(String str, char leadingCharacter) {
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        if (!hasLength(str)) {</span>
+<span class="nc" id="L283">            return str;</span>
+        }
+<span class="nc" id="L285">        StringBuilder sb = new StringBuilder(str);</span>
+<span class="nc bnc" id="L286" title="All 4 branches missed.">        while (sb.length() &gt; 0 &amp;&amp; sb.charAt(0) == leadingCharacter) {</span>
+<span class="nc" id="L287">            sb.deleteCharAt(0);</span>
+        }
+<span class="nc" id="L289">        return sb.toString();</span>
+    }
+
+    /**
+     * Trim all occurences of the supplied trailing character from the given String.
+     * @param str the String to check
+     * @param trailingCharacter the trailing character to be trimmed
+     * @return the trimmed String
+     */
+    public static String trimTrailingCharacter(String str, char trailingCharacter) {
+<span class="nc bnc" id="L299" title="All 2 branches missed.">        if (!hasLength(str)) {</span>
+<span class="nc" id="L300">            return str;</span>
+        }
+<span class="nc" id="L302">        StringBuilder sb = new StringBuilder(str);</span>
+<span class="nc bnc" id="L303" title="All 4 branches missed.">        while (sb.length() &gt; 0 &amp;&amp; sb.charAt(sb.length() - 1) == trailingCharacter) {</span>
+<span class="nc" id="L304">            sb.deleteCharAt(sb.length() - 1);</span>
+        }
+<span class="nc" id="L306">        return sb.toString();</span>
+    }
+
+
+    /**
+     * Test if the given String starts with the specified prefix,
+     * ignoring upper/lower case.
+     * @param str the String to check
+     * @param prefix the prefix to look for
+     * @see java.lang.String#startsWith
+     */
+    public static boolean startsWithIgnoreCase(String str, String prefix) {
+<span class="nc bnc" id="L318" title="All 4 branches missed.">        if (str == null || prefix == null) {</span>
+<span class="nc" id="L319">            return false;</span>
+        }
+<span class="nc bnc" id="L321" title="All 2 branches missed.">        if (str.startsWith(prefix)) {</span>
+<span class="nc" id="L322">            return true;</span>
+        }
+<span class="nc bnc" id="L324" title="All 2 branches missed.">        if (str.length() &lt; prefix.length()) {</span>
+<span class="nc" id="L325">            return false;</span>
+        }
+<span class="nc" id="L327">        String lcStr = str.substring(0, prefix.length()).toLowerCase();</span>
+<span class="nc" id="L328">        String lcPrefix = prefix.toLowerCase();</span>
+<span class="nc" id="L329">        return lcStr.equals(lcPrefix);</span>
+    }
+
+    /**
+     * Test if the given String ends with the specified suffix,
+     * ignoring upper/lower case.
+     * @param str the String to check
+     * @param suffix the suffix to look for
+     * @see java.lang.String#endsWith
+     */
+    public static boolean endsWithIgnoreCase(String str, String suffix) {
+<span class="nc bnc" id="L340" title="All 4 branches missed.">        if (str == null || suffix == null) {</span>
+<span class="nc" id="L341">            return false;</span>
+        }
+<span class="nc bnc" id="L343" title="All 2 branches missed.">        if (str.endsWith(suffix)) {</span>
+<span class="nc" id="L344">            return true;</span>
+        }
+<span class="nc bnc" id="L346" title="All 2 branches missed.">        if (str.length() &lt; suffix.length()) {</span>
+<span class="nc" id="L347">            return false;</span>
+        }
+
+<span class="nc" id="L350">        String lcStr = str.substring(str.length() - suffix.length()).toLowerCase();</span>
+<span class="nc" id="L351">        String lcSuffix = suffix.toLowerCase();</span>
+<span class="nc" id="L352">        return lcStr.equals(lcSuffix);</span>
+    }
+
+    /**
+     * Test whether the given string matches the given substring
+     * at the given index.
+     * @param str the original string (or StringBuilder)
+     * @param index the index in the original string to start matching against
+     * @param substring the substring to match at the given index
+     */
+    public static boolean substringMatch(CharSequence str, int index, CharSequence substring) {
+<span class="nc bnc" id="L363" title="All 2 branches missed.">        for (int j = 0; j &lt; substring.length(); j++) {</span>
+<span class="nc" id="L364">            int i = index + j;</span>
+<span class="nc bnc" id="L365" title="All 4 branches missed.">            if (i &gt;= str.length() || str.charAt(i) != substring.charAt(j)) {</span>
+<span class="nc" id="L366">                return false;</span>
+            }
+        }
+<span class="nc" id="L369">        return true;</span>
+    }
+
+    /**
+     * Count the occurrences of the substring in string s.
+     * @param str string to search in. Return 0 if this is null.
+     * @param sub string to search for. Return 0 if this is null.
+     */
+    public static int countOccurrencesOf(String str, String sub) {
+<span class="nc bnc" id="L378" title="All 8 branches missed.">        if (str == null || sub == null || str.length() == 0 || sub.length() == 0) {</span>
+<span class="nc" id="L379">            return 0;</span>
+        }
+<span class="nc" id="L381">        int count = 0;</span>
+<span class="nc" id="L382">        int pos = 0;</span>
+        int idx;
+<span class="nc bnc" id="L384" title="All 2 branches missed.">        while ((idx = str.indexOf(sub, pos)) != -1) {</span>
+<span class="nc" id="L385">            ++count;</span>
+<span class="nc" id="L386">            pos = idx + sub.length();</span>
+        }
+<span class="nc" id="L388">        return count;</span>
+    }
+
+    /**
+     * Replace all occurences of a substring within a string with
+     * another string.
+     * @param inString String to examine
+     * @param oldPattern String to replace
+     * @param newPattern String to insert
+     * @return a String with the replacements
+     */
+    public static String replace(String inString, String oldPattern, String newPattern) {
+<span class="nc bnc" id="L400" title="All 6 branches missed.">        if (!hasLength(inString) || !hasLength(oldPattern) || newPattern == null) {</span>
+<span class="nc" id="L401">            return inString;</span>
+        }
+<span class="nc" id="L403">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc" id="L404">        int pos = 0; // our position in the old string</span>
+<span class="nc" id="L405">        int index = inString.indexOf(oldPattern);</span>
+        // the index of an occurrence we've found, or -1
+<span class="nc" id="L407">        int patLen = oldPattern.length();</span>
+<span class="nc bnc" id="L408" title="All 2 branches missed.">        while (index &gt;= 0) {</span>
+<span class="nc" id="L409">            sb.append(inString.substring(pos, index));</span>
+<span class="nc" id="L410">            sb.append(newPattern);</span>
+<span class="nc" id="L411">            pos = index + patLen;</span>
+<span class="nc" id="L412">            index = inString.indexOf(oldPattern, pos);</span>
+        }
+<span class="nc" id="L414">        sb.append(inString.substring(pos));</span>
+        // remember to append any characters to the right of a match
+<span class="nc" id="L416">        return sb.toString();</span>
+    }
+
+    /**
+     * Delete all occurrences of the given substring.
+     * @param inString the original String
+     * @param pattern the pattern to delete all occurrences of
+     * @return the resulting String
+     */
+    public static String delete(String inString, String pattern) {
+<span class="nc" id="L426">        return replace(inString, pattern, &quot;&quot;);</span>
+    }
+
+    /**
+     * Delete any character in a given String.
+     * @param inString the original String
+     * @param charsToDelete a set of characters to delete.
+     * E.g. &quot;az\n&quot; will delete 'a's, 'z's and new lines.
+     * @return the resulting String
+     */
+    public static String deleteAny(String inString, String charsToDelete) {
+<span class="nc bnc" id="L437" title="All 4 branches missed.">        if (!hasLength(inString) || !hasLength(charsToDelete)) {</span>
+<span class="nc" id="L438">            return inString;</span>
+        }
+<span class="nc" id="L440">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc bnc" id="L441" title="All 2 branches missed.">        for (int i = 0; i &lt; inString.length(); i++) {</span>
+<span class="nc" id="L442">            char c = inString.charAt(i);</span>
+<span class="nc bnc" id="L443" title="All 2 branches missed.">            if (charsToDelete.indexOf(c) == -1) {</span>
+<span class="nc" id="L444">                sb.append(c);</span>
+            }
+        }
+<span class="nc" id="L447">        return sb.toString();</span>
+    }
+
+
+    //---------------------------------------------------------------------
+    // Convenience methods for working with formatted Strings
+    //---------------------------------------------------------------------
+
+    /**
+     * Quote the given String with single quotes.
+     * @param str the input String (e.g. &quot;myString&quot;)
+     * @return the quoted String (e.g. &quot;'myString'&quot;),
+     * or &lt;code&gt;null&lt;code&gt; if the input was &lt;code&gt;null&lt;/code&gt;
+     */
+    public static String quote(String str) {
+<span class="nc bnc" id="L462" title="All 2 branches missed.">        return (str != null ? &quot;'&quot; + str + &quot;'&quot; : null);</span>
+    }
+
+    /**
+     * Turn the given Object into a String with single quotes
+     * if it is a String; keeping the Object as-is else.
+     * @param obj the input Object (e.g. &quot;myString&quot;)
+     * @return the quoted String (e.g. &quot;'myString'&quot;),
+     * or the input object as-is if not a String
+     */
+    public static Object quoteIfString(Object obj) {
+<span class="nc bnc" id="L473" title="All 2 branches missed.">        return (obj instanceof String ? quote((String) obj) : obj);</span>
+    }
+
+    /**
+     * Unqualify a string qualified by a '.' dot character. For example,
+     * &quot;this.name.is.qualified&quot;, returns &quot;qualified&quot;.
+     * @param qualifiedName the qualified name
+     */
+    public static String unqualify(String qualifiedName) {
+<span class="nc" id="L482">        return unqualify(qualifiedName, '.');</span>
+    }
+
+    /**
+     * Unqualify a string qualified by a separator character. For example,
+     * &quot;this:name:is:qualified&quot; returns &quot;qualified&quot; if using a ':' separator.
+     * @param qualifiedName the qualified name
+     * @param separator the separator
+     */
+    public static String unqualify(String qualifiedName, char separator) {
+<span class="nc" id="L492">        return qualifiedName.substring(qualifiedName.lastIndexOf(separator) + 1);</span>
+    }
+
+    /**
+     * Capitalize a &lt;code&gt;String&lt;/code&gt;, changing the first letter to
+     * upper case as per {@link Character#toUpperCase(char)}.
+     * No other letters are changed.
+     * @param str the String to capitalize, may be &lt;code&gt;null&lt;/code&gt;
+     * @return the capitalized String, &lt;code&gt;null&lt;/code&gt; if null
+     */
+    public static String capitalize(String str) {
+<span class="nc" id="L503">        return changeFirstCharacterCase(str, true);</span>
+    }
+
+    /**
+     * Uncapitalize a &lt;code&gt;String&lt;/code&gt;, changing the first letter to
+     * lower case as per {@link Character#toLowerCase(char)}.
+     * No other letters are changed.
+     * @param str the String to uncapitalize, may be &lt;code&gt;null&lt;/code&gt;
+     * @return the uncapitalized String, &lt;code&gt;null&lt;/code&gt; if null
+     */
+    public static String uncapitalize(String str) {
+<span class="nc" id="L514">        return changeFirstCharacterCase(str, false);</span>
+    }
+
+    private static String changeFirstCharacterCase(String str, boolean capitalize) {
+<span class="nc bnc" id="L518" title="All 4 branches missed.">        if (str == null || str.length() == 0) {</span>
+<span class="nc" id="L519">            return str;</span>
+        }
+<span class="nc" id="L521">        StringBuilder sb = new StringBuilder(str.length());</span>
+<span class="nc bnc" id="L522" title="All 2 branches missed.">        if (capitalize) {</span>
+<span class="nc" id="L523">            sb.append(Character.toUpperCase(str.charAt(0)));</span>
+        }
+        else {
+<span class="nc" id="L526">            sb.append(Character.toLowerCase(str.charAt(0)));</span>
+        }
+<span class="nc" id="L528">        sb.append(str.substring(1));</span>
+<span class="nc" id="L529">        return sb.toString();</span>
+    }
+
+    /**
+     * Extract the filename from the given path,
+     * e.g. &quot;mypath/myfile.txt&quot; -&gt; &quot;myfile.txt&quot;.
+     * @param path the file path (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return the extracted filename, or &lt;code&gt;null&lt;/code&gt; if none
+     */
+    public static String getFilename(String path) {
+<span class="nc bnc" id="L539" title="All 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L540">            return null;</span>
+        }
+<span class="nc" id="L542">        int separatorIndex = path.lastIndexOf(FOLDER_SEPARATOR);</span>
+<span class="nc bnc" id="L543" title="All 2 branches missed.">        return (separatorIndex != -1 ? path.substring(separatorIndex + 1) : path);</span>
+    }
+
+    /**
+     * Extract the filename extension from the given path,
+     * e.g. &quot;mypath/myfile.txt&quot; -&gt; &quot;txt&quot;.
+     * @param path the file path (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return the extracted filename extension, or &lt;code&gt;null&lt;/code&gt; if none
+     */
+    public static String getFilenameExtension(String path) {
+<span class="nc bnc" id="L553" title="All 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L554">            return null;</span>
+        }
+<span class="nc" id="L556">        int extIndex = path.lastIndexOf(EXTENSION_SEPARATOR);</span>
+<span class="nc bnc" id="L557" title="All 2 branches missed.">        if (extIndex == -1) {</span>
+<span class="nc" id="L558">            return null;</span>
+        }
+<span class="nc" id="L560">        int folderIndex = path.lastIndexOf(FOLDER_SEPARATOR);</span>
+<span class="nc bnc" id="L561" title="All 2 branches missed.">        if (folderIndex &gt; extIndex) {</span>
+<span class="nc" id="L562">            return null;</span>
+        }
+<span class="nc" id="L564">        return path.substring(extIndex + 1);</span>
+    }
+
+    /**
+     * Strip the filename extension from the given path,
+     * e.g. &quot;mypath/myfile.txt&quot; -&gt; &quot;mypath/myfile&quot;.
+     * @param path the file path (may be &lt;code&gt;null&lt;/code&gt;)
+     * @return the path with stripped filename extension,
+     * or &lt;code&gt;null&lt;/code&gt; if none
+     */
+    public static String stripFilenameExtension(String path) {
+<span class="nc bnc" id="L575" title="All 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L576">            return null;</span>
+        }
+<span class="nc" id="L578">        int extIndex = path.lastIndexOf(EXTENSION_SEPARATOR);</span>
+<span class="nc bnc" id="L579" title="All 2 branches missed.">        if (extIndex == -1) {</span>
+<span class="nc" id="L580">            return path;</span>
+        }
+<span class="nc" id="L582">        int folderIndex = path.lastIndexOf(FOLDER_SEPARATOR);</span>
+<span class="nc bnc" id="L583" title="All 2 branches missed.">        if (folderIndex &gt; extIndex) {</span>
+<span class="nc" id="L584">            return path;</span>
+        }
+<span class="nc" id="L586">        return path.substring(0, extIndex);</span>
+    }
+
+    /**
+     * Apply the given relative path to the given path,
+     * assuming standard Java folder separation (i.e. &quot;/&quot; separators).
+     * @param path the path to start from (usually a full file path)
+     * @param relativePath the relative path to apply
+     * (relative to the full file path above)
+     * @return the full file path that results from applying the relative path
+     */
+    public static String applyRelativePath(String path, String relativePath) {
+<span class="nc" id="L598">        int separatorIndex = path.lastIndexOf(FOLDER_SEPARATOR);</span>
+<span class="nc bnc" id="L599" title="All 2 branches missed.">        if (separatorIndex != -1) {</span>
+<span class="nc" id="L600">            String newPath = path.substring(0, separatorIndex);</span>
+<span class="nc bnc" id="L601" title="All 2 branches missed.">            if (!relativePath.startsWith(FOLDER_SEPARATOR)) {</span>
+<span class="nc" id="L602">                newPath += FOLDER_SEPARATOR;</span>
+            }
+<span class="nc" id="L604">            return newPath + relativePath;</span>
+        }
+        else {
+<span class="nc" id="L607">            return relativePath;</span>
+        }
+    }
+
+    /**
+     * Normalize the path by suppressing sequences like &quot;path/..&quot; and
+     * inner simple dots.
+     * &lt;p&gt;The result is convenient for path comparison. For other uses,
+     * notice that Windows separators (&quot;\&quot;) are replaced by simple slashes.
+     * @param path the original path
+     * @return the normalized path
+     */
+    public static String cleanPath(String path) {
+<span class="nc bnc" id="L620" title="All 2 branches missed.">        if (path == null) {</span>
+<span class="nc" id="L621">            return null;</span>
+        }
+<span class="nc" id="L623">        String pathToUse = replace(path, WINDOWS_FOLDER_SEPARATOR, FOLDER_SEPARATOR);</span>
+
+        // Strip prefix from path to analyze, to not treat it as part of the
+        // first path element. This is necessary to correctly parse paths like
+        // &quot;file:core/../core/io/Resource.class&quot;, where the &quot;..&quot; should just
+        // strip the first &quot;core&quot; directory while keeping the &quot;file:&quot; prefix.
+<span class="nc" id="L629">        int prefixIndex = pathToUse.indexOf(&quot;:&quot;);</span>
+<span class="nc" id="L630">        String prefix = &quot;&quot;;</span>
+<span class="nc bnc" id="L631" title="All 2 branches missed.">        if (prefixIndex != -1) {</span>
+<span class="nc" id="L632">            prefix = pathToUse.substring(0, prefixIndex + 1);</span>
+<span class="nc" id="L633">            pathToUse = pathToUse.substring(prefixIndex + 1);</span>
+        }
+<span class="nc bnc" id="L635" title="All 2 branches missed.">        if (pathToUse.startsWith(FOLDER_SEPARATOR)) {</span>
+<span class="nc" id="L636">            prefix = prefix + FOLDER_SEPARATOR;</span>
+<span class="nc" id="L637">            pathToUse = pathToUse.substring(1);</span>
+        }
+
+<span class="nc" id="L640">        String[] pathArray = delimitedListToStringArray(pathToUse, FOLDER_SEPARATOR);</span>
+<span class="nc" id="L641">        List&lt;String&gt; pathElements = new LinkedList&lt;String&gt;();</span>
+<span class="nc" id="L642">        int tops = 0;</span>
+
+<span class="nc bnc" id="L644" title="All 2 branches missed.">        for (int i = pathArray.length - 1; i &gt;= 0; i--) {</span>
+<span class="nc" id="L645">            String element = pathArray[i];</span>
+<span class="nc bnc" id="L646" title="All 2 branches missed.">            if (CURRENT_PATH.equals(element)) {</span>
+                // Points to current directory - drop it.
+            }
+<span class="nc bnc" id="L649" title="All 2 branches missed.">            else if (TOP_PATH.equals(element)) {</span>
+                // Registering top path found.
+<span class="nc" id="L651">                tops++;</span>
+            }
+            else {
+<span class="nc bnc" id="L654" title="All 2 branches missed.">                if (tops &gt; 0) {</span>
+                    // Merging path element with element corresponding to top path.
+<span class="nc" id="L656">                    tops--;</span>
+                }
+                else {
+                    // Normal path element found.
+<span class="nc" id="L660">                    pathElements.add(0, element);</span>
+                }
+            }
+        }
+
+        // Remaining top paths need to be retained.
+<span class="nc bnc" id="L666" title="All 2 branches missed.">        for (int i = 0; i &lt; tops; i++) {</span>
+<span class="nc" id="L667">            pathElements.add(0, TOP_PATH);</span>
+        }
+
+<span class="nc" id="L670">        return prefix + collectionToDelimitedString(pathElements, FOLDER_SEPARATOR);</span>
+    }
+
+    /**
+     * Compare two paths after normalization of them.
+     * @param path1 first path for comparison
+     * @param path2 second path for comparison
+     * @return whether the two paths are equivalent after normalization
+     */
+    public static boolean pathEquals(String path1, String path2) {
+<span class="nc" id="L680">        return cleanPath(path1).equals(cleanPath(path2));</span>
+    }
+
+    /**
+     * Parse the given &lt;code&gt;localeString&lt;/code&gt; value into a {@link java.util.Locale}.
+     * &lt;p&gt;This is the inverse operation of {@link java.util.Locale#toString Locale's toString}.
+     * @param localeString the locale string, following &lt;code&gt;Locale's&lt;/code&gt;
+     * &lt;code&gt;toString()&lt;/code&gt; format (&quot;en&quot;, &quot;en_UK&quot;, etc);
+     * also accepts spaces as separators, as an alternative to underscores
+     * @return a corresponding &lt;code&gt;Locale&lt;/code&gt; instance
+     */
+    public static Locale parseLocaleString(String localeString) {
+<span class="nc" id="L692">        String[] parts = tokenizeToStringArray(localeString, &quot;_ &quot;, false, false);</span>
+<span class="nc bnc" id="L693" title="All 2 branches missed.">        String language = (parts.length &gt; 0 ? parts[0] : &quot;&quot;);</span>
+<span class="nc bnc" id="L694" title="All 2 branches missed.">        String country = (parts.length &gt; 1 ? parts[1] : &quot;&quot;);</span>
+<span class="nc" id="L695">        validateLocalePart(language);</span>
+<span class="nc" id="L696">        validateLocalePart(country);</span>
+<span class="nc" id="L697">        String variant = &quot;&quot;;</span>
+<span class="nc bnc" id="L698" title="All 2 branches missed.">        if (parts.length &gt;= 2) {</span>
+            // There is definitely a variant, and it is everything after the country
+            // code sans the separator between the country code and the variant.
+<span class="nc" id="L701">            int endIndexOfCountryCode = localeString.indexOf(country) + country.length();</span>
+            // Strip off any leading '_' and whitespace, what's left is the variant.
+<span class="nc" id="L703">            variant = trimLeadingWhitespace(localeString.substring(endIndexOfCountryCode));</span>
+<span class="nc bnc" id="L704" title="All 2 branches missed.">            if (variant.startsWith(&quot;_&quot;)) {</span>
+<span class="nc" id="L705">                variant = trimLeadingCharacter(variant, '_');</span>
+            }
+        }
+<span class="nc bnc" id="L708" title="All 2 branches missed.">        return (language.length() &gt; 0 ? new Locale(language, country, variant) : null);</span>
+    }
+
+    private static void validateLocalePart(String localePart) {
+<span class="nc bnc" id="L712" title="All 2 branches missed.">        for (int i = 0; i &lt; localePart.length(); i++) {</span>
+<span class="nc" id="L713">            char ch = localePart.charAt(i);</span>
+<span class="nc bnc" id="L714" title="All 6 branches missed.">            if (ch != '_' &amp;&amp; ch != ' ' &amp;&amp; !Character.isLetterOrDigit(ch)) {</span>
+<span class="nc" id="L715">                throw new IllegalArgumentException(</span>
+                        &quot;Locale part \&quot;&quot; + localePart + &quot;\&quot; contains invalid characters&quot;);
+            }
+        }
+<span class="nc" id="L719">    }</span>
+
+    /**
+     * Determine the RFC 3066 compliant language tag,
+     * as used for the HTTP &quot;Accept-Language&quot; header.
+     * @param locale the Locale to transform to a language tag
+     * @return the RFC 3066 compliant language tag as String
+     */
+    public static String toLanguageTag(Locale locale) {
+<span class="nc bnc" id="L728" title="All 2 branches missed.">        return locale.getLanguage() + (hasText(locale.getCountry()) ? &quot;-&quot; + locale.getCountry() : &quot;&quot;);</span>
+    }
+
+
+    //---------------------------------------------------------------------
+    // Convenience methods for working with String arrays
+    //---------------------------------------------------------------------
+
+    /**
+     * Append the given String to the given String array, returning a new array
+     * consisting of the input array contents plus the given String.
+     * @param array the array to append to (can be &lt;code&gt;null&lt;/code&gt;)
+     * @param str the String to append
+     * @return the new array (never &lt;code&gt;null&lt;/code&gt;)
+     */
+    public static String[] addStringToArray(String[] array, String str) {
+<span class="nc bnc" id="L744" title="All 2 branches missed.">        if (Objects.isEmpty(array)) {</span>
+<span class="nc" id="L745">            return new String[] {str};</span>
+        }
+<span class="nc" id="L747">        String[] newArr = new String[array.length + 1];</span>
+<span class="nc" id="L748">        System.arraycopy(array, 0, newArr, 0, array.length);</span>
+<span class="nc" id="L749">        newArr[array.length] = str;</span>
+<span class="nc" id="L750">        return newArr;</span>
+    }
+
+    /**
+     * Concatenate the given String arrays into one,
+     * with overlapping array elements included twice.
+     * &lt;p&gt;The order of elements in the original arrays is preserved.
+     * @param array1 the first array (can be &lt;code&gt;null&lt;/code&gt;)
+     * @param array2 the second array (can be &lt;code&gt;null&lt;/code&gt;)
+     * @return the new array (&lt;code&gt;null&lt;/code&gt; if both given arrays were &lt;code&gt;null&lt;/code&gt;)
+     */
+    public static String[] concatenateStringArrays(String[] array1, String[] array2) {
+<span class="nc bnc" id="L762" title="All 2 branches missed.">        if (Objects.isEmpty(array1)) {</span>
+<span class="nc" id="L763">            return array2;</span>
+        }
+<span class="nc bnc" id="L765" title="All 2 branches missed.">        if (Objects.isEmpty(array2)) {</span>
+<span class="nc" id="L766">            return array1;</span>
+        }
+<span class="nc" id="L768">        String[] newArr = new String[array1.length + array2.length];</span>
+<span class="nc" id="L769">        System.arraycopy(array1, 0, newArr, 0, array1.length);</span>
+<span class="nc" id="L770">        System.arraycopy(array2, 0, newArr, array1.length, array2.length);</span>
+<span class="nc" id="L771">        return newArr;</span>
+    }
+
+    /**
+     * Merge the given String arrays into one, with overlapping
+     * array elements only included once.
+     * &lt;p&gt;The order of elements in the original arrays is preserved
+     * (with the exception of overlapping elements, which are only
+     * included on their first occurrence).
+     * @param array1 the first array (can be &lt;code&gt;null&lt;/code&gt;)
+     * @param array2 the second array (can be &lt;code&gt;null&lt;/code&gt;)
+     * @return the new array (&lt;code&gt;null&lt;/code&gt; if both given arrays were &lt;code&gt;null&lt;/code&gt;)
+     */
+    public static String[] mergeStringArrays(String[] array1, String[] array2) {
+<span class="nc bnc" id="L785" title="All 2 branches missed.">        if (Objects.isEmpty(array1)) {</span>
+<span class="nc" id="L786">            return array2;</span>
+        }
+<span class="nc bnc" id="L788" title="All 2 branches missed.">        if (Objects.isEmpty(array2)) {</span>
+<span class="nc" id="L789">            return array1;</span>
+        }
+<span class="nc" id="L791">        List&lt;String&gt; result = new ArrayList&lt;String&gt;();</span>
+<span class="nc" id="L792">        result.addAll(Arrays.asList(array1));</span>
+<span class="nc bnc" id="L793" title="All 2 branches missed.">        for (String str : array2) {</span>
+<span class="nc bnc" id="L794" title="All 2 branches missed.">            if (!result.contains(str)) {</span>
+<span class="nc" id="L795">                result.add(str);</span>
+            }
+        }
+<span class="nc" id="L798">        return toStringArray(result);</span>
+    }
+
+    /**
+     * Turn given source String array into sorted array.
+     * @param array the source array
+     * @return the sorted array (never &lt;code&gt;null&lt;/code&gt;)
+     */
+    public static String[] sortStringArray(String[] array) {
+<span class="nc bnc" id="L807" title="All 2 branches missed.">        if (Objects.isEmpty(array)) {</span>
+<span class="nc" id="L808">            return new String[0];</span>
+        }
+<span class="nc" id="L810">        Arrays.sort(array);</span>
+<span class="nc" id="L811">        return array;</span>
+    }
+
+    /**
+     * Copy the given Collection into a String array.
+     * The Collection must contain String elements only.
+     * @param collection the Collection to copy
+     * @return the String array (&lt;code&gt;null&lt;/code&gt; if the passed-in
+     * Collection was &lt;code&gt;null&lt;/code&gt;)
+     */
+    public static String[] toStringArray(Collection&lt;String&gt; collection) {
+<span class="pc bpc" id="L822" title="1 of 2 branches missed.">        if (collection == null) {</span>
+<span class="nc" id="L823">            return null;</span>
+        }
+<span class="fc" id="L825">        return collection.toArray(new String[collection.size()]);</span>
+    }
+
+    /**
+     * Copy the given Enumeration into a String array.
+     * The Enumeration must contain String elements only.
+     * @param enumeration the Enumeration to copy
+     * @return the String array (&lt;code&gt;null&lt;/code&gt; if the passed-in
+     * Enumeration was &lt;code&gt;null&lt;/code&gt;)
+     */
+    public static String[] toStringArray(Enumeration&lt;String&gt; enumeration) {
+<span class="nc bnc" id="L836" title="All 2 branches missed.">        if (enumeration == null) {</span>
+<span class="nc" id="L837">            return null;</span>
+        }
+<span class="nc" id="L839">        List&lt;String&gt; list = java.util.Collections.list(enumeration);</span>
+<span class="nc" id="L840">        return list.toArray(new String[list.size()]);</span>
+    }
+
+    /**
+     * Trim the elements of the given String array,
+     * calling &lt;code&gt;String.trim()&lt;/code&gt; on each of them.
+     * @param array the original String array
+     * @return the resulting array (of the same size) with trimmed elements
+     */
+    public static String[] trimArrayElements(String[] array) {
+<span class="nc bnc" id="L850" title="All 2 branches missed.">        if (Objects.isEmpty(array)) {</span>
+<span class="nc" id="L851">            return new String[0];</span>
+        }
+<span class="nc" id="L853">        String[] result = new String[array.length];</span>
+<span class="nc bnc" id="L854" title="All 2 branches missed.">        for (int i = 0; i &lt; array.length; i++) {</span>
+<span class="nc" id="L855">            String element = array[i];</span>
+<span class="nc bnc" id="L856" title="All 2 branches missed.">            result[i] = (element != null ? element.trim() : null);</span>
+        }
+<span class="nc" id="L858">        return result;</span>
+    }
+
+    /**
+     * Remove duplicate Strings from the given array.
+     * Also sorts the array, as it uses a TreeSet.
+     * @param array the String array
+     * @return an array without duplicates, in natural sort order
+     */
+    public static String[] removeDuplicateStrings(String[] array) {
+<span class="nc bnc" id="L868" title="All 2 branches missed.">        if (Objects.isEmpty(array)) {</span>
+<span class="nc" id="L869">            return array;</span>
+        }
+<span class="nc" id="L871">        Set&lt;String&gt; set = new TreeSet&lt;String&gt;();</span>
+<span class="nc bnc" id="L872" title="All 2 branches missed.">        for (String element : array) {</span>
+<span class="nc" id="L873">            set.add(element);</span>
+        }
+<span class="nc" id="L875">        return toStringArray(set);</span>
+    }
+
+    /**
+     * Split a String at the first occurrence of the delimiter.
+     * Does not include the delimiter in the result.
+     * @param toSplit the string to split
+     * @param delimiter to split the string up with
+     * @return a two element array with index 0 being before the delimiter, and
+     * index 1 being after the delimiter (neither element includes the delimiter);
+     * or &lt;code&gt;null&lt;/code&gt; if the delimiter wasn't found in the given input String
+     */
+    public static String[] split(String toSplit, String delimiter) {
+<span class="pc bpc" id="L888" title="2 of 4 branches missed.">        if (!hasLength(toSplit) || !hasLength(delimiter)) {</span>
+<span class="nc" id="L889">            return null;</span>
+        }
+<span class="fc" id="L891">        int offset = toSplit.indexOf(delimiter);</span>
+<span class="fc bfc" id="L892" title="All 2 branches covered.">        if (offset &lt; 0) {</span>
+<span class="fc" id="L893">            return null;</span>
+        }
+<span class="fc" id="L895">        String beforeDelimiter = toSplit.substring(0, offset);</span>
+<span class="fc" id="L896">        String afterDelimiter = toSplit.substring(offset + delimiter.length());</span>
+<span class="fc" id="L897">        return new String[] {beforeDelimiter, afterDelimiter};</span>
+    }
+
+    public static String[] split(String line) {
+<span class="fc" id="L901">        return split(line, DEFAULT_DELIMITER_CHAR);</span>
+    }
+
+    public static String[] split(String line, char delimiter) {
+<span class="fc" id="L905">        return split(line, delimiter, DEFAULT_QUOTE_CHAR);</span>
+    }
+
+    public static String[] split(String line, char delimiter, char quoteChar) {
+<span class="fc" id="L909">        return split(line, delimiter, quoteChar, quoteChar);</span>
+    }
+
+    public static String[] split(String line, char delimiter, char beginQuoteChar, char endQuoteChar) {
+<span class="fc" id="L913">        return split(line, delimiter, beginQuoteChar, endQuoteChar, false, true);</span>
+    }
+
+    /**
+     * Splits the specified delimited String into tokens, supporting quoted tokens so that quoted strings themselves
+     * won't be tokenized.
+     * &lt;p/&gt;
+     * This method's implementation is very loosely based (with significant modifications) on
+     * &lt;a href=&quot;http://blogs.bytecode.com.au/glen&quot;&gt;Glen Smith&lt;/a&gt;'s open-source
+     * &lt;a href=&quot;http://opencsv.svn.sourceforge.net/viewvc/opencsv/trunk/src/au/com/bytecode/opencsv/CSVReader.java?&amp;view=markup&quot;&gt;CSVReader.java&lt;/a&gt;
+     * file.
+     * &lt;p/&gt;
+     * That file is Apache 2.0 licensed as well, making Glen's code a great starting point for us to modify to
+     * our needs.
+     *
+     * @param aLine          the String to parse
+     * @param delimiter      the delimiter by which the &lt;tt&gt;line&lt;/tt&gt; argument is to be split
+     * @param beginQuoteChar the character signifying the start of quoted text (so the quoted text will not be split)
+     * @param endQuoteChar   the character signifying the end of quoted text
+     * @param retainQuotes   if the quotes themselves should be retained when constructing the corresponding token
+     * @param trimTokens     if leading and trailing whitespace should be trimmed from discovered tokens.
+     * @return the tokens discovered from parsing the given delimited &lt;tt&gt;line&lt;/tt&gt;.
+     */
+    public static String[] split(String aLine, char delimiter, char beginQuoteChar, char endQuoteChar,
+                                 boolean retainQuotes, boolean trimTokens) {
+<span class="fc" id="L938">        String line = clean(aLine);</span>
+<span class="pc bpc" id="L939" title="1 of 2 branches missed.">        if (line == null) {</span>
+<span class="nc" id="L940">            return null;</span>
+        }
+
+<span class="fc" id="L943">        List&lt;String&gt; tokens = new ArrayList&lt;String&gt;();</span>
+<span class="fc" id="L944">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L945">        boolean inQuotes = false;</span>
+
+<span class="fc bfc" id="L947" title="All 2 branches covered.">        for (int i = 0; i &lt; line.length(); i++) {</span>
+
+<span class="fc" id="L949">            char c = line.charAt(i);</span>
+<span class="fc bfc" id="L950" title="All 2 branches covered.">            if (c == beginQuoteChar) {</span>
+                // this gets complex... the quote may end a quoted block, or escape another quote.
+                // do a 1-char lookahead:
+<span class="pc bpc" id="L953" title="1 of 2 branches missed.">                if (inQuotes  // we are in quotes, therefore there can be escaped quotes in here.</span>
+<span class="nc bnc" id="L954" title="All 2 branches missed.">                    &amp;&amp; line.length() &gt; (i + 1)  // there is indeed another character to check.</span>
+<span class="nc bnc" id="L955" title="All 2 branches missed.">                    &amp;&amp; line.charAt(i + 1) == beginQuoteChar) { // ..and that char. is a quote also.</span>
+                    // we have two quote chars in a row == one quote char, so consume them both and
+                    // put one on the token. we do *not* exit the quoted text.
+<span class="nc" id="L958">                    sb.append(line.charAt(i + 1));</span>
+<span class="nc" id="L959">                    i++;</span>
+                } else {
+<span class="pc bpc" id="L961" title="1 of 2 branches missed.">                    inQuotes = !inQuotes;</span>
+<span class="pc bpc" id="L962" title="1 of 2 branches missed.">                    if (retainQuotes) {</span>
+<span class="fc" id="L963">                        sb.append(c);</span>
+                    }
+                }
+<span class="fc bfc" id="L966" title="All 2 branches covered.">            } else if (c == endQuoteChar) {</span>
+<span class="pc bpc" id="L967" title="1 of 2 branches missed.">                inQuotes = !inQuotes;</span>
+<span class="pc bpc" id="L968" title="1 of 2 branches missed.">                if (retainQuotes) {</span>
+<span class="fc" id="L969">                    sb.append(c);</span>
+                }
+<span class="fc bfc" id="L971" title="All 4 branches covered.">            } else if (c == delimiter &amp;&amp; !inQuotes) {</span>
+<span class="fc" id="L972">                String s = sb.toString();</span>
+<span class="pc bpc" id="L973" title="1 of 2 branches missed.">                if (trimTokens) {</span>
+<span class="fc" id="L974">                    s = s.trim();</span>
+                }
+<span class="fc" id="L976">                tokens.add(s);</span>
+<span class="fc" id="L977">                sb = new StringBuilder(); // start work on next token</span>
+<span class="fc" id="L978">            } else {</span>
+<span class="fc" id="L979">                sb.append(c);</span>
+            }
+        }
+<span class="fc" id="L982">        String s = sb.toString();</span>
+<span class="pc bpc" id="L983" title="1 of 2 branches missed.">        if (trimTokens) {</span>
+<span class="fc" id="L984">            s = s.trim();</span>
+        }
+<span class="fc" id="L986">        tokens.add(s);</span>
+<span class="fc" id="L987">        return tokens.toArray(new String[tokens.size()]);</span>
+    }
+
+    /**
+     * Take an array Strings and split each element based on the given delimiter.
+     * A &lt;code&gt;Properties&lt;/code&gt; instance is then generated, with the left of the
+     * delimiter providing the key, and the right of the delimiter providing the value.
+     * &lt;p&gt;Will trim both the key and value before adding them to the
+     * &lt;code&gt;Properties&lt;/code&gt; instance.
+     * @param array the array to process
+     * @param delimiter to split each element using (typically the equals symbol)
+     * @return a &lt;code&gt;Properties&lt;/code&gt; instance representing the array contents,
+     * or &lt;code&gt;null&lt;/code&gt; if the array to process was null or empty
+     */
+    public static Properties splitArrayElementsIntoProperties(String[] array, String delimiter) {
+<span class="nc" id="L1002">        return splitArrayElementsIntoProperties(array, delimiter, null);</span>
+    }
+
+    /**
+     * Take an array Strings and split each element based on the given delimiter.
+     * A &lt;code&gt;Properties&lt;/code&gt; instance is then generated, with the left of the
+     * delimiter providing the key, and the right of the delimiter providing the value.
+     * &lt;p&gt;Will trim both the key and value before adding them to the
+     * &lt;code&gt;Properties&lt;/code&gt; instance.
+     * @param array the array to process
+     * @param delimiter to split each element using (typically the equals symbol)
+     * @param charsToDelete one or more characters to remove from each element
+     * prior to attempting the split operation (typically the quotation mark
+     * symbol), or &lt;code&gt;null&lt;/code&gt; if no removal should occur
+     * @return a &lt;code&gt;Properties&lt;/code&gt; instance representing the array contents,
+     * or &lt;code&gt;null&lt;/code&gt; if the array to process was &lt;code&gt;null&lt;/code&gt; or empty
+     */
+    public static Properties splitArrayElementsIntoProperties(
+            String[] array, String delimiter, String charsToDelete) {
+
+<span class="nc bnc" id="L1022" title="All 2 branches missed.">        if (Objects.isEmpty(array)) {</span>
+<span class="nc" id="L1023">            return null;</span>
+        }
+<span class="nc" id="L1025">        Properties result = new Properties();</span>
+<span class="nc bnc" id="L1026" title="All 2 branches missed.">        for (String element : array) {</span>
+<span class="nc bnc" id="L1027" title="All 2 branches missed.">            if (charsToDelete != null) {</span>
+<span class="nc" id="L1028">                element = deleteAny(element, charsToDelete);</span>
+            }
+<span class="nc" id="L1030">            String[] splittedElement = split(element, delimiter);</span>
+<span class="nc bnc" id="L1031" title="All 2 branches missed.">            if (splittedElement == null) {</span>
+<span class="nc" id="L1032">                continue;</span>
+            }
+<span class="nc" id="L1034">            result.setProperty(splittedElement[0].trim(), splittedElement[1].trim());</span>
+        }
+<span class="nc" id="L1036">        return result;</span>
+    }
+
+    /**
+     * Tokenize the given String into a String array via a StringTokenizer.
+     * Trims tokens and omits empty tokens.
+     * &lt;p&gt;The given delimiters string is supposed to consist of any number of
+     * delimiter characters. Each of those characters can be used to separate
+     * tokens. A delimiter is always a single character; for multi-character
+     * delimiters, consider using &lt;code&gt;delimitedListToStringArray&lt;/code&gt;
+     * @param str the String to tokenize
+     * @param delimiters the delimiter characters, assembled as String
+     * (each of those characters is individually considered as delimiter).
+     * @return an array of the tokens
+     * @see java.util.StringTokenizer
+     * @see java.lang.String#trim()
+     * @see #delimitedListToStringArray
+     */
+    public static String[] tokenizeToStringArray(String str, String delimiters) {
+<span class="fc" id="L1055">        return tokenizeToStringArray(str, delimiters, true, true);</span>
+    }
+
+    /**
+     * Tokenize the given String into a String array via a StringTokenizer.
+     * &lt;p&gt;The given delimiters string is supposed to consist of any number of
+     * delimiter characters. Each of those characters can be used to separate
+     * tokens. A delimiter is always a single character; for multi-character
+     * delimiters, consider using &lt;code&gt;delimitedListToStringArray&lt;/code&gt;
+     * @param str the String to tokenize
+     * @param delimiters the delimiter characters, assembled as String
+     * (each of those characters is individually considered as delimiter)
+     * @param trimTokens trim the tokens via String's &lt;code&gt;trim&lt;/code&gt;
+     * @param ignoreEmptyTokens omit empty tokens from the result array
+     * (only applies to tokens that are empty after trimming; StringTokenizer
+     * will not consider subsequent delimiters as token in the first place).
+     * @return an array of the tokens (&lt;code&gt;null&lt;/code&gt; if the input String
+     * was &lt;code&gt;null&lt;/code&gt;)
+     * @see java.util.StringTokenizer
+     * @see java.lang.String#trim()
+     * @see #delimitedListToStringArray
+     */
+    public static String[] tokenizeToStringArray(
+            String str, String delimiters, boolean trimTokens, boolean ignoreEmptyTokens) {
+
+<span class="pc bpc" id="L1080" title="1 of 2 branches missed.">        if (str == null) {</span>
+<span class="nc" id="L1081">            return null;</span>
+        }
+<span class="fc" id="L1083">        StringTokenizer st = new StringTokenizer(str, delimiters);</span>
+<span class="fc" id="L1084">        List&lt;String&gt; tokens = new ArrayList&lt;String&gt;();</span>
+<span class="fc bfc" id="L1085" title="All 2 branches covered.">        while (st.hasMoreTokens()) {</span>
+<span class="fc" id="L1086">            String token = st.nextToken();</span>
+<span class="fc bfc" id="L1087" title="All 2 branches covered.">            if (trimTokens) {</span>
+<span class="fc" id="L1088">                token = token.trim();</span>
+            }
+<span class="pc bpc" id="L1090" title="1 of 4 branches missed.">            if (!ignoreEmptyTokens || token.length() &gt; 0) {</span>
+<span class="fc" id="L1091">                tokens.add(token);</span>
+            }
+<span class="fc" id="L1093">        }</span>
+<span class="fc" id="L1094">        return toStringArray(tokens);</span>
+    }
+
+    /**
+     * Take a String which is a delimited list and convert it to a String array.
+     * &lt;p&gt;A single delimiter can consists of more than one character: It will still
+     * be considered as single delimiter string, rather than as bunch of potential
+     * delimiter characters - in contrast to &lt;code&gt;tokenizeToStringArray&lt;/code&gt;.
+     * @param str the input String
+     * @param delimiter the delimiter between elements (this is a single delimiter,
+     * rather than a bunch individual delimiter characters)
+     * @return an array of the tokens in the list
+     * @see #tokenizeToStringArray
+     */
+    public static String[] delimitedListToStringArray(String str, String delimiter) {
+<span class="nc" id="L1109">        return delimitedListToStringArray(str, delimiter, null);</span>
+    }
+
+    /**
+     * Take a String which is a delimited list and convert it to a String array.
+     * &lt;p&gt;A single delimiter can consists of more than one character: It will still
+     * be considered as single delimiter string, rather than as bunch of potential
+     * delimiter characters - in contrast to &lt;code&gt;tokenizeToStringArray&lt;/code&gt;.
+     * @param str the input String
+     * @param delimiter the delimiter between elements (this is a single delimiter,
+     * rather than a bunch individual delimiter characters)
+     * @param charsToDelete a set of characters to delete. Useful for deleting unwanted
+     * line breaks: e.g. &quot;\r\n\f&quot; will delete all new lines and line feeds in a String.
+     * @return an array of the tokens in the list
+     * @see #tokenizeToStringArray
+     */
+    public static String[] delimitedListToStringArray(String str, String delimiter, String charsToDelete) {
+<span class="nc bnc" id="L1126" title="All 2 branches missed.">        if (str == null) {</span>
+<span class="nc" id="L1127">            return new String[0];</span>
+        }
+<span class="nc bnc" id="L1129" title="All 2 branches missed.">        if (delimiter == null) {</span>
+<span class="nc" id="L1130">            return new String[] {str};</span>
+        }
+<span class="nc" id="L1132">        List&lt;String&gt; result = new ArrayList&lt;String&gt;();</span>
+<span class="nc bnc" id="L1133" title="All 2 branches missed.">        if (&quot;&quot;.equals(delimiter)) {</span>
+<span class="nc bnc" id="L1134" title="All 2 branches missed.">            for (int i = 0; i &lt; str.length(); i++) {</span>
+<span class="nc" id="L1135">                result.add(deleteAny(str.substring(i, i + 1), charsToDelete));</span>
+            }
+        }
+        else {
+<span class="nc" id="L1139">            int pos = 0;</span>
+            int delPos;
+<span class="nc bnc" id="L1141" title="All 2 branches missed.">            while ((delPos = str.indexOf(delimiter, pos)) != -1) {</span>
+<span class="nc" id="L1142">                result.add(deleteAny(str.substring(pos, delPos), charsToDelete));</span>
+<span class="nc" id="L1143">                pos = delPos + delimiter.length();</span>
+            }
+<span class="nc bnc" id="L1145" title="All 4 branches missed.">            if (str.length() &gt; 0 &amp;&amp; pos &lt;= str.length()) {</span>
+                // Add rest of String, but not in case of empty input.
+<span class="nc" id="L1147">                result.add(deleteAny(str.substring(pos), charsToDelete));</span>
+            }
+        }
+<span class="nc" id="L1150">        return toStringArray(result);</span>
+    }
+
+    /**
+     * Convert a CSV list into an array of Strings.
+     * @param str the input String
+     * @return an array of Strings, or the empty array in case of empty input
+     */
+    public static String[] commaDelimitedListToStringArray(String str) {
+<span class="nc" id="L1159">        return delimitedListToStringArray(str, &quot;,&quot;);</span>
+    }
+
+    /**
+     * Convenience method to convert a CSV string list to a set.
+     * Note that this will suppress duplicates.
+     * @param str the input String
+     * @return a Set of String entries in the list
+     */
+    public static Set&lt;String&gt; commaDelimitedListToSet(String str) {
+<span class="fc bfc" id="L1169" title="All 2 branches covered.">        if (str == null) {</span>
+<span class="fc" id="L1170">            return java.util.Collections.emptySet();</span>
+        }
+<span class="fc" id="L1172">        Set&lt;String&gt; set = new LinkedHashSet&lt;String&gt;();</span>
+<span class="fc" id="L1173">        String[] tokens = split(str);</span>
+<span class="fc" id="L1174">        java.util.Collections.addAll(set, tokens);</span>
+<span class="fc" id="L1175">        return set;</span>
+    }
+
+    public static Set&lt;String&gt; delimitedListToSet(String str, String delimiters) {
+<span class="pc bpc" id="L1179" title="1 of 2 branches missed.">        if (str == null) {</span>
+<span class="fc" id="L1180">            return java.util.Collections.emptySet();</span>
+        }
+<span class="nc" id="L1182">        Set&lt;String&gt; set = new LinkedHashSet&lt;String&gt;();</span>
+<span class="nc" id="L1183">        String[] tokens = tokenizeToStringArray(str, delimiters);</span>
+<span class="nc" id="L1184">        java.util.Collections.addAll(set, tokens);</span>
+<span class="nc" id="L1185">        return set;</span>
+    }
+
+    /**
+     * Convenience method to return a Collection as a delimited (e.g. CSV)
+     * String. E.g. useful for &lt;code&gt;toString()&lt;/code&gt; implementations.
+     * @param coll the Collection to display
+     * @param delim the delimiter to use (probably a &quot;,&quot;)
+     * @param prefix the String to start each element with
+     * @param suffix the String to end each element with
+     * @return the delimited String
+     */
+    public static String collectionToDelimitedString(Collection&lt;?&gt; coll, String delim, String prefix, String suffix) {
+<span class="pc bpc" id="L1198" title="1 of 2 branches missed.">        if (Collections.isEmpty(coll)) {</span>
+<span class="nc" id="L1199">            return &quot;&quot;;</span>
+        }
+<span class="fc" id="L1201">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L1202">        Iterator&lt;?&gt; it = coll.iterator();</span>
+<span class="fc bfc" id="L1203" title="All 2 branches covered.">        while (it.hasNext()) {</span>
+<span class="fc" id="L1204">            sb.append(prefix).append(it.next()).append(suffix);</span>
+<span class="fc bfc" id="L1205" title="All 2 branches covered.">            if (it.hasNext()) {</span>
+<span class="fc" id="L1206">                sb.append(delim);</span>
+            }
+        }
+<span class="fc" id="L1209">        return sb.toString();</span>
+    }
+
+    /**
+     * Convenience method to return a Collection as a delimited (e.g. CSV)
+     * String. E.g. useful for &lt;code&gt;toString()&lt;/code&gt; implementations.
+     * @param coll the Collection to display
+     * @param delim the delimiter to use (probably a &quot;,&quot;)
+     * @return the delimited String
+     */
+    public static String collectionToDelimitedString(Collection&lt;?&gt; coll, String delim) {
+<span class="fc" id="L1220">        return collectionToDelimitedString(coll, delim, &quot;&quot;, &quot;&quot;);</span>
+    }
+
+    /**
+     * Convenience method to return a Collection as a CSV String.
+     * E.g. useful for &lt;code&gt;toString()&lt;/code&gt; implementations.
+     * @param coll the Collection to display
+     * @return the delimited String
+     */
+    public static String collectionToCommaDelimitedString(Collection&lt;?&gt; coll) {
+<span class="fc" id="L1230">        return collectionToDelimitedString(coll, &quot;,&quot;);</span>
+    }
+
+    /**
+     * Convenience method to return a String array as a delimited (e.g. CSV)
+     * String. E.g. useful for &lt;code&gt;toString()&lt;/code&gt; implementations.
+     * @param arr the array to display
+     * @param delim the delimiter to use (probably a &quot;,&quot;)
+     * @return the delimited String
+     */
+    public static String arrayToDelimitedString(Object[] arr, String delim) {
+<span class="nc bnc" id="L1241" title="All 2 branches missed.">        if (Objects.isEmpty(arr)) {</span>
+<span class="nc" id="L1242">            return &quot;&quot;;</span>
+        }
+<span class="nc bnc" id="L1244" title="All 2 branches missed.">        if (arr.length == 1) {</span>
+<span class="nc" id="L1245">            return Objects.nullSafeToString(arr[0]);</span>
+        }
+<span class="nc" id="L1247">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc bnc" id="L1248" title="All 2 branches missed.">        for (int i = 0; i &lt; arr.length; i++) {</span>
+<span class="nc bnc" id="L1249" title="All 2 branches missed.">            if (i &gt; 0) {</span>
+<span class="nc" id="L1250">                sb.append(delim);</span>
+            }
+<span class="nc" id="L1252">            sb.append(arr[i]);</span>
+        }
+<span class="nc" id="L1254">        return sb.toString();</span>
+    }
+
+    /**
+     * Convenience method to return a String array as a CSV String.
+     * E.g. useful for &lt;code&gt;toString()&lt;/code&gt; implementations.
+     * @param arr the array to display
+     * @return the delimited String
+     */
+    public static String arrayToCommaDelimitedString(Object[] arr) {
+<span class="nc" id="L1264">        return arrayToDelimitedString(arr, &quot;,&quot;);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.eclemma.org/jacoco">JaCoCo</a> 0.7.6.201602180812</span></div></body></html>
