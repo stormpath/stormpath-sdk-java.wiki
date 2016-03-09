@@ -1,6 +1,6 @@
 ### This guide walks you through setting up the `stormpath-sdk-java` project in IntelliJ
 
-This guide is relevant if you will be editing or creating test cases within the TCK project.
+This guide is relevant if you will be editing or creating test cases within the TCK project or wish to visually select and run specific test cases (rather than running them individually on the command line).
 
 Everything shown below is the one-time process required to get the project setup
 
