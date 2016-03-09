@@ -36,3 +36,5 @@ Everything shown below is the one-time process required to get the project setup
     1. Click the `Restart` button
 
         ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/restart.png)
+
+1. 
