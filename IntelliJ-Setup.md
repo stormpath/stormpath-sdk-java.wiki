@@ -2,8 +2,8 @@
 
 1. Clone the project
 
-![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/clone_stormpath-sdk-java.gif)
+    ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/clone_stormpath-sdk-java.gif)
 
 1. Fire up IntelliJ (stock community edition shown)
 
-![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/welcome.png)
+    ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/welcome.png)
