@@ -13,7 +13,7 @@ Everything shown below is the one-time process required to get the project setup
 1. Configure the `GMavenPlus` plugin
 
     We recently switched away from the `gmaven-plugin` as it has not had a new release since 2013. 
-    The [GMavenPlus](https://github.com/groovy/GMavenPlus) plugin is active.
+    The [GMavenPlus](https://github.com/groovy/GMavenPlus) plugin is under active development.
 
     However, IntelliJ supports the `gmaven-plugin` as a default plugin. `GMavenPlus` must be installed manually.
 
@@ -21,3 +21,10 @@ Everything shown below is the one-time process required to get the project setup
 
         ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/plugins.png)
     
+    1. Click the `Browse repositories...` button at the bottom of the window.
+
+        ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/plugins_browse.png)
+
+    1. Type `gmaven` in the search field at the top and click the `Install` button for `GMavenPlus`.
+
+        ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/gmaven_plus_install.png)
