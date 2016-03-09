@@ -28,3 +28,11 @@ Everything shown below is the one-time process required to get the project setup
     1. Type `gmaven` in the search field at the top and click the `Install` button for `GMavenPlus`.
 
         ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/gmaven_plus_install.png)
+
+    1. Click the `Restart Intellij IDEA` button
+
+        ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/gmaven_plus_restart.png)
+
+    1. Click the `Restart` button
+
+        ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/restart.png)
