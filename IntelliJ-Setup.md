@@ -37,7 +37,7 @@ Everything shown below is the one-time process required to get the project setup
 
         ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/restart.png)
 
-1. Click `Open` and select the `pom.xml` file. Click the `OK` button
+1. Click `Open` and select the `pom.xml` file from the `stormpath-sdk-java` folder. Click the `OK` button
 
     ![](https://raw.githubusercontent.com/wiki/stormpath/stormpath-sdk-java/images/intellij_setup/pom_select.png)
 
