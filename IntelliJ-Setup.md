@@ -1,1 +1,1 @@
-# This guide walks you through setting up the `stormpath-sdk-java` project in IntelliJ
+### This guide walks you through setting up the `stormpath-sdk-java` project in IntelliJ
