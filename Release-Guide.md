@@ -172,12 +172,21 @@ Example email template:
     Cheers,
     
     Your Name
-  
-# Backing out a release if something goes wrong.
+
+# Backing out a release if something goes wrong
 
 **Please NOTE:** This is somewhat delicate and best done with a partner. You will need to force-push master, and that should never be done lightly. You should *only* do this if you are confident that no one has merged `master` into a branch after the release commit and release tag were made.
 
 This presumes that you have *not* already clicked the `Release` button in `sonatype`. If you have, then you must publish a new release to fix whatever is wrong.
+  
+## The automated way
+
+1. `mvn release:rollback`
+2. Check that the pom files in Github have been rolled back
+3. `git push --delete origin <TAG_NAME>` (usually something like `stormpath-sdk-root-XX`, where XX is the release version)
+4. Start over: your local branch has diverged from origin, so you need to start from scratch now checking out a new fresh copy of the SDK.
+
+## The manual way
 
 In the Java SDK project, make note of the commit BEFORE the release commits. Also make note of the release tag.
 
