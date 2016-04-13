@@ -55,4 +55,4 @@ None of the above applies except for `$HOME/.stormpath/apiKey.properties`, which
 
 ## Standard Spring
 
-Spring-only (non Boot) users can define `PropertyPlaceholderConfigurers` or `@PropertySource` themselves. For those that want to configure their application with YAML, they can use [YamlPropertyFactoryBean](http://stackoverflow.com/questions/28303758/how-to-use-yamlpropertiesfactorybean-to-load-yaml-files-using-spring-framework-4).
+Spring-only (non Boot) users can define `PropertyPlaceholderConfigurers` or `@PropertySource` themselves. For those that want to configure their application with YAML, they can use [YamlPropertiesFactoryBean](http://stackoverflow.com/questions/28303758/how-to-use-yamlpropertiesfactorybean-to-load-yaml-files-using-spring-framework-4).
