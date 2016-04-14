@@ -13,9 +13,11 @@ For the Core SDK only when the servlet integration is not used.  Values found in
 1. `classpath:stormpath.json`
 1. `classpath:stormpath.yml`
 1. `$HOME/.stormpath/apiKey.properties`
+1. `$HOME/.stormpath/stormpath.properties`
 1. `$HOME/.stormpath/stormpath.json`
 1. `$HOME/.stormpath/stormpath.yml`
 1. `System.getProperty("user.dir") + File.separator + "apiKey.properties"`
+1. `System.getProperty("user.dir") + File.separator + "stormpath.properties`
 1. `System.getProperty("user.dir") + File.separator + "stormpath.json"`
 1. `System.getProperty("user.dir") + File.separator + "stormpath.yml"`
 1. Environment Variables (with dot notation converted to uppercase + underscore convention as [described here](https://docs.stormpath.com/java/servlet-plugin/config.html#environment-variables).
@@ -41,9 +43,11 @@ When the servlet integration is used (but not Spring or Spring Boot). Values fou
 1. `/WEB-INF/stormpath.yml`
 1. Servlet Context Parameters
 1. `$HOME/.stormpath/apiKey.properties`
+1. `$HOME/.stormpath/stormpath.properties`
 1. `$HOME/.stormpath/stormpath.json`
 1. `$HOME/.stormpath/stormpath.yml`
 1. `System.getProperty("user.dir") + File.separator + "apiKey.properties"`
+1. `System.getProperty("user.dir") + File.separator + "stormpath.properties"`
 1. `System.getProperty("user.dir") + File.separator + "stormpath.json"`
 1. `System.getProperty("user.dir") + File.separator + "stormpath.yml"`
 1. Environment Variables (with dot notation converted to uppercase + underscore convention as described here.
