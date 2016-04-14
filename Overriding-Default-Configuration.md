@@ -8,7 +8,7 @@ The loading order should be as follows.
 
 For the Core SDK only when the servlet integration is not used.  Values found in later locations override values found in earlier locations:
 
-1. classpath:com/stormpath/sdk/config/stormpath.properties. This contains the default configuration as [defined here](https://github.com/stormpath/stormpath-sdk-spec/blob/master/specifications/config.md#default-configuration) (but with everything still prefixed with '`stormpath.`'). Note that this can be a `.properties` file if it makes our lives easier since it won't be referenced by users directly.
+1. `classpath:com/stormpath/sdk/config/stormpath.properties` This contains the default configuration as [defined here](https://github.com/stormpath/stormpath-sdk-spec/blob/master/specifications/config.md#default-configuration) (but with everything still prefixed with '`stormpath.`'). Note that this can be a `.properties` file if it makes our lives easier since it won't be referenced by users directly.
 2. `classpath:stormpath.json`
 3. `classpath:stormpath.yaml`
 4. `$HOME/.stormpath/apiKey.properties`
