@@ -10,13 +10,13 @@ For the Core SDK only when the servlet integration is not used.  Values found in
 
 1. `classpath:com/stormpath/sdk/config/stormpath.properties` This contains the default configuration as [defined here](https://github.com/stormpath/stormpath-sdk-spec/blob/master/specifications/config.md#default-configuration) (but with everything still prefixed with '`stormpath.`'). Note that this can be a `.properties` file if it makes our lives easier since it won't be referenced by users directly.
 2. `classpath:stormpath.json`
-3. `classpath:stormpath.yaml`
+3. `classpath:stormpath.yml`
 4. `$HOME/.stormpath/apiKey.properties`
 5. `$HOME/.stormpath/stormpath.json`
-6. `$HOME/.stormpath/stormpath.yaml`
+6. `$HOME/.stormpath/stormpath.yml`
 7. `System.getProperty("user.dir") + File.separator + "apiKey.properties"`
 8. `System.getProperty("user.dir") + File.separator + "stormpath.json"`
-9. `System.getProperty("user.dir") + File.separator + "stormpath.yaml"`
+9. `System.getProperty("user.dir") + File.separator + "stormpath.yml"`
 10. Environment Variables (with dot notation converted to uppercase + underscore convention as [described here](https://docs.stormpath.com/java/servlet-plugin/config.html#environment-variables).
 11. JVM System Properties
 
@@ -33,17 +33,17 @@ When the servlet integration is used (but not Spring or Spring Boot). Values fou
 1. `classpath:com/stormpath/sdk/config/stormpath.properties`
 2. `classpath:com/stormpath/sdk/servlet/config/web.stormpath.properties` This reflects [additional web-specific default configuration](https://github.com/stormpath/stormpath-framework-spec/blob/master/web-config.yaml). Again, this can be a `.properties` file if it makes our lives easier since it won't be referenced by users directly.
 3. `classpath:stormpath.json`
-4. `classpath:stormpath.yaml`
+4. `classpath:stormpath.yml`
 5. `/WEB-INF/stormpath.properties`
 6. `/WEB-INF/stormpath.json`
-7. `/WEB-INF/stormpath.yaml`
+7. `/WEB-INF/stormpath.yml`
 8. Servlet Context Parameters
 9. `$HOME/.stormpath/apiKey.properties`
 10. `$HOME/.stormpath/stormpath.json`
-11. `$HOME/.stormpath/stormpath.yaml`
+11. `$HOME/.stormpath/stormpath.yml`
 12. `System.getProperty("user.dir") + File.separator + "apiKey.properties"`
 13. `System.getProperty("user.dir") + File.separator + "stormpath.json"`
-14. `System.getProperty("user.dir") + File.separator + "stormpath.yaml"`
+14. `System.getProperty("user.dir") + File.separator + "stormpath.yml"`
 15. Environment Variables (with dot notation converted to uppercase + underscore convention as described here.
 16. JVM System Properties
 
