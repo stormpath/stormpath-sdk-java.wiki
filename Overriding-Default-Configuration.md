@@ -11,15 +11,15 @@ For the Core SDK only when the servlet integration is not used.  Values found in
 1. `classpath:com/stormpath/sdk/config/stormpath.properties` This contains the default configuration as [defined here](https://github.com/stormpath/stormpath-sdk-spec/blob/master/specifications/config.md#default-configuration) (but with everything still prefixed with '`stormpath.`'). Note that this can be a `.properties` file if it makes our lives easier since it won't be referenced by users directly.
 1. `classpath:stormpath.properties`
 1. `classpath:stormpath.json`
-1. `classpath:stormpath.yml`
+1. `classpath:stormpath.yaml`
 1. `$HOME/.stormpath/apiKey.properties`
 1. `$HOME/.stormpath/stormpath.properties`
 1. `$HOME/.stormpath/stormpath.json`
-1. `$HOME/.stormpath/stormpath.yml`
+1. `$HOME/.stormpath/stormpath.yaml`
 1. `System.getProperty("user.dir") + File.separator + "apiKey.properties"`
 1. `System.getProperty("user.dir") + File.separator + "stormpath.properties`
 1. `System.getProperty("user.dir") + File.separator + "stormpath.json"`
-1. `System.getProperty("user.dir") + File.separator + "stormpath.yml"`
+1. `System.getProperty("user.dir") + File.separator + "stormpath.yaml"`
 1. Environment Variables (with dot notation converted to uppercase + underscore convention as [described here](https://docs.stormpath.com/java/servlet-plugin/config.html#environment-variables).
 1. JVM System Properties
 
