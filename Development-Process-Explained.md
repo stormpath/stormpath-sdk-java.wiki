@@ -91,3 +91,7 @@ An issue should only be considered ready to be reviewed if all the following req
 5. **Reference Issue**: If a bug fix has a localized implementation (like a few lines of code inside and if statement) make sure to add a reference the issue that originated that change. For instance, `//This fixes https://github.com/stormpath/stormpath-sdk-java/issues/XXX`
 
 6. **CI**: Make sure Travis passes
+
+7. **UAT**: The implementer describes the specific things the reviewer needs to validate. If steps are complex then the implementer should also add instructions for the reviewer.
+
+8. **TCK**: The implementer must clarify in the PR which are the specific TCK tests that are supposed to succeed in this particular feature.
