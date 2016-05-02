@@ -78,9 +78,11 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ## Pre Release
 
+*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to master. Follow the instructions [here](#minor-version-releases-after-master-merge) to get setup for that.
+
 1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version (e.g. *1.0.RC5.1*), listing the changes associated with the release.  No release should be published without appropriate change log entries!
 
-    The new section should be written in a feature branch and then those changes should be merged into the `master` branch and the `dev` branch right before you perform the release.
+    The new section should be written in a feature branch and then those changes should be merged into the `master` branch right before you perform the release.
 
 2. Ensure the [Project Documentation](https://github.com/stormpath/stormpath.github.io) has been updated to document all new features and/or fixes.  You will need to cut and push a new release of the documentation after you publish the Java SDK release.
 
@@ -172,6 +174,19 @@ Example email template:
     Cheers,
     
     Your Name
+
+# Minor Version Release After Master Merge
+
+You may find that days or even weeks after a release has been done, that a hotfix for a bug needs to be released. However, in the interim, other PRs may have been merged to master. Follow these steps to prepare for this kind of release.
+
+1. create a branch off the last release commit
+    ```
+    git branch <branchname> <sha1-of-commit>
+    ```
+
+2. make your changes and commit them to the newly created branch. You can create a PR, but you will be releasing from the branch *before* merging to master
+3. prepare and perform the release as outlined above, *but* run the commands from the branch you created. At the end of this process, you will have two additional commits on your branch: 1 for preparing the release and 1 for preparing the next release.
+4. Once the release is complete, you can merge your branch into master.
 
 # Backing out a release if something goes wrong
 
