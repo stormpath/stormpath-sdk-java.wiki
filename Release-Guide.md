@@ -78,7 +78,7 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ## Pre Release
 
-*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to master. Follow the instructions [here](#minor-version-releases-after-master-merge) to get setup for that.
+*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to master. Follow the instructions [here](#minor-version-release-after-master-merge) to get setup for that.
 
 1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version (e.g. *1.0.RC5.1*), listing the changes associated with the release.  No release should be published without appropriate change log entries!
 
