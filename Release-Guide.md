@@ -186,7 +186,7 @@ You may find that days or even weeks after a release has been done, that a hotfi
 
 2. make your changes and commit them to the newly created branch. You can create a PR, but you will be releasing from the branch *before* merging to master
 3. prepare and perform the release as outlined above, *but* run the commands from the branch you created. At the end of this process, you will have two additional commits on your branch: 1 for preparing the release and 1 for preparing the next release.
-4. Once the release is complete, you can merge your branch into master.
+4. Once the release is complete, you can merge master into your branch and then merge into master.
 
 # Backing out a release if something goes wrong
 
