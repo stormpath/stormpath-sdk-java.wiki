@@ -2,9 +2,9 @@ Travis CI runs the test suite in the Java SDK.
 
 In order for the integration tests to run, Travis must be able to connect to Stormpath tenants. In particular, the tests require one tenant that is configured to support many applications and one tenant that is configured to support only a single application (the default when you first create a new tenant).
 
-Ordinarily, these settings would be fixed in the `.travis.yml` file. However, it is convenient to be able to have Travis target different tenants for different runs. For instance, you may be working on an experimental branch that you want to have Travis run against a locally running instance of the Stormpath backend. Or you may want Travis to run against tenants in the Enterprise Cloud or a Private Deployment, rather than the Community Cloud.
+Ordinarily, these settings would be fixed in the `.travis.yml` file. However, it is convenient to be able to have Travis target different tenants for different runs. For instance, you may be working on an experimental branch that you want to have Travis run against a locally running instance of the Stormpath backend. Or you may want Travis to run against tenants in the Enterprise Cloud or a Private Deployment, rather than the Community Cloud. You could even have Travis run the build against a locally running instance of the Stormpath backend by using a service like [ngrok](https://ngrok.com/).
 
-Travis CI now has the ability to be configured in a dynamic way *without* having to make changes to the `stormpath-sdk-java` project.
+Travis CI can be configured in a dynamic way *without* having to make changes to the `stormpath-sdk-java` project.
 
 ## Overview of How it Works
 
