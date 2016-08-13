@@ -52,6 +52,9 @@ The second line is a single author identifier that corresponds to a folder name 
 
 The third and fourth lines are key for Travis being able to decrypt your personal settings file. It uses the id you are given when you run the travis encrypt command (more on that below).
 
+This file is stored on S3 and the S3 bucket location is: stormpath-sdk-java-travis-setup.s3-website-us-east-1.amazonaws.com.
+If you do not have direct access to the bucket, you can email the updates to: micah@stormpath.com
+
 ### `stormpath_env.sh`
 
 This file contains your Stormpath environment settings. In most cases, this will be a pre-defined set of tenants in the Community Cloud that all the developers will use. It is here that you can customize these settings. 
