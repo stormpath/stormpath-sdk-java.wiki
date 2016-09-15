@@ -199,7 +199,8 @@ This presumes that you have *not* already clicked the `Release` button in `sonat
 1. `mvn release:rollback`
 2. Check that the pom files in Github have been rolled back
 3. `git push --delete origin <TAG_NAME>` (usually something like `stormpath-sdk-root-XX`, where XX is the release version)
-4. Start over: your local branch has diverged from origin, so you need to start from scratch now checking out a new fresh copy of the SDK.
+4. `git tag -d <TAG_NAME>` (same as above): removes local tag
+5. Start over: your local branch has diverged from origin, so you need to start from scratch now checking out a new fresh copy of the SDK.
 
 ## The manual way
 
