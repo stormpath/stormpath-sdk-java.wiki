@@ -237,7 +237,7 @@ Pushing to `master` will cause the docs to refresh on the live site.
 
 ## Troubleshooting
 
-### API incompatibility
+### During `release:perform`
 #### Error 
 An API incompatibility was encountered while executing org.apache.maven.plugins:maven-deploy-plugin:2.8.2:deploy: org.eclipse.aether.spi.connector.ArtifactUpload.setListener(Lorg/eclipse/aether/transfer/TransferListener;)Lorg/eclipse/aether/spi/connector/ArtifactUpload
 #### Solution
