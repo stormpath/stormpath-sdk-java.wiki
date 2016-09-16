@@ -5,7 +5,7 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
 ### Prerequisites
 - JDK 6 is installed, `$JAVA_HOME` is set, and `$JAVA_HOME/bin` is added to your `$PATH`
 - Git 1.8+ is installed (e.g. `brew install git`) 
-- Maven **3.2.1+** is installed and `mvn` is available in your `$PATH`
+- Maven **3.3.9+** is installed and `mvn` is available in your `$PATH`
 - The `gpg2` encryption client is installed and in your path (e.g. `brew install gpg2`).
 - You have [both created and distributed your GPG keys](http://central.sonatype.org/pages/working-with-pgp-signatures.html) (note that if you used `brew install gpg2` as recommended, the executable for these commands is `gpg2` and _not_ `gpg`).
 - A new Sonatype project has been created for this project - *this has already been completed at this time*. The guide to setup a new project for synchronization to Sonatype can be found [here](https://docs.sonatype.org/display/Repository/Sonatype+OSS+Maven+Repository+Usage+Guide#SonatypeOSSMavenRepositoryUsageGuide-2.Signup)
