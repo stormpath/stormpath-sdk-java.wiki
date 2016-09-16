@@ -105,13 +105,12 @@ chmod go-rwx $HOME/.m2/settings.xml
     
     Enter the release version and the SCM release tag / label.  Often retaining the defaults and hitting enter is a viable option *IF* you know for sure you do not need to change them: 
     
-    If you're introducing a publicly-facing API change that end-users will invoke and compile code against, you _must_ increment the minor version (e.g. 0.4 -> 0.5 or 1.3 -> 1.4).
+    As of September 2016 we have decided that from now on our master branch will always hop to minor versions: `1.0.0` -> `1.1.0` -> `1.2.0`, etc. Therefore, if current version in `master` is `1.1.0-SNAPSHOT`, the next version during the release (from `master`) will be `1.2.0-SNAPSHOT`.
     
-    If you're introducing an internal change that end-users *cannot* compile against (e.g. introducing a private class or method, or changing an existing method implementation with no signature changes) you must increment the point revision (e.g. 0.4.0 -> 0.4.1 or 1.3.1 -> 1.3.2).
-    
+    When asked for the next development version, Maven will assume and prompt for a point revision change, e.g. `0.8.2-SNAPSHOT` when current is `0.8.1-SNAPSHOT`.  Therefore **be sure to manually introduce the next minor version overlooking the suggested point one**.
+
     If in doubt, ask Les.
     
-    When asked for the next development version, you can specify the next minor version and not the point revision change.  It will prompt you for a point revision change, e.g. `0.8.2-SNAPSHOT`.  Change this to the next minor version snapshot, e.g. `0.9.0-SNAPSHOT`.
     
     Ok, continuing on.  
 
