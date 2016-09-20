@@ -88,9 +88,9 @@ An issue should only be considered ready to be reviewed if all the following req
 
 4. **Imports**: Check there are no unused imports
 
-5. Do a deep search for the exact github issue that you are working on right now. For example if you are working on issue 502 then do do a search within our project with the text `https://github.com/stormpath/stormpath-sdk-java/issues/502`. There might be some pieces of code referencing it for some reason and we need to be sure that we are addressing those comments as well. For example, there might be a test that is disabled waiting for a particular issue to be solved. If that is the case then this test should be enabled as part of the implementation of `502`.
+5. **Pre-existent References**: Do a deep search for the exact github issue that you are working on right now. For example if you are working on issue 502 then do do a search within our project with the text `https://github.com/stormpath/stormpath-sdk-java/issues/502`. There might be some pieces of code referencing it for some reason and we need to be sure that we are addressing those comments as well. For example, there might be a test that is disabled waiting for a particular issue to be solved. If that is the case then this test should be enabled as part of the implementation of `502`.
 
-6. **Reference Issue**: If a bug fix has a localized implementation (like a few lines of code inside and if statement) make sure to add a reference the issue that originated that change. For instance, `//This fixes https://github.com/stormpath/stormpath-sdk-java/issues/XXX`
+6. **Add Comment Referencing Issue**: If a bug fix has a localized implementation (like a few lines of code inside and if statement) make sure to add a reference the issue that originated that change. For instance, `//This fixes https://github.com/stormpath/stormpath-sdk-java/issues/XXX`
 
 7. **CI**: Make sure Travis passes
 
