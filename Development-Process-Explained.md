@@ -98,16 +98,18 @@ An issue should only be considered ready to be reviewed if all the following req
 
 9. **TCK**: The implementer must clarify in the PR which are the specific TCK tests that are supposed to succeed in this particular feature.
 
-### Appendix A
+10. **Documentation**: If the PR is for a new feature there must always be documentation about it in our [Product Guide](http://docs.stormpath.com/java/product-guide/latest/index.html). If the documentation has not yet been written then at least there must be an issue in Github in order to remember to do so soon. IMPORTANT NOTE: The documentation must never be released before the actual feature.
+
+### Appendix B
 #### Semantic Versioning
 
 In short this is the way we handle code changes during specific versions:
 
 Given a version number MAJOR.MINOR.PATCH, increment the:
 
-1) MAJOR version when you make incompatible API changes
-2) MINOR version when you add functionality/new features in a backwards-compatible manner
-3) PATCH version when you make backwards-compatible bug fixes (
+1. MAJOR version when you make incompatible API changes
+2. MINOR version when you add functionality/new features in a backwards-compatible manner
+3. PATCH version when you make backwards-compatible bug fixes (
 ie. I can downgrade from 1.0.9 to 1.0.3 without changing *any* of my code)
 
 We always stick to this versioning scheme and by no means we will relax it.
