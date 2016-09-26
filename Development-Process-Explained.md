@@ -97,3 +97,19 @@ An issue should only be considered ready to be reviewed if all the following req
 8. **UAT**: The implementer describes the specific things the reviewer needs to validate. If steps are complex then the implementer should also add instructions for the reviewer.
 
 9. **TCK**: The implementer must clarify in the PR which are the specific TCK tests that are supposed to succeed in this particular feature.
+
+### Appendix A
+#### Semantic Versioning
+
+In short this is the way we handle code changes during specific versions:
+
+Given a version number MAJOR.MINOR.PATCH, increment the:
+
+1) MAJOR version when you make incompatible API changes
+2) MINOR version when you add functionality/new features in a backwards-compatible manner
+3) PATCH version when you make backwards-compatible bug fixes (
+ie. I can downgrade from 1.0.9 to 1.0.3 without changing *any* of my code)
+
+We always stick to this versioning scheme and by no means we will relax it.
+
+See http://semver.org/ for a more detailed explanation.
