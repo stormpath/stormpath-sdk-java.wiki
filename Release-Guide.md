@@ -8,7 +8,6 @@ All of Stormpath's JVM-based open-source projects are released to Maven Central 
 - Maven **3.3.9+** is installed and `mvn` is available in your `$PATH`
 - The `gpg2` encryption client is installed and in your path (e.g. `brew install gpg2`).
 - You have [both created and distributed your GPG keys](http://central.sonatype.org/pages/working-with-pgp-signatures.html) (note that if you used `brew install gpg2` as recommended, the executable for these commands is `gpg2` and _not_ `gpg`).
-- A new Sonatype project has been created for this project - *this has already been completed at this time*. The guide to setup a new project for synchronization to Sonatype can be found [here](https://docs.sonatype.org/display/Repository/Sonatype+OSS+Maven+Repository+Usage+Guide#SonatypeOSSMavenRepositoryUsageGuide-2.Signup)
 - You have [created a Sonatype OSS issues account](https://issues.sonatype.org/secure/Signup!default.jspa)
 - You have [created an issue](https://issues.sonatype.org/projects/OSSRH) requesting deploy permissions for the Stormpath Java SDK and that account has been granted release permissions to the Sonatype OSS repository for Stormpath. 
   - The `Project` for the Jira issue you create on Sonatype is `Community Support - Open Source Project Repository Hosting (OSSRH)`.
