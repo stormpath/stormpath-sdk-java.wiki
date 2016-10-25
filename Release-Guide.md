@@ -77,13 +77,13 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ## Pre Release
 
-*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to the release branch (e.g. 1.1.1). Follow the instructions [here](#minor-version-release-after-master-merge) to get setup for that.
+*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to the release branch (e.g. 1.1.x). Follow the instructions [here](#minor-version-release-after-master-merge) to get setup for that.
 
 1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version, listing the changes associated with the release.  No release should be published without appropriate change log entries!
 
     The new section should be written in a feature branch and then those changes should be merged into the release branch right before you perform the release.
 
-2. Ensure the [Project Documentation](https://github.com/stormpath/stormpath.github.io) has been updated to document all new features and/or fixes.  You will need to cut and push a new release of the documentation after you publish the Java SDK release.
+2. Ensure the [Project Documentation](https://github.com/stormpath/stormpath.github.io) has been updated to document all new features and/or fixes. You will need to cut and push a new release of the documentation after you publish the Java SDK release.
 
 3. Ensure all changes that are to be released (including changelog edits) have been committed to the Java SDK's release branch and that the [Travis CI project status](https://travis-ci.org/stormpath/stormpath-sdk-java) representing those changes reports no errors whatsoever.
 
@@ -145,9 +145,9 @@ Project Documentation update is now fully automated.
 
 - Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
 
-- Create a PR to merge the release branch into master. Delete the branch after merging.
+- Create a PR to merge the release branch into master. 
 
-- Create a branch for the next version (e.g. 1.1.x) from the release tag. 
+- If necessary, create a branch for the next version (e.g. 1.1.x) from the release tag.
 
 ### 2. Email the Stormpath Marketing Team
 
