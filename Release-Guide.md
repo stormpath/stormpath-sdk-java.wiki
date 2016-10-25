@@ -77,22 +77,22 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 ## Pre Release
 
-*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to master. Follow the instructions [here](#minor-version-release-after-master-merge) to get setup for that.
+*Note*: Occasionally, a minor version release needs to be done after new PRs have been merged to the release branch (e.g. 1.1.1). Follow the instructions [here](#minor-version-release-after-master-merge) to get setup for that.
 
-1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version (e.g. *1.0.RC5.1*), listing the changes associated with the release.  No release should be published without appropriate change log entries!
+1. Ensure all changes for the version being released have been represented in the project's top-level `changelog.md` file in a section named after the version, listing the changes associated with the release.  No release should be published without appropriate change log entries!
 
-    The new section should be written in a feature branch and then those changes should be merged into the `master` branch right before you perform the release.
+    The new section should be written in a feature branch and then those changes should be merged into the release branch right before you perform the release.
 
 2. Ensure the [Project Documentation](https://github.com/stormpath/stormpath.github.io) has been updated to document all new features and/or fixes.  You will need to cut and push a new release of the documentation after you publish the Java SDK release.
 
-3. Ensure all changes that are to be released (including change log edits) have been committed to the Java SDK's `master` branch and that the [Travis CI project status](https://travis-ci.org/stormpath/stormpath-sdk-java) representing those changes reports no errors whatsoever.
+3. Ensure all changes that are to be released (including changelog edits) have been committed to the Java SDK's release branch and that the [Travis CI project status](https://travis-ci.org/stormpath/stormpath-sdk-java) representing those changes reports no errors whatsoever.
 
 ## Perform the Release
 
 1. After the above prerequisites have been satisfied and you have performed the pre-release verification, run the following on the command line:
     
     ```bash
-    git checkout master
+    git checkout <release-branch>
     # ensure git status reports no changes:
     git status
     # assuming no reported changes:
@@ -109,7 +109,6 @@ chmod go-rwx $HOME/.m2/settings.xml
     When asked for the next development version, Maven will assume and prompt for a point revision change, e.g. `0.8.2-SNAPSHOT` when current is `0.8.1-SNAPSHOT`.  Therefore **be sure to manually introduce the next minor version overlooking the suggested point one**.
 
     If in doubt, ask Les.
-    
     
     Ok, continuing on.  
 
@@ -140,19 +139,23 @@ chmod go-rwx $HOME/.m2/settings.xml
 
 Project Documentation update is now fully automated.
 
-### 1. Milestone Cleanup
+### 1. GitHub Tasks
 
 - Close the [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the just-released version.
 
 - Add a new [milestone](https://github.com/stormpath/stormpath-sdk-java/milestones) that represents the next version to be released.  Newly created issues can then have easy access to a milestone.
 
+- Create a PR to merge the release branch into master. Delete the branch after merging.
+
+- Create a branch for the next version (e.g. 1.1.x) from the release tag. 
+
 ### 2. Email the Stormpath Marketing Team
 
 Notify them about the release.  The email should contain the following:
 
-1. A link to the specific section in the specific _tagged release_'s `changelog.md` file, e.g. [https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.0.RC5.1/changelog.md#10rc51](https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.0.RC5.1/changelog.md#10rc51).  Notice that this URL points to a specific section of a specific file in a tagged release.  This guarantees that this link will always work because the tag will never be changed/removed - we keep tags permanent.  If you were to link to the `HEAD` version of the doc, it is possible that the link would break in the future.  This way, we ensure that whatever link marketing uses to notify Stormpath end-users will always work in the future (e.g. in blog articles, etc).
+1. A link to the specific section in the specific _tagged release_'s `changelog.md` file, e.g. [https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.1.0/changelog.md#110](https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.1.0/changelog.md#110).  Notice that this URL points to a specific section of a specific file in a tagged release.  This guarantees that this link will always work because the tag will never be changed/removed - we keep tags permanent.  If you were to link to the `HEAD` version of the doc, it is possible that the link would break in the future.  This way, we ensure that whatever link marketing uses to notify Stormpath end-users will always work in the future (e.g. in blog articles, etc).
 2. A link to the previously-verified project documentation, e.g. [http://docs.stormpath.com/java/](http://docs.stormpath.com/java/).
-3. A link to the GitHub milestone containing all issues that were resolved for the release, e.g. [https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.0.RC5.1+is%3Aclosed](https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.0.RC5.1+is%3Aclosed)
+3. A link to the GitHub milestone containing all issues that were resolved for the release, e.g. [https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.1.0+is%3Aclosed](https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.1.0+is%3Aclosed)
 
 Example email template:
 
