@@ -3,7 +3,7 @@ This page describes the steps required to publish a new final release of the Sto
 All of Stormpath's JVM-based open-source projects are released to Maven Central according to the [Sonatype OSS Maven Repository Usage Guide](https://docs.sonatype.org/display/Repository/Sonatype+OSS+Maven+Repository+Usage+Guide).
 
 ### Prerequisites
-- JDK 6 is installed, `$JAVA_HOME` is set, and `$JAVA_HOME/bin` is added to your `$PATH`
+- JDK 7 is installed, `$JAVA_HOME` is set, and `$JAVA_HOME/bin` is added to your `$PATH`
 - Git 1.8+ is installed (e.g. `brew install git`) 
 - Maven **3.3.9+** is installed and `mvn` is available in your `$PATH`
 - The `gpg2` encryption client is installed and in your path (e.g. `brew install gpg2`).
