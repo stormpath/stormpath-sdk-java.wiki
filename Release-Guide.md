@@ -155,7 +155,7 @@ Notify them about the release.  The email should contain the following:
 
 1. A link to the specific section in the specific _tagged release_'s `changelog.md` file, e.g. [https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.1.0/changelog.md#110](https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.1.0/changelog.md#110).  Notice that this URL points to a specific section of a specific file in a tagged release.  This guarantees that this link will always work because the tag will never be changed/removed - we keep tags permanent.  If you were to link to the `HEAD` version of the doc, it is possible that the link would break in the future.  This way, we ensure that whatever link marketing uses to notify Stormpath end-users will always work in the future (e.g. in blog articles, etc).
 2. A link to the previously-verified project documentation, e.g. [http://docs.stormpath.com/java/](http://docs.stormpath.com/java/).
-3. A link to the GitHub milestone containing all issues that were resolved for the release, e.g. [https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.1.0+is%3Aclosed](https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.1.0+is%3Aclosed)
+3. A link to the GitHub milestone containing all issues that were resolved for the release, e.g. [https://github.com/stormpath/stormpath-sdk-java/issues?utf8=%E2%9C%93&q=milestone%3A1.1.0%20is%3Aclosed%20is%3Aissue](https://github.com/stormpath/stormpath-sdk-java/issues?utf8=%E2%9C%93&q=milestone%3A1.1.0%20is%3Aclosed%20is%3Aissue)
 
 Example email template:
 
@@ -166,7 +166,7 @@ Example email template:
     
     I am pleased to announce that version 1.0.RC5.1 of the Stormpath Java SDK has been released!
 
-    This is a bugfix point release that resolves 9 issues: https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.0.RC5.1+is%3Aclosed    
+    This is a bugfix point release that resolves 7 issues: https://github.com/stormpath/stormpath-sdk-java/issues?q=milestone%3A1.0.RC5.1+is%3Aclosed+is%3Aissue
     Project documentation is here: http://docs.stormpath.com/java/product-guide/
     Change log for 1.0.RC5.1 is here: https://github.com/stormpath/stormpath-sdk-java/blob/stormpath-sdk-root-1.0.RC5.1/changelog.md#10rc51
     
